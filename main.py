@@ -66,6 +66,14 @@ def main():
             return 0
     except Exception:
         pass          # 单实例检测失败不应挡住正常启动
+    # 关闭窗口最大化/最小化动画（v1.47.4）：经典 iMinAnimate 位图缩放动画
+    # 在 DWM 合成下会把旧尺寸窗口叠到新尺寸上形成锐利重影（用户截图证实），
+    # DWMWA_TRANSITIONS_FORCEDISABLED 管不到它。只改当前会话、退出时恢复。
+    try:
+        from wm.screen import disable_window_animations
+        disable_window_animations()
+    except Exception:
+        pass
     # 开启 DPI 感知：Win10/Win11 笔记本常见 125%/150% 缩放，不开启会整窗发虚。
     # 必须在创建任何 Tk 窗口之前调用。
     try:
@@ -89,6 +97,11 @@ def main():
         r = tk.Tk()
         r.withdraw()
         mb.showerror("启动失败", "程序无法启动：\n%s" % e)
+        try:
+            from wm.screen import restore_window_animations
+            restore_window_animations()
+        except Exception:
+            pass
         return 1
 
     import tkinter as tk
@@ -142,6 +155,11 @@ def main():
                 mb.showerror("启动失败", "初始化界面时出错：\n%s" % e)
             except Exception:
                 pass
+            try:
+                from wm.screen import restore_window_animations
+                restore_window_animations()
+            except Exception:
+                pass
             return 1
         root.mainloop()
         reboot = bool(getattr(app, "_reboot", False))
@@ -156,6 +174,12 @@ def main():
             pass
         if not reboot:            # 正常关闭 → 退出；外观热切换 → 原地重建
             break
+    # 进程真正退出：恢复启动前的窗口动画设置，不永久改用户系统（v1.47.4）
+    try:
+        from wm.screen import restore_window_animations
+        restore_window_animations()
+    except Exception:
+        pass
     return 0
 
 

@@ -11,6 +11,7 @@
 
 import ctypes
 import sys
+from ctypes import wintypes
 
 BASE_W, BASE_H = 1600, 900          # 100% 缩放下的设计基准窗口
 MIN_W, MIN_H = 1080, 660            # 最小可用尺寸（布局在这之上才完整）
@@ -19,6 +20,15 @@ MAX_SCALE = 1.5                     # DPI 放大上限，再大只会让界面�
 
 SPI_GETWORKAREA = 0x0030
 LOGPIXELSX = 88
+# 窗口最大化/最小化动画开关（ANIMATIONINFO.iMinAnimate），v1.47.4
+SPI_GETANIMATION = 0x0048
+SPI_SETANIMATION = 0x0049
+SPIF_UPDATEINIFILE = 0x01
+SPIF_SENDCHANGE = 0x02
+
+
+class ANIMATIONINFO(ctypes.Structure):
+    _fields_ = [("cbSize", wintypes.UINT), ("iMinAnimate", ctypes.c_int)]
 
 
 # ------------------------------------------------------------ 系统信息
@@ -241,5 +251,65 @@ def disable_window_animation(root):
             except Exception:
                 pass
         return hr == 0
+    except Exception:
+        return False
+
+
+# 窗口动画开关的进程内原值缓存（None = 尚未读取 / 非 Windows）
+_orig_min_animate = None
+
+
+def disable_window_animations():
+    """关掉 Windows 的「最大化/最小化时显示窗口动画」（v1.47.4）。
+
+    用户实测截图显示两个尺寸的完整窗口叠在一起且边缘锐利——这是经典的
+    minimize/maximize 位图缩放动画（ANIMATIONINFO.iMinAnimate），DWM 合成
+    下会把旧尺寸位图缩放叠到新尺寸上。DWMWA_TRANSITIONS_FORCEDISABLED
+    管不到这套机制，必须从系统动画开关入手。
+
+    不用 SPIF_UPDATEINIFILE：只改当前会话、不写注册表，程序退出时由
+    restore_window_animations() 恢复原值，不永久改用户系统设置。
+    返回值 = 原值（0/1）供恢复；异常/非 Windows 返回 None 静默降级。
+    """
+    global _orig_min_animate
+    if sys.platform != "win32":
+        return None
+    try:
+        u = ctypes.windll.user32
+        ai = ANIMATIONINFO()
+        ai.cbSize = ctypes.sizeof(ai)
+        if not u.SystemParametersInfoW(SPI_GETANIMATION, ai.cbSize,
+                                       ctypes.byref(ai), 0):
+            return None
+        if ai.iMinAnimate == 0:               # 本来就关着，无需改也无需恢复
+            _orig_min_animate = None
+            return 0
+        _orig_min_animate = ai.iMinAnimate
+        off = ANIMATIONINFO()
+        off.cbSize = ctypes.sizeof(off)
+        off.iMinAnimate = 0
+        # flags=0：当前会话生效，不写 ini，配合退出恢复 → 不留痕
+        ok = u.SystemParametersInfoW(SPI_SETANIMATION, off.cbSize,
+                                     ctypes.byref(off), 0)
+        return _orig_min_animate if ok else None
+    except Exception:
+        return None
+
+
+def restore_window_animations():
+    """退出时恢复启动前的窗口动画开关（v1.47.4），异常静默。"""
+    global _orig_min_animate
+    if _orig_min_animate is None or sys.platform != "win32":
+        return False
+    try:
+        v = int(_orig_min_animate)
+        ai = ANIMATIONINFO()
+        ai.cbSize = ctypes.sizeof(ai)
+        ai.iMinAnimate = v
+        ok = ctypes.windll.user32.SystemParametersInfoW(
+            SPI_SETANIMATION, ai.cbSize, ctypes.byref(ai), 0)
+        if ok:
+            _orig_min_animate = None
+        return bool(ok)
     except Exception:
         return False
