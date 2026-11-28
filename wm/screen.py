@@ -255,6 +255,85 @@ def disable_window_animation(root):
         return False
 
 
+# ------------------------------------------------------------ resize 残影根治
+# WM_NCCALCSIZE 子类化：禁止 Windows 在窗口尺寸变化时保留/拉伸旧客户区位图。
+_WNDPROC_TYPE = None
+_RESIZE_GHOST = {}
+
+
+def disable_resize_ghosting(root):
+    """禁止窗口 resize 时把旧界面位图搬运/拉伸到新尺寸（v1.47.5）。
+
+    用户实测：关掉 Windows 动画总开关后，最大化/还原仍出现「两套界面叠加
+    （旧尺寸 + 新尺寸错位）停留一会儿才消失」；切页正常、只有缩放窗口才有。
+    这证明不是系统动画（v1.47.2~4 关动画全无效），而是 Windows 在 WM_SIZE
+    时默认保留旧客户区内容，等 Tk 重绘新内容前，旧界面一直叠在上面。
+
+    正解：子类化顶层窗口 WndProc，在 WM_NCCALCSIZE(wParam=TRUE) 时先让 Tk
+    正常算边框，再返回 0（VALID_RECTS=0）——告诉系统没有任何客户区矩形
+    需要保留，窗口必须整体重绘，旧位图不再被搬到新尺寸上。
+    窗口销毁(WM_NCDESTROY)时自动恢复原 WndProc。异常一律静默降级。
+    """
+    global _WNDPROC_TYPE
+    if sys.platform != "win32" or ctypes.sizeof(ctypes.c_void_p) < 8:
+        return False           # 仅 Windows 64 位（LRESULT/WPARAM 宽度敏感）
+    try:
+        hwnd = int(root.frame(), 16) if isinstance(root.frame(), str) \
+            else root.winfo_id()
+        u = ctypes.windll.user32
+        GWL_WNDPROC = -4
+        WM_NCCALCSIZE = 0x0083
+        WM_NCDESTROY = 0x0082
+
+        if _WNDPROC_TYPE is None:
+            _WNDPROC_TYPE = ctypes.WINFUNCTYPE(
+                ctypes.c_ssize_t, ctypes.c_void_p, ctypes.c_uint,
+                ctypes.c_size_t, ctypes.c_ssize_t)
+
+        g_get = u.GetWindowLongPtrW
+        g_get.argtypes = [ctypes.c_void_p, ctypes.c_int]
+        g_get.restype = ctypes.c_ssize_t
+        g_set = u.SetWindowLongPtrW
+        g_set.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_ssize_t]
+        g_set.restype = ctypes.c_ssize_t
+        g_call = u.CallWindowProcW
+        g_call.argtypes = [ctypes.c_ssize_t, ctypes.c_void_p, ctypes.c_uint,
+                           ctypes.c_size_t, ctypes.c_ssize_t]
+        g_call.restype = ctypes.c_ssize_t
+        g_def = u.DefWindowProcW
+        g_def.argtypes = [ctypes.c_void_p, ctypes.c_uint,
+                          ctypes.c_size_t, ctypes.c_ssize_t]
+        g_def.restype = ctypes.c_ssize_t
+
+        old = g_get(hwnd, GWL_WNDPROC)
+        if not old:
+            return False
+
+        def _proc(h, msg, wp, lp):
+            try:
+                if msg == WM_NCCALCSIZE and wp:
+                    # 先让 Tk 正常计算非客户区/客户区矩形，再丢弃旧内容
+                    g_call(old, h, msg, wp, lp)
+                    return 0     # VALID_RECTS=0：无客户区矩形需保留
+                if msg == WM_NCDESTROY:
+                    try:
+                        g_set(hwnd, GWL_WNDPROC, old)
+                    except Exception:
+                        pass
+                return g_call(old, h, msg, wp, lp)
+            except Exception:
+                return g_def(h, msg, wp, lp)
+
+        cb = _WNDPROC_TYPE(_proc)
+        # 强引用挂在 root 上，root 存活期间回调不会被 GC（否则窗口崩溃）
+        setattr(root, "_wm_resize_ghost_cb", cb)
+        _RESIZE_GHOST[id(root)] = (cb, old)
+        g_set(hwnd, GWL_WNDPROC, ctypes.cast(cb, ctypes.c_void_p).value)
+        return True
+    except Exception:
+        return False
+
+
 # 窗口动画开关的进程内原值缓存（None = 尚未读取 / 非 Windows）
 _orig_min_animate = None
 

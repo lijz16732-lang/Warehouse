@@ -120,8 +120,11 @@ def main():
         # （网格线/徽章/复选框）与新尺寸对不上，叠出两个窗口的重影（用户反馈
         # 「最大化/最小化卡一下」）。只作用于本窗口，不改系统设置。
         try:
-            from wm.screen import disable_window_animation
+            from wm.screen import disable_window_animation, disable_resize_ghosting
             disable_window_animation(root)
+            # v1.47.5：禁止 resize 时把旧界面位图搬到新尺寸（用户「两套界面
+            # 叠加、停留一会儿」实测关系统动画无效，是 DWM 客户区搬运）。
+            disable_resize_ghosting(root)
         except Exception:
             pass
         try:
