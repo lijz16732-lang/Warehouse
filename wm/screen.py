@@ -227,8 +227,19 @@ def disable_window_animation(root):
         except Exception:
             pass
         val = ctypes.c_int(1)                 # TRUE = 禁用过渡
-        ctypes.windll.dwmapi.DwmSetWindowAttribute(
+        dwmapi = ctypes.windll.dwmapi
+        hr = dwmapi.DwmSetWindowAttribute(
             hwnd, 3, ctypes.byref(val), ctypes.sizeof(val))
-        return True
+        # 注意：DWMWA_TRANSITIONS_FORCEDISABLED 是只写属性，
+        # DwmGetWindowAttribute 读它会返回 E_INVALIDARG（0x80070057），
+        # 所以不能用读回验证；DwmSet 返回 hr=0 即是成功判据。
+        # 幂等再写一次，覆盖「窗口刚 deiconify 时属性被重置」的偶发情况。
+        if hr == 0:
+            try:
+                dwmapi.DwmSetWindowAttribute(
+                    hwnd, 3, ctypes.byref(val), ctypes.sizeof(val))
+            except Exception:
+                pass
+        return hr == 0
     except Exception:
         return False

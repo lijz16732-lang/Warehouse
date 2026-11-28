@@ -126,6 +126,14 @@ def main():
             except Exception:
                 pass
             app = App(root)
+            # 窗口此时已完成 deiconify（见 App._apply_geometry）。DWM 属性
+            # 在 withdraw 未映射期设置可能被显示/最大化重置，这里再设一次，
+            # 确保「禁用最大化/还原动画」在窗口真正映射后仍然生效（v1.47.3）。
+            try:
+                from wm.screen import disable_window_animation
+                disable_window_animation(root)
+            except Exception:
+                pass
         except Exception as e:
             import traceback
             traceback.print_exc()

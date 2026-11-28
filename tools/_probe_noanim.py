@@ -45,15 +45,27 @@ val = ctypes.c_int(1)
 hr = ctypes.windll.dwmapi.DwmSetWindowAttribute(
     top, 3, ctypes.byref(val), ctypes.sizeof(val))
 check("DwmSetWindowAttribute 在顶层句柄成功(hr=0)", (hr & 0xffffffff) == 0)
+# v1.47.3：该属性只写不读（DwmGet 返回 E_INVALIDARG），以 DwmSet hr=0 为判据
+# 模拟 deiconify 后重设一次，仍返回 True
+root.withdraw()
+root.deiconify()
+root.update()
+check("deiconify 后重设仍返回 True", disable_window_animation(root) is True)
+check("重设后 DwmSet(attr3) 仍 hr=0",
+      (ctypes.windll.dwmapi.DwmSetWindowAttribute(
+          top, 3, ctypes.byref(ctypes.c_int(1)), 4) & 0xffffffff) == 0)
 root.destroy()
 
 # ---- 3 主入口都接入了动画禁用 ----
 main_src = open(os.path.join(ROOT, "main.py"), encoding="utf-8").read()
 app_src = open(os.path.join(ROOT, "wm", "app.py"), encoding="utf-8").read()
-check("main.py 调用 disable_window_animation",
-      "disable_window_animation" in main_src)
+check("main.py 调用 disable_window_animation（≥2 处：withdraw 前+deiconify 后）",
+      main_src.count("disable_window_animation") >= 2)
 check("app.py main() 调用 disable_window_animation",
       "disable_window_animation" in app_src)
+check("screen.py 只写不读（注释说明 DwmGet 无效）",
+      "只写属性" in open(
+          os.path.join(ROOT, "wm", "screen.py"), encoding="utf-8").read())
 
 # ---- 4 异常降级 ----
 try:
