@@ -212,11 +212,12 @@ body.dark .item .thumb { background:linear-gradient(135deg,#1E2A42,#232E44); col
 .item .l2 { font-size:11.5px; color:var(--soft); margin-top:3px; display:flex;
             gap:6px; align-items:center; overflow:hidden; white-space:nowrap; }
 .item .l2 > span { flex:none; }
-.item .rt { display:flex; align-items:center; justify-content:flex-end; gap:6px;
+.item .rt { display:flex; flex-direction:column; align-items:flex-end; gap:2px;
             flex:none; min-width:74px; }
 .item .price { font-size:13px; font-weight:700; font-variant-numeric:tabular-nums; }
 .item .price small { font-size:10px; color:var(--muted); font-weight:400; }
 .item .qty { font-size:11px; color:var(--soft); }
+.item .rttags { display:flex; gap:4px; margin-top:1px; }
 .item .qty.zero { color:var(--danger); font-weight:700; }
 .item.sold .l1, .item.sold .price { color:var(--sold); }
 .item.picked { background:var(--accent-soft); }
@@ -1880,14 +1881,16 @@ function loadLoc(kw) {
     if (has('condition') && r.condition) tags += '<span>' + esc(r.condition) + '</span>';
     if (has('shelf') && r.shelf) tags += '<span>· ' + esc(r.shelf) + '</span>';
     if (has('category') && r.category) tags += '<span>· ' + esc(r.category) + '</span>';
-    if (ph) tags += '<span class="tag blue">📷 ' + ph + '</span>';
     if (r.sold_out) tags += '<span class="tag bad">已售完</span>';
     h += '<div class="mid"><div class="l1">' + esc(title) + '</div>'
       + '<div class="l2">' + tags + '</div></div>';
     h += '<div class="rt">';
     if (has('price')) h += '<div class="price">¥' + money(r.price) + '<small> 起</small></div>';
     if (has('qty')) h += '<div class="qty' + (Number(r.qty) <= 0 ? ' zero' : '') + '">库存 ' + (r.qty || 0) + '</div>';
-    if (r.dirty) h += '<span class="tag blue">待同步</span>';
+    var rtt = '';
+    if (ph) rtt += '<span class="tag blue">📷 ' + ph + '</span>';
+    if (r.dirty) rtt += '<span class="tag blue">待同步</span>';
+    if (rtt) h += '<div class="rttags">' + rtt + '</div>';
     h += '</div>';
     el.innerHTML = h;
     var lpT = null, lpFired = false;          // 长按 480ms 进入多选
@@ -3336,7 +3339,7 @@ function appbarInfo(name) {
     return { t: '统计', s: '电脑端数据 · ' + (d2.getMonth() + 1) + '-' + d2.getDate() + ' 更新' };
   }
   if (name === 'set') {
-    var ver = '1.49.6';
+    var ver = '1.49.7';
     try {
       if (window.AndroidPhotos && AndroidPhotos.appVersionName) ver = AndroidPhotos.appVersionName();
     } catch (e) {}
