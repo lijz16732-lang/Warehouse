@@ -1,17 +1,17 @@
 {
-  "check": "2026-11-30T17:04:41",
+  "check": "2026-11-30T17:41:29",
   "repo": "lijz16732-lang/Warehouse",
+  "exe": {
+    "version": "1.47.7",
+    "url": "https://github.com/lijz16732-lang/Warehouse/releases/download/v1.47.7/WarehouseManager-1.47.7.exe",
+    "md5": "a7f80409b6901727b6a1c76f3e4fd67c",
+    "notes": "批量修改：点灰框即可勾选字段（无需先点圆点），修复看似修改不了的问题"
+  },
   "apk": {
     "versionCode": 93,
     "versionName": "1.49.19",
     "url": "https://github.com/lijz16732-lang/Warehouse/releases/download/v1.47.6/cangguanjia-mobile-1.49.19.apk",
     "md5": "33b35150f58072cc39ef77fc76eb0d5d",
     "notes": "库存型号标题单行小字号，避免长型号被截断；照片双指缩放拖动；缩略图显示首张照片；修改商品补备注"
-  },
-  "exe": {
-    "version": "1.47.6",
-    "url": "https://github.com/lijz16732-lang/Warehouse/releases/download/v1.47.6/WarehouseManager-1.47.6.exe",
-    "md5": "19b66d853cc4e0fd75ae6394b64b7eeb",
-    "notes": "照片查看大图支持鼠标拖动平移（配合滚轮缩放/双击复位）"
   }
 }
