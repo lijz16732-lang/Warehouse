@@ -211,7 +211,7 @@ body.dark .item .thumb { background:linear-gradient(135deg,#1E2A42,#232E44); col
 .item .l1 { font-size:14px; font-weight:600; white-space:nowrap; overflow:hidden;
             text-overflow:ellipsis; }
 .item .l2 { font-size:11.5px; color:var(--soft); margin-top:3px; display:flex;
-            gap:6px; align-items:center; overflow:hidden; white-space:nowrap; }
+            gap:4px 6px; align-items:center; flex-wrap:wrap; }
 .item .l2 > span { flex:none; }
 .item .rt { display:flex; flex-direction:column; align-items:flex-end; gap:2px;
             flex:none; min-width:74px; }
@@ -3359,7 +3359,7 @@ function appbarInfo(name) {
     return { t: '统计', s: '电脑端数据 · ' + (d2.getMonth() + 1) + '-' + d2.getDate() + ' 更新' };
   }
   if (name === 'set') {
-    var ver = '1.49.12';
+    var ver = '1.49.13';
     try {
       if (window.AndroidPhotos && AndroidPhotos.appVersionName) ver = AndroidPhotos.appVersionName();
     } catch (e) {}
