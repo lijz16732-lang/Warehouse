@@ -212,10 +212,11 @@ body.dark .item .thumb { background:linear-gradient(135deg,#1E2A42,#232E44); col
 .item .l2 { font-size:11.5px; color:var(--soft); margin-top:3px; display:flex;
             gap:6px; align-items:center; overflow:hidden; white-space:nowrap; }
 .item .l2 > span { flex:none; }
-.item .rt { text-align:right; flex:none; min-width:74px; }
-.item .price { font-size:14.5px; font-weight:700; font-variant-numeric:tabular-nums; }
+.item .rt { display:flex; align-items:baseline; justify-content:flex-end; gap:6px;
+            flex:none; min-width:74px; }
+.item .price { font-size:13px; font-weight:700; font-variant-numeric:tabular-nums; }
 .item .price small { font-size:10px; color:var(--muted); font-weight:400; }
-.item .qty { font-size:11px; color:var(--soft); margin-top:3px; }
+.item .qty { font-size:11px; color:var(--soft); }
 .item .qty.zero { color:var(--danger); font-weight:700; }
 .item.sold .l1, .item.sold .price { color:var(--sold); }
 .item.picked { background:var(--accent-soft); }
@@ -275,6 +276,10 @@ body.dark .item .thumb { background:linear-gradient(135deg,#1E2A42,#232E44); col
 .frow .iconbtn { flex:none; width:34px; height:34px; border-radius:9px; padding:0;
                  background:var(--accent-soft); color:var(--accent); box-shadow:none; }
 .fcol { margin-bottom:10px; }
+.frow > .fcol { flex:1; min-width:0; margin-bottom:0; }
+.frow > .fcol input, .frow > .fcol select, .frow > .fcol textarea {
+        border:1px solid var(--line2); background:var(--input);
+        text-align:left; padding:9px 12px; border-radius:var(--r-sm); font-size:14px; }
 .fcol label { display:block; font-size:var(--fs-sm); color:var(--soft);
               margin-bottom:5px; font-weight:500; }
 label.lbl-io { display:flex; align-items:center; }
@@ -3331,7 +3336,7 @@ function appbarInfo(name) {
     return { t: '统计', s: '电脑端数据 · ' + (d2.getMonth() + 1) + '-' + d2.getDate() + ' 更新' };
   }
   if (name === 'set') {
-    var ver = '1.49.4';
+    var ver = '1.49.5';
     try {
       if (window.AndroidPhotos && AndroidPhotos.appVersionName) ver = AndroidPhotos.appVersionName();
     } catch (e) {}
