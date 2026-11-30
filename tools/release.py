@@ -182,14 +182,14 @@ def main():
                                   % (base, tag, name),
                            "md5": md5_of(path),
                            "notes": args.notes}
-    if send_exe and "exe" not in info:
-        info["exe"] = json.loads(
-            open(os.path.join(ROOT, "deploy", "version.json"),
-                 encoding="utf-8").read())["exe"]
-    if send_apk and "apk" not in info:
-        info["apk"] = json.loads(
-            open(os.path.join(ROOT, "deploy", "version.json"),
-                 encoding="utf-8").read())["apk"]
+    try:
+        old_info = json.loads(open(os.path.join(ROOT, "deploy", "version.json"),
+                                   encoding="utf-8").read())
+    except Exception:
+        old_info = {}
+    for _k in ("exe", "apk"):
+        if _k not in info and _k in old_info:
+            info[_k] = old_info[_k]
 
     vdir = os.path.join(ROOT, "deploy")
     os.makedirs(vdir, exist_ok=True)
