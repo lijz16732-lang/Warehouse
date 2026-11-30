@@ -204,12 +204,7 @@ body.dark .tag.bad { background:#3A1B1E; }
 .item .thumb { width:46px; height:46px; border-radius:10px; flex:none;
                background:linear-gradient(135deg,#DCE6FA,#EEF2F9);
                display:flex; align-items:center; justify-content:center;
-               font-size:19px; color:#7C93C0; position:relative; }
-.item .thumb .phb { position:absolute; right:-6px; bottom:-4px; min-width:16px;
-                    height:16px; padding:0 4px; border-radius:8px; background:#2563EB;
-                    color:#fff; font-size:9.5px; font-weight:600; font-style:normal;
-                    line-height:16px; text-align:center; box-sizing:border-box;
-                    box-shadow:0 1px 2px rgba(37,99,235,.35); }
+               font-size:19px; color:#7C93C0; }
 body.dark .item .thumb { background:linear-gradient(135deg,#1E2A42,#232E44); color:#7C93C0; }
 .item .mid { flex:1; min-width:0; }
 .item .l1 { font-size:14px; font-weight:600; white-space:nowrap; overflow:hidden;
@@ -1879,8 +1874,7 @@ function loadLoc(kw) {
     var h = '';
     if (SEL.on) h += '<span class="ck">' + (picked ? '✔' : '') + '</span>';
     var ph = phCount(r.lid);
-    h += '<div class="thumb">' + (ph ? '📷' : '📦')
-      + (ph ? '<i class="phb">' + ph + '</i>' : '') + '</div>';
+    h += '<div class="thumb">' + (ph ? '📷' : '📦') + '</div>';
     var title = [has('brand') ? r.brand : '', has('model') ? r.model : '']
       .filter(Boolean).join(' ') || r.code || '（未填品牌 / 型号）';
     var tags = '';
@@ -1894,7 +1888,10 @@ function loadLoc(kw) {
     h += '<div class="rt">';
     if (has('price')) h += '<div class="price">¥' + money(r.price) + '<small> 起</small></div>';
     if (has('qty')) h += '<div class="qty' + (Number(r.qty) <= 0 ? ' zero' : '') + '">库存 ' + (r.qty || 0) + '</div>';
-    if (r.dirty) h += '<div class="rttags"><span class="tag blue">待同步</span></div>';
+    var rtt = '';
+    if (ph) rtt += '<span class="tag blue">📷 ' + ph + '</span>';
+    if (r.dirty) rtt += '<span class="tag blue">待同步</span>';
+    if (rtt) h += '<div class="rttags">' + rtt + '</div>';
     h += '</div>';
     el.innerHTML = h;
     var lpT = null, lpFired = false;          // 长按 480ms 进入多选
@@ -1967,8 +1964,7 @@ function pcRow(r, cols) {
   if (r.condition) tags += '<span>' + esc(r.condition) + '</span>';
   if (r.shelf) tags += '<span>· ' + esc(r.shelf) + '</span>';
   if (r.sold_out) tags += '<span class="tag bad">已售完</span>';
-  el.innerHTML = '<div class="thumb">' + (r.ph ? '📷' : '📦')
-    + (r.ph ? '<i class="phb">' + r.ph + '</i>' : '') + '</div>'
+  el.innerHTML = '<div class="thumb">' + (r.ph ? '📷' : '📦') + '</div>'
     + '<div class="mid"><div class="l1">' + esc(title) + '</div>'
     + '<div class="l2">' + tags + '</div></div>'
     + '<div class="rt">'
@@ -3344,7 +3340,7 @@ function appbarInfo(name) {
     return { t: '统计', s: '电脑端数据 · ' + (d2.getMonth() + 1) + '-' + d2.getDate() + ' 更新' };
   }
   if (name === 'set') {
-    var ver = '1.49.8';
+    var ver = '1.49.9';
     try {
       if (window.AndroidPhotos && AndroidPhotos.appVersionName) ver = AndroidPhotos.appVersionName();
     } catch (e) {}
