@@ -2400,7 +2400,7 @@ window.__androidBack = function () {
    （下载安装是用户在浏览器里完成的，App 不申请任何新权限）。 */
 var UPDATE_URL = 'https://raw.githubusercontent.com/lijz16732-lang/Warehouse/main/deploy/version.json';
 $('btnUpdate').onclick = function () {
-  var info = window.AndroidPhotos || {};
+  var info = window.AndroidInfo || window.AndroidPhotos || {};
   if (typeof info.appVersionCode !== 'function') {
     toast('检查更新需要仓管家手机 App（手机浏览器打开时不可用）');
     return;
@@ -3412,7 +3412,7 @@ function appbarInfo(name) {
     return { t: '统计', s: '电脑端数据 · ' + (d2.getMonth() + 1) + '-' + d2.getDate() + ' 更新' };
   }
   if (name === 'set') {
-    var ver = '1.49.16';
+    var ver = '1.49.17';
     try {
       if (window.AndroidPhotos && AndroidPhotos.appVersionName) ver = AndroidPhotos.appVersionName();
     } catch (e) {}
