@@ -1,6 +1,12 @@
 {
   "check": "2026-11-30T12:49:12",
   "repo": "lijz16732-lang/Warehouse",
+  "exe": {
+    "version": "1.47.5",
+    "url": "https://github.com/lijz16732-lang/Warehouse/releases/download/v1.47.5/WarehouseManager-1.47.5.exe",
+    "md5": "2cd838383d75678b944d0ea183c24f47",
+    "notes": "深色模式与窗口缩放体验更新：深色菜单条、缩放更流畅、修复主题热切换累积任务栏图标、最大化/还原重影治理"
+  },
   "apk": {
     "versionCode": 78,
     "versionName": "1.49.4",
