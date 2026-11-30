@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>仓管家 App 页面改版设计稿 · 全页面</title>
+<style>
+:root{
+  --pri:#1D4ED8; --pri-dk:#1E40AF; --pri-bg:#EFF4FF;
+  --ink:#111827; --ink2:#4B5563; --ink3:#9CA3AF;
+  --line:#E5E7EB; --bg:#F3F4F6; --card:#FFFFFF;
+  --ok:#059669; --ok-bg:#ECFDF5;
+  --warn:#B45309; --warn-bg:#FFFBEB;
+  --bad:#DC2626; --bad-bg:#FEF2F2;
+  --flow:#7C3AED; --flow-bg:#F5F3FF;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:#E2E5EA;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);padding:32px 16px 64px}
+h1.doc{font-size:22px;margin-bottom:6px;color:#111}
+p.doc{font-size:13px;color:#666;margin-bottom:28px;max-width:860px;line-height:1.7}
+.board{display:flex;flex-wrap:wrap;gap:36px 28px;align-items:flex-start}
+.sec{width:100%;margin-top:8px}
+.sec>h2{font-size:16px;color:#333;margin:24px 0 14px;border-left:4px solid var(--pri);padding-left:10px}
+.phone{width:390px;background:var(--bg);border-radius:36px;box-shadow:0 18px 50px rgba(0,0,0,.22);overflow:clip;position:relative;flex:0 0 auto;border:8px solid #1B1F27}
+.statusbar{height:34px;background:var(--card);display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-size:12px;font-weight:600;color:var(--ink)}
+.statusbar .rt{display:flex;gap:5px;align-items:center}
+.screen{height:720px;overflow-y:auto;overflow-x:hidden;position:relative;scrollbar-width:none;display:flex;flex-direction:column}
+.body{flex:1 0 auto}
+.screen::-webkit-scrollbar{display:none}
+.page{display:none;min-height:100%;padding-bottom:96px}
+.page.on{display:block}
+/* ---------- 顶部 ---------- */
+.appbar{background:var(--card);padding:14px 18px 12px;position:sticky;top:0;z-index:10;border-bottom:1px solid var(--line)}
+.appbar .row{display:flex;align-items:center;justify-content:space-between}
+.appbar .ttl{font-size:19px;font-weight:700}
+.appbar .sub{font-size:11px;color:var(--ink3);margin-top:2px}
+.iconbtn{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--ink2);cursor:pointer}
+.iconbtn.pri{background:var(--pri-bg);border-color:#C7D8FE;color:var(--pri)}
+.iconbtn.round{border-radius:50%;border:1.3px solid #C9CFD9;background:var(--card);color:#5B6472;width:38px;height:38px}
+.iconbtn.round svg{display:block;margin:auto}
+.xrow{display:flex;align-items:center;gap:11px;padding:12.5px 16px;font-size:13.5px;color:#333;font-weight:500;cursor:pointer;border-bottom:1px solid #F4F5F7}
+.xrow:last-child{border-bottom:0}
+.xrow:active{background:#F6F7F9}
+/* ---------- 通用 ---------- */
+.body{padding:12px 14px}
+.card{background:var(--card);border-radius:14px;box-shadow:0 1px 2px rgba(17,24,39,.05);margin-bottom:12px;overflow:hidden}
+.seg{display:flex;background:#E9EBEF;border-radius:10px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:transparent;padding:8px 0;font-size:13px;color:var(--ink2);border-radius:8px;font-weight:600;cursor:pointer}
+.seg button.on{background:var(--card);color:var(--pri);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.search{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:10px 12px;margin-bottom:10px}
+.search input{border:0;outline:0;flex:1;font-size:14px;background:transparent}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;padding:6px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:12.5px;color:var(--ink2);cursor:pointer;font-weight:500}
+.chip.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.tag{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:600;padding:2.5px 8px;border-radius:6px}
+.tag.ok{background:var(--ok-bg);color:var(--ok)}
+.tag.warn{background:var(--warn-bg);color:var(--warn)}
+.tag.bad{background:var(--bad-bg);color:var(--bad)}
+.tag.flow{background:var(--flow-bg);color:var(--flow)}
+.tag.gray{background:#F3F4F6;color:var(--ink2)}
+.tag.blue{background:var(--pri-bg);color:var(--pri)}
+/* ---------- 库存列表项 ---------- */
+.item{display:flex;gap:12px;padding:12px 14px;align-items:center;border-bottom:1px solid #F0F1F3;cursor:pointer}
+.item:last-child{border-bottom:0}
+.thumb{width:52px;height:52px;border-radius:10px;background:linear-gradient(135deg,#DCE6FA,#EEF2F9);display:flex;align-items:center;justify-content:center;font-size:20px;flex:0 0 auto;color:#7C93C0}
+.item .mid{flex:1;min-width:0}
+.item .l1{font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .l2{font-size:12px;color:var(--ink3);margin-top:3px;display:flex;gap:6px;align-items:center}
+.item .rt{text-align:right;flex:0 0 auto}
+.item .price{font-size:15px;font-weight:700;color:var(--ink)}
+.item .price small{font-size:10px;color:var(--ink3);font-weight:400}
+.item .qty{font-size:11px;color:var(--ink2);margin-top:3px}
+.qty.zero{color:var(--bad);font-weight:600}
+.item.ghost{opacity:.55}
+/* ---------- FAB ---------- */
+.fabs{position:absolute;right:16px;bottom:88px;display:flex;flex-direction:column;align-items:flex-end;gap:10px;z-index:20}
+.fab{border:0;border-radius:999px;font-size:12.5px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;touch-action:none;user-select:none;width:76px;height:31px}
+.fab.sell{background:#0E9F6E;color:#fff;box-shadow:0 4px 12px rgba(14,159,110,.32);bottom:110px}
+.fab.add{background:var(--pri);color:#fff;box-shadow:0 4px 12px rgba(29,78,216,.32);bottom:66px}
+.fab:active{transform:scale(.94)}
+/* ---------- 底栏 ---------- */
+.tabbar{position:sticky;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding:8px 4px 14px;z-index:15;box-shadow:0 -4px 12px rgba(15,23,42,.06)}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:var(--ink3);cursor:pointer;background:none;border:0;font-weight:500;position:relative}
+.tab svg{display:block}
+.tab .bdg{position:absolute;top:0;left:calc(50% + 4px);background:var(--bad);color:#fff;font-size:9px;font-weight:700;border-radius:8px;padding:1px 4.5px;line-height:1.3;box-shadow:0 0 0 2px var(--card)}
+.tab svg{display:block}
+.tab .ico{font-size:20px;line-height:1}
+.tab.on{color:var(--pri);font-weight:700}
+/* ---------- 表单页 ---------- */
+.navbar2{background:var(--card);padding:12px 16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+.navbar2 .back{width:32px;height:32px;border-radius:9px;background:#F3F4F6;border:0;font-size:15px;cursor:pointer;color:var(--ink2)}
+.navbar2 .t{font-size:16.5px;font-weight:700;flex:1}
+.fgroup{margin:14px 14px 0;background:var(--card);border-radius:14px;overflow:hidden}
+.fgroup .gt{font-size:11.5px;font-weight:700;color:var(--ink3);letter-spacing:.06em;padding:12px 16px 4px;text-transform:uppercase}
+.frow{display:flex;align-items:center;padding:13px 16px;border-bottom:1px solid #F4F5F7;gap:10px}
+.frow:last-child{border-bottom:0}
+.frow label{font-size:13.5px;color:var(--ink2);width:76px;flex:0 0 auto}
+.frow label .req{color:var(--bad)}
+.frow input,.frow select{flex:1;border:0;outline:0;font-size:14.5px;text-align:right;background:transparent;font-family:inherit}
+.frow input::placeholder{color:#C4C9D2}
+.stepper{display:flex;align-items:center;gap:0;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.stepper button{width:32px;height:30px;border:0;background:#F8F9FB;font-size:16px;color:var(--ink2);cursor:pointer}
+.stepper span{width:40px;text-align:center;font-size:14px;font-weight:600}
+.btnbar{position:sticky;bottom:0;padding:12px 14px 20px;background:linear-gradient(transparent,var(--bg) 30%)}
+.btn{width:100%;border:0;border-radius:13px;padding:14px;font-size:15.5px;font-weight:700;cursor:pointer}
+.btn.pri{background:var(--pri);color:#fff;box-shadow:0 6px 16px rgba(29,78,216,.3)}
+.btn.green{background:#0E9F6E;color:#fff;box-shadow:0 6px 16px rgba(14,159,110,.3)}
+.btn.ghost{background:var(--card);border:1px solid var(--line);color:var(--ink2);font-weight:600}
+.phgrid{display:flex;gap:10px;padding:8px 16px 20px;flex-wrap:wrap}
+.ph{width:44px;height:44px;border-radius:8px;background:#E8EBF1;display:flex;align-items:center;justify-content:center;font-size:15px;color:#9AA6BB;box-sizing:border-box}
+.ph.addph{width:48px;height:48px;border:0;border-radius:9px;color:#7C8798;font-size:22px;background-color:#F3F5F9;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Crect x='0.75' y='0.75' width='46.5' height='46.5' rx='8.5' fill='none' stroke='%23A9B4C4' stroke-width='1.5' stroke-dasharray='4 3.2'/%3E%3C/svg%3E");background-size:100% 100%}
+/* ---------- 记录 ---------- */
+.rechd{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid #F0F1F3;cursor:pointer}
+.rechd .l1{font-size:14px;font-weight:600}
+.rechd .l2{font-size:11.5px;color:var(--ink3);margin-top:2px}
+.rechd .amt{font-size:15px;font-weight:700}
+.rechd .amt.paid{color:var(--ok)}
+.rechd .amt.due{color:var(--warn)}
+/* ---------- 流程 ---------- */
+.wfcard{background:var(--card);border-radius:14px;padding:13px 14px;margin-bottom:11px;box-shadow:0 1px 2px rgba(17,24,39,.05)}
+.wfcard.dim{opacity:.55}
+.wfcard .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.wfcard .no{font-size:13.5px;font-weight:700}
+.steps{display:flex;align-items:center;gap:4px;margin:10px 0 6px}
+.stp{flex:1;height:5px;border-radius:3px;background:#E5E7EB;position:relative}
+.stp.done{background:var(--pri)}
+.stp.cur{background:var(--pri);box-shadow:0 0 0 3px var(--pri-bg)}
+.stp.back{background:var(--bad)}
+.wflbl{display:flex;justify-content:space-between;font-size:10.5px;color:var(--ink3)}
+.wfmeta{display:flex;gap:14px;font-size:11.5px;color:var(--ink2);margin-top:8px}
+.wfmeta b{color:var(--ink)}
+/* ---------- 统计 ---------- */
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.kpi{background:var(--card);border-radius:14px;padding:14px}
+.kpi .k{font-size:11.5px;color:var(--ink3)}
+.kpi .v{font-size:20px;font-weight:800;margin-top:4px;letter-spacing:-.02em}
+.kpi .v small{font-size:11px;color:var(--ink3);font-weight:500}
+.kpi .d{font-size:10.5px;margin-top:4px;font-weight:600}
+.kpi .d.up{color:var(--ok)} .kpi .d.dn{color:var(--bad)}
+.rank{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid #F4F5F7}
+.rank .no{width:22px;height:22px;border-radius:7px;background:#F3F4F6;color:var(--ink2);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.rank .no.g1{background:#FEF3C7;color:#B45309}
+.rank .no.g2{background:#E5E7EB;color:#374151}
+.rank .no.g3{background:#FDE8D7;color:#C2410C}
+.rank .nm{flex:1;font-size:13.5px;font-weight:600}
+.rank .val{font-size:13px;font-weight:700}
+.bar{height:5px;border-radius:3px;background:#EEF0F4;margin-top:5px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:3px;background:var(--pri)}
+/* ---------- 设置 ---------- */
+.setg{background:var(--card);border-radius:14px;margin-bottom:12px;overflow:hidden}
+.setrow{display:flex;align-items:center;gap:12px;padding:13.5px 16px;border-bottom:1px solid #F4F5F7;cursor:pointer}
+.setrow:last-child{border-bottom:0}
+.setrow .ic{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;flex:0 0 auto}
+.setrow .lb{flex:1;font-size:14px;font-weight:500}
+.setrow .lb small{display:block;font-size:11px;color:var(--ink3);margin-top:2px;font-weight:400}
+.setrow .arr{color:#C4C9D2}
+.switch{width:42px;height:25px;border-radius:999px;background:#D7DBE1;position:relative;flex:0 0 auto}
+.switch i{position:absolute;left:2.5px;top:2.5px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.switch.on{background:var(--pri)}
+.switch.on i{left:19.5px}
+/* ---------- 连接页 ---------- */
+.conn{display:flex;flex-direction:column;align-items:center;padding:44px 26px 0;text-align:center}
+.logo{width:76px;height:76px;border-radius:22px;background:linear-gradient(135deg,var(--pri),#3B82F6);display:flex;align-items:center;justify-content:center;font-size:36px;color:#fff;box-shadow:0 10px 26px rgba(29,78,216,.35);margin-bottom:16px}
+.conn h2{font-size:20px;font-weight:800}
+.conn .sub{font-size:12.5px;color:var(--ink3);margin:6px 0 26px;line-height:1.6}
+/* ---------- 弹层 ---------- */
+.sheetbg{position:absolute;inset:0;background:rgba(15,23,42,.45);z-index:30;display:none}
+.sheetbg.on{display:block}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:20px 20px 0 0;z-index:31;display:none;padding-bottom:24px;max-height:78%;overflow-y:auto}
+.sheet.on{display:block}
+.sheet .grab{width:38px;height:4.5px;border-radius:3px;background:#D8DCE3;margin:10px auto 4px}
+.sheet h3{font-size:16px;font-weight:700;text-align:center;padding:6px 18px 12px}
+.oprow{display:flex;align-items:center;gap:14px;padding:14px 20px;border-bottom:1px solid #F4F5F7;font-size:14.5px;font-weight:500;cursor:pointer}
+.oprow:last-child{border-bottom:0}
+.oprow .oi{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.oprow .od{flex:1}
+.oprow .od small{display:block;font-size:11px;color:var(--ink3);font-weight:400;margin-top:2px}
+.oprow.danger{color:var(--bad)}
+.note-tip{font-size:11px;color:var(--ink3);background:#F8F9FB;border:1px dashed var(--line);border-radius:10px;padding:9px 12px;margin:12px 14px 14px;line-height:1.7}
+.mini-btn{padding:7px 14px;border-radius:9px;font-size:12.5px;font-weight:600;border:0;cursor:pointer;white-space:nowrap}
+.mini-btn.blue{background:var(--pri-bg);color:var(--pri)}
+.mini-btn.red{background:var(--bad-bg);color:var(--bad)}
+.legend{font-size:12px;color:#555;line-height:2;max-width:390px}
+.disbtn{border:0;background:#FDECEC;color:#D64545;font-size:12.5px;font-weight:600;padding:7px 16px;border-radius:999px;cursor:pointer}
+.disbtn:active{background:#F9D7D7}
+.bareico{border:0;background:none;color:#4B5563;cursor:pointer;padding:4px}
+.bareico:active{color:#1D4ED8}
+.colhead{display:flex;align-items:center;padding:8px 16px;border-bottom:1px solid var(--line);background:#F7F8FA;border-radius:12px 12px 0 0;font-size:10.5px;font-weight:600;color:var(--ink3);letter-spacing:.4px}
+.colhead .chd-mid{flex:1;margin-left:12px}
+.colhead .chd-rt{text-align:right;width:92px}
+.legend b{color:#111}
+</style>
+</head>
+<body>
+<h1 class="doc">仓管家 App · 页面改版设计稿（v2 方向：专业仓务工作台）</h1>
+<p class="doc">范围：<b>App 内置页全部页面</b>（电脑端 /m 网页不动）。功能不变、视觉与信息架构专业化：统一设计令牌（色板/圆角/间距/字阶）、卡片化信息层级、 clearer 状态语义色、表单分组与校验提示、制作流程加进度轨道、统计改 KPI 网格 + 排行条。以下原型可点击：底栏切换页面、点商品行 / 记录行弹操作面板。</p>
+
+<div class="board">
+
+<!-- ================= 库存 ================= -->
+<div class="sec" style="order:0">
+<h2>① 库存（首页）</h2>
+<div class="phone">
+  <div class="statusbar"><span>9:41</span><span class="rt">📶 🔋</span></div>
+  <div class="screen" id="scr1">
+    <div class="appbar">
+      <div class="row">
+        <div><div class="ttl">库存</div><div class="sub">手机数据 · 已同步 12/12</div></div>
+        <div style="position:relative">
+          <button class="iconbtn" id="xmore" style="border:0;background:transparent;width:34px;height:34px"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#444B57" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 8.2v7.6M8.2 12h7.6"/></svg></button>
+          <div id="xmenu" style="display:none;position:absolute;right:0;top:44px;width:172px;background:rgba(255,255,255,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.55);border-radius:14px;box-shadow:0 10px 34px rgba(15,23,42,.18);overflow:hidden;z-index:30">
+            <div class="xrow"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5B6472" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M3 12h18"/></svg>扫一扫</div>
+            <div class="xrow"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5B6472" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 2h6a1 1 0 0 1 1 1v2H8V3a1 1 0 0 1 1-1z"/><path d="M9 11h6M9 15h4"/></svg>盘点</div>
+            <div class="xrow"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5B6472" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.12-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.56-1.12 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.09a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.09a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg>列设置</div>
+            <div class="xrow"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5B6472" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="3.2"/><path d="M5.5 19a6.5 6.5 0 0 1 13 0"/><circle cx="12" cy="12" r="9.6"/></svg>设置</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="body">
+      <div class="seg"><button class="on">手机库存</button><button>电脑库存</button></div>
+      <div style="height:10px"></div>
+      <div class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="color:#9AA6BB;flex:0 0 auto"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg> <input placeholder="搜索编号 / 品牌 / 型号 / 货架"> <span style="color:var(--ink3)">⌄</span></div>
+      <div class="chips">
+        <button class="chip on">全部 128</button><button class="chip">在售 96</button>
+        <button class="chip">已售完 18</button><button class="chip">待同步 3</button>
+        <button class="chip">低库存 11</button>
+      </div>
+      <div class="card" style="padding:0">
+        <div class="colhead"><span>商品 / 编号</span><span class="chd-mid">成色 · 货架</span><span class="chd-rt">价格 · 库存</span></div>
+        <div class="item">
+          <div class="thumb">📦</div>
+          <div class="mid"><div class="l1">小米 Redmi K70</div>
+            <div class="l2"><span class="tag gray">MI-00012</span><span>成色 95 新</span><span>· A3-02</span></div></div>
+          <div class="rt"><div class="price">¥1,899<small> 起</small></div><div class="qty">库存 6</div></div>
+        </div>
+        <div class="item">
+          <div class="thumb">📦</div>
+          <div class="mid"><div class="l1">华为 Mate60 Pro</div>
+            <div class="l2"><span class="tag gray">HW-00031</span><span class="tag warn">低库存</span><span>· A1-08</span></div></div>
+          <div class="rt"><div class="price">¥5,499<small> 起</small></div><div class="qty">库存 2</div></div>
+        </div>
+        <div class="item">
+          <div class="thumb">📦</div>
+          <div class="mid"><div class="l1">OPPO Find X7</div>
+            <div class="l2"><span class="tag gray">OP-00007</span><span class="tag blue">📷 3</span><span>· B2-01</span></div></div>
+          <div class="rt"><div class="price">¥3,299<small> 起</small></div><div class="qty">库存 4</div></div>
+        </div>
+        <div class="item ghost">
+          <div class="thumb">📦</div>
+          <div class="mid"><div class="l1">vivo X100</div>
+            <div class="l2"><span class="tag gray">VV-00003</span><span class="tag bad">已售完</span><span class="tag blue">待同步</span></div></div>
+          <div class="rt"><div class="price">¥2,999<small> 起</small></div><div class="qty zero">库存 0</div></div>
+        </div>
+        <div class="item">
+          <div class="thumb">📦</div>
+          <div class="mid"><div class="l1">荣耀 Magic6</div>
+            <div class="l2"><span class="tag gray">RY-00019</span><span>成色 99 新</span><span>· C1-05</span></div></div>
+          <div class="rt"><div class="price">¥4,199<small> 起</small></div><div class="qty">库存 9</div></div>
+        </div>
+      </div>
+      <div class="note-tip">👆 点行开操作面板 · 长按进入多选批量 · 表格横滑时顶部提示「右滑查看更多列」</div>
+    </div>
+    <div class="tabbar">
+      <button class="tab on"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>库存</button>
+      <button class="tab"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21V3z"/><path d="M9 8h6M9 12h4"/></svg>记录<span class="bdg">3</span></button>
+      <button class="tab"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg>流程</button>
+      <button class="tab"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20v-6M12 20V6M18 20v-9"/></svg>统计</button>
+    </div>
+    <div class="sheetbg" id="bg1"></div>
+    <div class="sheet" id="sh1">
+      <div class="grab"></div><h3>OP-00007 · OPPO Find X7</h3>
+      <div class="oprow"><span class="oi" style="background:var(--ok-bg);color:var(--ok)">¥</span><div class="od">登记出售<small>当前库存 4 · 单价 ¥3,299</small></div>›</div>
+      <div class="oprow"><span class="oi" style="background:var(--pri-bg);color:var(--pri)">✎</span><div class="od">修改商品<small>资料 / 价格 / 货架 / 备注 / 照片</small></div>›</div>
+      <div class="oprow"><span class="oi" style="background:var(--flow-bg);color:var(--flow)">📷</span><div class="od">查看照片（3）</div>›</div>
+      <div class="oprow danger"><span class="oi" style="background:var(--bad-bg)">🗑</span><div class="od">删除<small>移入回收站，可恢复</small></div>›</div>
+    </div>
+  </div>
+  <div style="position:absolute;left:0;top:0;right:0;bottom:0;z-index:16;pointer-events:none">
+    <button class="fab add" style="position:absolute;right:16px;bottom:124px;pointer-events:auto">＋ 录入</button>
+    <button class="fab sell" style="position:absolute;right:16px;bottom:84px;pointer-events:auto">¥ 出售</button>
+  </div>
+</div>
+<p class="legend" style="margin-top:10px"><b>设计点：</b>① 顶部副标题显示同步状态，一眼知道数据是否已推到电脑 ② 右上角只有一个 <b>⊕</b>：点击弹下白色菜单卡——「扫一扫 / 盘点 / 列设置 / <b>设置</b>」（图标+文字，微信样式），点空白处收起 ③ 行内徽章语义色固定：低库存橙 / 售完红 / 待同步蓝 ④ 双 FAB 等尺寸、可拖动、位置记忆：出售（绿）、录入（蓝） ⑤ 点行弹「操作面板」底部弹层 ⑥ 底栏精简为 4 页签，设置从 ⊕ 菜单或统计页右上角 ⚙ 进入</p>
+</div>
+
+<!-- ================= 录入 ================= -->
+<div class="sec" style="order:1">
+<h2>② 新增入库（二级页）</h2>
+<div class="phone">
+  <div class="statusbar"><span>9:41</span><span class="rt">📶 🔋</span></div>
+  <div class="screen">
+    <div class="navbar2"><button class="back">‹</button><span class="t">新增入库</span><span class="tag blue">WK-0039</span></div>
+    <div class="fgroup">
+      <div class="gt">基本信息</div>
+      <div class="frow"><label>品牌 <span class="req">*</span></label><input value="小米"></div>
+      <div class="frow"><label>品类 <span class="req">*</span></label><input value="手机"></div>
+      <div class="frow"><label>型号 <span class="req">*</span></label><input placeholder="拍照自动识别"><button class="iconbtn pri" style="margin-left:8px" title="拍照识别">📷</button></div>
+      <div class="frow"><label>成色</label><input placeholder="如 95 新 / 全新未拆"></div>
+    </div>
+    <div class="fgroup">
+      <div class="gt">价格与库存</div>
+      <div class="frow"><label>单价 <span class="req">*</span></label><input value="1,899.00" style="font-weight:700"></div>
+      <div class="frow"><label>数量 <span class="req">*</span></label>
+        <div style="flex:1"></div>
+        <div class="stepper"><button>−</button><span>1</span><button>＋</button></div>
+      </div>
+      <div class="frow"><label>货架</label><input placeholder="如 A3-02"></div>
+    </div>
+    <div class="fgroup">
+      <div class="gt">备注与照片</div>
+      <div class="frow"><label>备注</label><input placeholder="选填"></div>
+      <div class="phgrid">
+        <div class="ph">🖼</div><div class="ph">🖼</div>
+        <div class="ph addph">＋</div>
+      </div>
+    </div>
+    <div class="note-tip">型号支持<b>拍照离线识别</b>，识别结果自动填入并高亮；照片最多 10 张，保存时一并同步</div>
+    <div class="btnbar"><button class="btn pri">保存到手机</button></div>
+  </div>
+</div>
+<p class="legend" style="margin-top:10px"><b>设计点：</b>① 表单按「基本信息 / 价格与库存 / 备注照片」分组，必填星标 ② 数量改步进器防误输 ③ 编号徽章提前显示在导航栏，录入前就知道单号 ④ 保存按钮吸底，键盘弹起不被遮挡</p>
+</div>
+
+<!-- ================= 出售 ================= -->
+<div class="sec" style="order:2">
+<h2>③ 登记出售（二级页）</h2>
+<div class="phone">
+  <div class="statusbar"><span>9:41</span><span class="rt">📶 🔋</span></div>
+  <div class="screen">
+    <div class="navbar2"><button class="back">‹</button><span class="t">登记出售</span></div>
+    <div class="body">
+      <div class="card" style="padding:14px;display:flex;gap:12px;align-items:center">
+        <div class="thumb">📦</div>
+        <div style="flex:1"><div style="font-size:14.5px;font-weight:700">OPPO Find X7</div>
+          <div style="font-size:11.5px;color:var(--ink3);margin-top:3px"><span class="tag gray">OP-00007</span> 库存 4 · 原价 ¥3,299</div></div>
+      </div>
+      <div class="fgroup" style="margin:0">
+        <div class="gt">交易信息</div>
+        <div class="frow"><label>数量 <span class="req">*</span></label>
+          <div style="flex:1"></div>
+          <div class="stepper"><button>−</button><span>1</span><button>＋</button></div></div>
+        <div class="frow"><label>成交价</label><input value="3,299.00" style="font-weight:700"><span style="font-size:11px;color:var(--ink3)">留空按原价</span></div>
+        <div class="frow"><label>收款状态</label>
+          <div style="flex:1"></div>
+          <div class="seg" style="width:150px"><button class="on">已收款</button><button>挂账</button></div></div>
+        <div class="frow"><label>买家</label><input placeholder="姓名 / 电话"><button class="iconbtn" style="margin-left:8px">☎</button></div>
+        <div class="frow"><label>备注</label><input placeholder="选填"></div>
+      </div>
+      <div class="note-tip">出售即扣库存，售完自动标「已售完」；挂账会记入<b>客户应收</b>，可在统计页一键结清</div>
+    </div>
+    <div class="btnbar"><button class="btn green">确认出售 · ¥3,299.00</button></div>
+  </div>
+</div>
+<p class="legend" style="margin-top:10px"><b>设计点：</b>① 顶部商品摘要卡防串货 ② 收款状态进表单（对齐电脑端已收款/挂账）③ 买家支持从历史客户快捷选择 ④ 底部按钮实时显示成交总额</p>
+</div>
+
+<!-- ================= 记录 ================= -->
+<div class="sec" style="order:3">
+<h2>④ 记录</h2>
+<div class="phone">
+  <div class="statusbar"><span>9:41</span><span class="rt">📶 🔋</span></div>
+  <div class="screen">
+    <div class="appbar"><div class="row"><div><div class="ttl">记录</div><div class="sub">本月出售 32 笔 · ¥58,420</div></div>
+      <button class="bareico" title="搜索记录"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button></div></div>
+    <div class="body">
+      <div class="seg"><button class="on">手机记录</button><button>电脑记录</button></div>
+      <div style="height:10px"></div>
+      <div class="card" style="padding:11px 14px;display:flex;align-items:center;gap:10px;margin-bottom:10px">
+        <span class="tag warn">3 笔待同步</span><span style="flex:1;font-size:11.5px;color:var(--ink3)">上次同步 09:32</span>
+        <button class="iconbtn pri" style="width:auto;padding:0 12px;font-size:12px">立即同步</button>
+      </div>
+      <div class="card">
+        <div class="rechd">
+          <div><div class="l1">HW-00031 · 华为 Mate60 Pro ×1</div>
+            <div class="l2">11-30 09:12 · 买家 张先生 · 退货支持</div></div>
+          <div style="text-align:right"><div class="amt paid">¥5,499</div><span class="tag ok">已收款</span></div>
+        </div>
+        <div class="rechd">
+          <div><div class="l1">OP-00007 · OPPO Find X7 ×1</div>
+            <div class="l2">11-29 16:40 · 买家 李女士 · 待同步</div></div>
+          <div style="text-align:right"><div class="amt due">¥3,299</div><span class="tag warn">挂账</span></div>
+        </div>
+        <div class="rechd">
+          <div><div class="l1">MI-00012 · Redmi K70 ×2</div>
+            <div class="l2">11-29 10:05 · 买家 王老板 · 已同步</div></div>
+          <div style="text-align:right"><div class="amt paid">¥3,798</div><span class="tag ok">已收款</span></div>
+        </div>
+        <div class="rechd">
+          <div><div class="l1">VV-00003 · vivo X100 ×1</div>
+            <div class="l2">11-28 15:22 · 已退货 1 件 · 退款 ¥2,999</div></div>
+          <div style="text-align:right"><div class="amt">¥2,999</div><span class="tag bad">部分退货</span></div>
+        </div>
+      </div>
+      <div class="note-tip">点任意一笔 → 详情弹层：完整明细 / 登记退货（金额自动预填）/ 撤销整笔出售；长按可多选批量删除（手机记录）</div>
+    </div>
+    <div class="tabbar">
+      <button class="tab"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>库存</button>
+      <button class="tab on"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21V3z"/><path d="M9 8h6M9 12h4"/></svg>记录<span class="bdg">3</span></button>
+      <button class="tab"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg>流程</button>
+      <button class="tab"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20v-6M12 20V6M18 20v-9"/></svg>统计</button>
+    </div>
+  </div>
+</div>
+<p class="legend" style="margin-top:10px"><b>设计点：</b>① 页头副标题直接给本月汇总 ② 同步状态做成卡片：待同步数 + 一键同步 ③ 每笔记录双状态：收款（绿/橙）+ 退货（红）④ 金额右对齐等宽数字，快速扫账</p>
+</div>
+
+<!-- ================= 流程 ================= -->
+<div class="sec" style="order:4">
+<h2>⑤ 制作流程</h2>
+<div class="phone">
+  <div class="statusbar"><span>9:41</span><span class="rt">📶 🔋</span></div>
+  <div class="screen">
+    <div class="appbar"><div class="row"><div><div class="ttl">制作流程</div><div class="sub">实时同步 · 5 秒自动刷新</div></div>
+      <button class="iconbtn" style="border:0;background:transparent;font-size:24px;line-height:1;color:#444B57;font-weight:400" title="发起制作">＋</button></div></div>
+    <div class="body">
+      <div class="card" style="padding:13px 14px;display:flex;align-items:center;gap:12px">
+        <div style="width:42px;height:42px;border-radius:12px;background:var(--flow-bg);display:flex;align-items:center;justify-content:center;font-size:19px">🛠</div>
+        <div style="flex:1"><div style="font-size:13.5px;font-weight:700">我的工位：质检</div>
+          <div style="font-size:11px;color:var(--ink3);margin-top:2px">张伟 · 质检站待处理 2 单</div></div>
+        <button class="iconbtn">⇄</button>
+      </div>
+      <div class="seg"><button class="on">进行中 5</button><button>已完成</button><button>已取消</button></div>
+      <div style="height:10px"></div>
+      <div class="chips">
+        <button class="chip on">我的工位 2</button><button class="chip">全部</button>
+        <button class="chip">维修 1</button><button class="chip">组装 2</button>
+        <button class="chip">质检 2</button><button class="chip">入库 1</button>
+      </div>
+      <div class="wfcard">
+        <div class="top"><span class="no">WF-00021 · 小米 K70 主板维修</span><span class="tag flow">加急</span></div>
+        <div class="steps"><i class="stp done"></i><i class="stp done"></i><i class="stp cur"></i><i class="stp"></i><i class="stp"></i></div>
+        <div class="wflbl"><span>维修 ✓</span><span>组装 ✓</span><span style="color:var(--pri);font-weight:700">质检 ●</span><span>入库</span><span>完成</span></div>
+        <div class="wfmeta"><span>经手 <b>李强</b></span><span>发起 11-29</span><span style="color:var(--bad)">停留 8h</span></div>
+      </div>
+      <div class="wfcard dim">
+        <div class="top"><span class="no">WF-00020 · 华为充电口更换</span><span class="tag gray">维修站</span></div>
+        <div class="steps"><i class="stp done"></i><i class="stp cur"></i><i class="stp"></i><i class="stp"></i><i class="stp"></i></div>
+        <div class="wflbl"><span>维修 ●</span><span>组装</span><span>质检</span><span>入库</span><span>完成</span></div>
+        <div class="wfmeta"><span>经手 <b>赵敏</b></span><span>发起 11-29</span></div>
+      </div>
+      <div class="wfcard">
+        <div class="top"><span class="no">WF-00019 · OPPO 屏幕总成</span><span class="tag ok">可入库</span></div>
+        <div class="steps"><i class="stp done"></i><i class="stp done"></i><i class="stp done"></i><i class="stp cur"></i><i class="stp"></i></div>
+        <div class="wflbl"><span>维修 ✓</span><span>组装 ✓</span><span>质检 ✓</span><span style="color:var(--pri);font-weight:700">入库 ●</span><span>完成</span></div>
+        <div class="wfmeta"><span>经手 <b>张伟</b></span><span>发起 11-28</span></div>
+      </div>
+      <div class="note-tip">点卡片开详情：推进到下一站 / 跨站退回（选目标节点）/ 入库 / 结单 / 加急 / 查流转记录；非本工位的单灰显不可操作</div>
+    </div>
+    <div class="tabbar">
+      <button class="tab"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>库存</button>
+      <button class="tab"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21V3z"/><path d="M9 8h6M9 12h4"/></svg>记录<span class="bdg">3</span></button>
+      <button class="tab on"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg>流程</button>
+      <button class="tab"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20v-6M12 20V6M18 20v-9"/></svg>统计</button>
+    </div>
+  </div>
+</div>
+<p class="legend" style="margin-top:10px"><b>设计点：</b>① 流程单加<b>进度轨道</b>（已完成/当前/退回红条），比纯文字节点直观 ② 加急紫标、可入库绿标、停留超时红字提醒 ③ 我的工位卡显示待处理数，点 ⇄ 换工位</p>
+</div>
+
+<!-- ================= 统计 ================= -->
+<div class="sec" style="order:5">
+<h2>⑥ 统计</h2>
+<div class="phone">
+  <div class="statusbar"><span>9:41</span><span class="rt">📶 🔋</span></div>
+  <div class="screen">
+    <div class="appbar"><div class="row"><div><div class="ttl">统计</div><div class="sub">电脑端数据 · 11-30 更新</div></div>
+      <div style="display:flex;gap:18px;align-items:center">
+        <button class="bareico" title="刷新"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg></button>
+        <button class="bareico" title="设置"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.12-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.56-1.12 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.09a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.09a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg></button>
+      </div></div></div>
+    <div class="body">
+      <div class="seg"><button>今日</button><button class="on">近 7 天</button><button>近 30 天</button></div>
+      <div style="height:12px"></div>
+      <div class="kpis">
+        <div class="kpi"><div class="k">销售额（毛）</div><div class="v">¥58,420</div><div class="d up">▲ 12.4% vs 上期</div></div>
+        <div class="kpi"><div class="k">销售利润</div><div class="v">¥9,860</div><div class="d up">▲ 8.1%</div></div>
+        <div class="kpi"><div class="k">实收金额</div><div class="v">¥54,120</div><div class="d dn">挂账 ¥4,300</div></div>
+        <div class="kpi"><div class="k">订单 / 件数</div><div class="v">32 <small>单</small> · 41 <small>件</small></div><div class="d dn">▼ 2 笔 vs 上期</div></div>
+      </div>
+      <div class="card" style="padding:13px 14px;display:flex;gap:16px;margin-bottom:12px">
+        <div style="flex:1"><div style="font-size:11px;color:var(--ink3)">库存商品</div><div style="font-size:17px;font-weight:800;margin-top:2px">128</div></div>
+        <div style="flex:1"><div style="font-size:11px;color:var(--ink3)">低库存</div><div style="font-size:17px;font-weight:800;margin-top:2px;color:var(--warn)">11</div></div>
+        <div style="flex:1"><div style="font-size:11px;color:var(--ink3)">应收合计</div><div style="font-size:17px;font-weight:800;margin-top:2px;color:var(--bad)">¥4,300</div></div>
+      </div>
+      <div class="card">
+        <div style="padding:13px 14px 4px;font-size:13.5px;font-weight:700">本月利润榜</div>
+        <div class="rank"><span class="no g1">1</span><div class="nm">华为 Mate60 Pro<div class="bar"><i style="width:92%"></i></div></div><span class="val">¥3,240</span></div>
+        <div class="rank"><span class="no g2">2</span><div class="nm">小米 Redmi K70<div class="bar"><i style="width:64%"></i></div></div><span class="val">¥2,260</span></div>
+        <div class="rank"><span class="no g3">3</span><div class="nm">OPPO Find X7<div class="bar"><i style="width:45%"></i></div></div><span class="val">¥1,590</span></div>
+        <div class="rank"><span class="no">4</span><div class="nm">荣耀 Magic6<div class="bar"><i style="width:30%"></i></div></div><span class="val">¥1,050</span></div>
+      </div>
+      <div class="card">
+        <div style="padding:13px 14px 4px;display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:13.5px;font-weight:700">客户与应收</span><span class="tag warn">2 户挂账</span></div>
+        <div class="rank"><span class="no" style="background:var(--warn-bg);color:var(--warn)">欠</span><div class="nm">李女士<small style="display:block;font-size:11px;color:var(--ink3);font-weight:400">138****2201 · 累计 ¥12,890</small></div><span class="val" style="color:var(--bad)">¥2,900</span></div>
+        <div class="rank"><span class="no" style="background:var(--warn-bg);color:var(--warn)">欠</span><div class="nm">王老板<small style="display:block;font-size:11px;color:var(--ink3);font-weight:400">139****8877 · 累计 ¥30,210</small></div><span class="val" style="color:var(--bad)">¥1,400</span></div>
+        <div style="padding:10px 14px 14px"><button class="btn ghost" style="padding:10px;font-size:13px">一键结清全部应收</button></div>
+      </div>
+      <div class="card">
+        <div style="padding:13px 14px 4px;font-size:13.5px;font-weight:700">低库存提醒 <span style="font-size:11px;color:var(--ink3)">阈值 ≤ 3</span></div>
+        <div class="rank"><span class="no" style="background:var(--warn-bg);color:var(--warn)">!</span><div class="nm">华为 Mate60 Pro</div><span class="val" style="color:var(--warn)">剩 2</span></div>
+        <div class="rank"><span class="no" style="background:var(--warn-bg);color:var(--warn)">!</span><div class="nm">iPhone 15 保护壳</div><span class="val" style="color:var(--warn)">剩 1</span></div>
+      </div>
+    </div>
+    <div class="tabbar">
+      <button class="tab"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>库存</button>
+      <button class="tab"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21V3z"/><path d="M9 8h6M9 12h4"/></svg>记录<span class="bdg">3</span></button>
+      <button class="tab"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg>流程</button>
+      <button class="tab on"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20v-6M12 20V6M18 20v-9"/></svg>统计</button>
+    </div>
+  </div>
+</div>
+<p class="legend" style="margin-top:10px"><b>设计点：</b>① 核心 4 指标 KPI 网格，带环比涨跌 ② 利润榜用<b>比例条</b>表达量级 ③ 应收/低库存独立卡 + 一键结清 ④ 汇总数字等宽字阶，账目感强</p>
+</div>
+
+<!-- ================= 设置 ================= -->
+<div class="sec" style="order:6">
+<h2>⑦ 设置</h2>
+<div class="phone">
+  <div class="statusbar"><span>9:41</span><span class="rt">📶 🔋</span></div>
+  <div class="screen">
+    <div class="appbar"><div class="row"><div><div class="ttl">设置</div><div class="sub">v1.47.5 · 已连接 192.168.1.100</div></div>
+      <button class="disbtn">断开</button></div></div>
+    <div class="body">
+      <div class="setg">
+        <div style="padding:13px 16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #F4F5F7">
+          <div class="ic" style="background:var(--pri-bg);color:var(--pri)">🔗</div>
+          <div style="flex:1"><div style="font-size:14px;font-weight:600">仓库电脑</div>
+            <div style="font-size:11px;color:var(--ok);margin-top:2px">● 已连接 · 上次同步 09:32</div></div>
+          <button class="iconbtn pri" style="width:auto;padding:0 12px;font-size:12px">同步</button>
+        </div>
+        <div class="setrow"><div class="ic" style="background:#EEF2FF;color:var(--pri)">📷</div><div class="lb">扫码连接<small>扫电脑端二维码自动填地址</small></div><span class="arr">›</span></div>
+        <div class="setrow"><div class="ic" style="background:#FEF2F2;color:var(--bad)">⬆️</div><div class="lb">重新上传<small>数据与照片重新推送到电脑（需二次确认）</small></div><span class="arr">›</span></div>
+        <div class="setrow"><div class="lb">自动同步</div><div class="switch on"><i></i></div></div>
+      </div>
+      <div class="setg">
+        <div style="padding:10px 16px 2px;font-size:11.5px;font-weight:700;color:var(--ink3)">偏好</div>
+        <div class="setrow"><div class="ic" style="background:#FDF6EC;color:var(--warn)">🏷</div><div class="lb">编号前缀<small>WK ＋ 设备码 ＋ 序号</small></div><span class="arr">›</span></div>
+        <div class="setrow"><div class="ic" style="background:#F1F5F9;color:#334155">🌓</div><div class="lb">外观</div><span style="font-size:12.5px;color:var(--ink3)">跟随系统</span><span class="arr">›</span></div>
+        <div class="setrow"><div class="ic" style="background:#F5F3FF;color:var(--flow)">📊</div><div class="lb">库存表格列<small>7 / 12 列显示</small></div><span class="arr">›</span></div>
+      </div>
+      <div class="setg">
+        <div style="padding:10px 16px 2px;font-size:11.5px;font-weight:700;color:var(--ink3)">电脑数据工具</div>
+        <div class="setrow"><div class="ic" style="background:#FEF2F2;color:var(--bad)">🗑</div><div class="lb">回收站<small>电脑端已删商品 5 件</small></div><span class="arr">›</span></div>
+        <div class="setrow"><div class="ic" style="background:var(--ok-bg);color:var(--ok)">📋</div><div class="lb">盘点单<small>1 个草稿进行中</small></div><span class="arr">›</span></div>
+      </div>
+      <div class="setg">
+        <div style="padding:10px 16px 2px;font-size:11.5px;font-weight:700;color:var(--ink3)">数据与隐私</div>
+        <div class="setrow"><div class="ic" style="background:#F1F5F9;color:#334155">📤</div><div class="lb">导出全部数据</div><span class="arr">›</span></div>
+        <div class="setrow"><div class="ic" style="background:#F1F5F9;color:#334155">⬆️</div><div class="lb">检查更新</div><span style="font-size:12px;color:var(--ok)">已是最新</span></div>
+        <div class="setrow"><div class="ic" style="background:#F1F5F9;color:#334155">🛡</div><div class="lb">隐私政策与协议</div><span class="arr">›</span></div>
+        <div class="setrow"><div class="ic" style="background:#F1F5F9;color:#334155">🔒</div><div class="lb">启动验证（锁屏密码）</div><div class="switch"><i></i></div></div>
+        <div class="setrow danger" style="color:var(--bad)"><div class="ic" style="background:var(--bad-bg);color:var(--bad)">⚠️</div><div class="lb">撤回同意并清除数据</div><span class="arr">›</span></div>
+      </div>
+      <div style="text-align:center;font-size:10.5px;color:var(--ink3);padding:8px 0 4px">仓管家 v1.47.5 · 构建渠道 正式版</div>
+    </div>
+    <div class="tabbar">
+      <button class="tab"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>库存</button>
+      <button class="tab"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21V3z"/><path d="M9 8h6M9 12h4"/></svg>记录<span class="bdg">3</span></button>
+      <button class="tab"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg>流程</button>
+      <button class="tab"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20v-6M12 20V6M18 20v-9"/></svg>统计</button>
+    </div>
+  </div>
+</div>
+<p class="legend" style="margin-top:10px"><b>设计点：</b>① 每行带<b>语义图标底色</b>，扫读快 ② 连接状态卡置顶：绿点 + 上次同步时间 + 一键同步 ③ 分组标题：连接 / 偏好 / 数据工具 / 隐私 ④ 危险操作（撤回同意/断开）红色隔离</p>
+</div>
+
+<!-- ================= 连接页 ================= -->
+<div class="sec" style="order:7">
+<h2>⑧ 连接 / 登录页（首启）</h2>
+<div class="phone">
+  <div class="statusbar" style="background:transparent"><span>9:41</span><span class="rt">📶 🔋</span></div>
+  <div class="screen">
+    <div class="conn">
+      <div class="logo">仓</div>
+      <h2>连接到仓库电脑</h2>
+      <div class="sub">连接后可实时查看电脑库存、登记出售、<br>同步手机录入数据与照片</div>
+      <div style="width:100%;background:var(--card);border-radius:16px;padding:6px 16px 16px;box-shadow:0 1px 3px rgba(17,24,39,.06)">
+        <div class="frow" style="padding:13px 0"><label style="width:82px">电脑地址</label><input value="192.168.1.100:8500"></div>
+        <div class="frow" style="padding:13px 0"><label style="width:82px">连接码</label><input type="password" value="482913" style="letter-spacing:.3em;font-weight:700"></div>
+        <button class="btn pri" style="margin-top:6px">连 接</button>
+      </div>
+      <button style="margin-top:16px;background:none;border:1px dashed #C4CBD8;border-radius:12px;padding:11px 22px;font-size:13px;color:var(--pri);font-weight:600;cursor:pointer">📷 扫电脑端二维码连接</button>
+      <div style="font-size:11px;color:var(--ink3);margin-top:22px;line-height:1.7">连接码只在本次会话使用，不会保存在手机<br>仅限可信局域网内使用</div>
+    </div>
+  </div>
+</div>
+<p class="legend" style="margin-top:10px"><b>设计点：</b>① 品牌化首屏 + 说明文案 ② 连接码密码框防偷瞄 ③ 扫码连接按钮次级但显眼 ④ 底部安全提示（不落盘 / 可信局域网）</p>
+</div>
+
+<!-- ================= 盘点弹层 ================= -->
+<div class="sec" style="order:8">
+<h2>⑨ 盘点单（弹层）</h2>
+<div class="phone">
+  <div class="statusbar"><span>9:41</span><span class="rt">📶 🔋</span></div>
+  <div class="screen" style="background:rgba(15,23,42,.45)">
+    <div style="height:340px"></div>
+    <div class="sheet on" style="position:absolute">
+      <div class="grab"></div><h3>盘点单</h3>
+      <div style="padding:0 18px">
+        <div class="card" style="margin-bottom:10px;padding:13px 14px;display:flex;align-items:center;gap:10px">
+          <div style="flex:1"><div style="font-size:13.5px;font-weight:700">11月末全仓盘点</div>
+            <div style="font-size:11px;color:var(--ink3);margin-top:3px">11-28 创建 · 覆盖 96 项</div></div>
+          <span class="tag warn">差异 4</span><span class="tag blue">草稿</span>
+        </div>
+        <div class="card" style="margin-bottom:10px;padding:13px 14px;display:flex;align-items:center;gap:10px">
+          <div style="flex:1"><div style="font-size:13.5px;font-weight:700">A 区货架抽盘</div>
+            <div style="font-size:11px;color:var(--ink3);margin-top:3px">11-20 创建 · 已提交</div></div>
+          <span class="tag ok">已提交</span>
+        </div>
+        <button class="btn pri">＋ 新建盘点单</button>
+        <div class="note-tip" style="margin:12px 0 0">可按品牌 / 品类 / 货架 / 关键词圈定范围，逐项填实盘数后提交；差异自动对比账面数</div>
+      </div>
+    </div>
+  </div>
+</div>
+<p class="legend" style="margin-top:10px"><b>设计点：</b>弹层列表卡片化，草稿/已提交/差异项数用状态标签表达；底部主按钮即「新建」</p>
+</div>
+
+<!-- ================= 回收站弹层 ================= -->
+<div class="sec" style="order:9">
+<h2>⑩ 回收站（弹层）</h2>
+<div class="phone">
+  <div class="statusbar"><span>9:41</span><span class="rt">📶 🔋</span></div>
+  <div class="screen" style="background:rgba(15,23,42,.45)">
+    <div style="height:300px"></div>
+    <div class="sheet on" style="position:absolute">
+      <div class="grab"></div><h3>回收站 · 5 件</h3>
+      <div style="padding:0 18px">
+        <div style="background:var(--card);border-radius:12px;padding:12px 14px;margin-bottom:9px;display:flex;align-items:center;gap:11px;border:1px solid #F0F1F3">
+          <div class="thumb" style="width:44px;height:44px">📦</div>
+          <div style="flex:1;min-width:0"><div style="font-size:13.5px;font-weight:600">联想 小新 Pad</div>
+            <div style="font-size:11px;color:var(--ink3);margin-top:3px"><span class="tag gray">LN-00041</span> 11-27 删除</div></div>
+          <button class="mini-btn blue">恢 复</button>
+        </div>
+        <div style="background:var(--card);border-radius:12px;padding:12px 14px;margin-bottom:9px;display:flex;align-items:center;gap:11px;border:1px solid #F0F1F3">
+          <div class="thumb" style="width:44px;height:44px">📦</div>
+          <div style="flex:1;min-width:0"><div style="font-size:13.5px;font-weight:600">碎屏险服务卡</div>
+            <div style="font-size:11px;color:var(--ink3);margin-top:3px"><span class="tag gray">SV-00002</span> 11-25 删除</div></div>
+          <div style="display:flex;gap:7px"><button class="mini-btn blue">恢复</button><button class="mini-btn red">彻底删</button></div>
+        </div>
+        <div class="note-tip">恢复回到电脑库存；「彻底删」不可撤销，需二次确认</div>
+      </div>
+    </div>
+  </div>
+</div>
+<p class="legend" style="margin-top:10px"><b>设计点：</b>恢复为主操作（蓝色填充），彻底删降级为图标按钮防误触</p>
+</div>
+
+</div><!-- /board -->
+<script>
+// 简单交互：库存页点行开操作面板
+var bg1=document.getElementById('bg1'),sh1=document.getElementById('sh1');
+document.querySelectorAll('#scr1 .item').forEach(function(el){
+  el.addEventListener('click',function(){bg1.classList.add('on');sh1.classList.add('on');});
+});
+bg1.addEventListener('click',function(){bg1.classList.remove('on');sh1.classList.remove('on');});
+// 步进器
+document.querySelectorAll('.stepper').forEach(function(st){
+  var v=st.querySelector('span');
+  st.querySelectorAll('button').forEach(function(b){
+    b.addEventListener('click',function(){
+      var n=parseInt(v.textContent)||0;
+      n+=b.textContent==='＋'?1:-1;
+      v.textContent=Math.max(0,n);
+    });
+  });
+});
+// 开关
+document.querySelectorAll('.switch').forEach(function(s){s.addEventListener('click',function(){s.classList.toggle('on');});});
+// FAB 可拖动（对齐 App 现有交互：位置记忆、区分点击与拖动）
+document.querySelectorAll('.fab').forEach(function(f){
+  var sx,sy,ox,oy,moved;
+  function down(e){
+    if(f._placed){sx=e.clientX;sy=e.clientY;ox=f._x;oy=f._y;}
+    else{
+      var r=f.getBoundingClientRect(),pr=f.parentElement.getBoundingClientRect();
+      f.style.left=(r.left-pr.left)+'px';f.style.top=(r.top-pr.top)+'px';
+      f.style.right='auto';f.style.bottom='auto';f._placed=true;
+      sx=e.clientX;sy=e.clientY;ox=r.left-pr.left;oy=r.top-pr.top;
+    }
+    moved=false;
+    f.setPointerCapture&&f.setPointerCapture(e.pointerId);
+    f.addEventListener('pointermove',move);f.addEventListener('pointerup',up);
+  }
+  function move(e){
+    var dx=e.clientX-sx,dy=e.clientY-sy;
+    if(Math.abs(dx)>3||Math.abs(dy)>3)moved=true;
+    if(!moved)return;
+    var pr=f.parentElement.getBoundingClientRect(),r=f.getBoundingClientRect();
+    f._x=Math.min(Math.max(ox+dx,4),pr.width-r.width-4);
+    f._y=Math.min(Math.max(oy+dy,40),pr.height-r.height-70);
+    f.style.left=f._x+'px';f.style.top=f._y+'px';
+    e.preventDefault();
+  }
+  function up(){f.removeEventListener('pointermove',move);f.removeEventListener('pointerup',up);}
+  f.addEventListener('pointerdown',down);
+});
+// 右上角 ⊕ 下拉菜单
+var xmore=document.getElementById('xmore'),xmenu=document.getElementById('xmenu');
+if(xmore){
+  xmore.addEventListener('click',function(e){
+    e.stopPropagation();
+    xmenu.style.display = xmenu.style.display==='block' ? 'none' : 'block';
+  });
+  document.addEventListener('click',function(e){
+    if(!xmenu.contains(e.target)) xmenu.style.display='none';
+  });
+}
+// chips 分段视觉切换
+document.querySelectorAll('.chips .chip').forEach(function(c){
+  c.addEventListener('click',function(){
+    this.parentElement.querySelectorAll('.chip').forEach(function(x){x.classList.remove('on');});
+    this.classList.add('on');
+  });
+});
+</script>
+</body>
+</html>

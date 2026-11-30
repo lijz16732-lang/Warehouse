@@ -84,21 +84,43 @@ header .badge.rw { background:rgba(255,255,255,.92); color:#1a7f45; }
 header button { height:30px; padding:0 12px; font-size:var(--fs-sm); font-weight:600;
                 background:rgba(255,255,255,.18); box-shadow:none; flex:none; }
 header button:active { background:rgba(255,255,255,.3); }
+/* 顶栏 ⊕：裸图标无外框（与设计稿一致），点开白色圆角菜单卡 */
+.hmore { border:0; background:none; box-shadow:none; width:34px; height:34px; padding:0;
+         font-size:24px; font-weight:400; color:#fff; line-height:1; flex:none;
+         display:flex; align-items:center; justify-content:center; }
+.hmore:active { background:rgba(255,255,255,.18); background:none; transform:none; color:rgba(255,255,255,.75); }
+.hmenu { position:fixed; top:54px; right:10px; z-index:60;
+         background:rgba(255,255,255,.88); backdrop-filter:blur(12px);
+         -webkit-backdrop-filter:blur(12px);
+         border-radius:12px; box-shadow:0 10px 30px rgba(15,23,42,.22); padding:4px 0;
+         min-width:148px; border:1px solid rgba(255,255,255,.55); }
+.hmenu-row { display:flex; align-items:center; gap:10px; padding:11px 16px;
+             font-size:var(--fs-md); color:var(--fg); }
+.hmenu-row svg { color:var(--muted); flex:none; }
+.hmenu-row:active { background:rgba(29,78,216,.08); }
+body.dark .hmenu { background:rgba(28,34,46,.88); border-color:rgba(255,255,255,.12);
+                   box-shadow:0 10px 30px rgba(0,0,0,.6); }
 
 /* 底栏：文字导航靠「顶部指示条 + 字重」表达选中，比整块高亮干净 */
 nav { display:flex; background:var(--card); border-top:1px solid var(--line); flex:none;
       padding:5px 0 calc(5px + env(safe-area-inset-bottom)); }
 nav div { flex:1; text-align:center; padding:5px 0 4px; color:var(--muted);
-          font-size:var(--fs-xs); font-weight:500; position:relative;
+          position:relative; font-size:var(--fs-xs); font-weight:500;
           transition:color .15s; }
 nav div i { display:block; font-style:normal; font-size:19px; line-height:22px;
             font-weight:400; margin-bottom:1px; }
+nav div i svg { display:block; margin:0 auto; }
 nav div::before { content:""; position:absolute; top:0; left:50%; transform:translateX(-50%) scaleX(0);
                   width:22px; height:3px; border-radius:0 0 3px 3px; background:var(--accent);
                   transition:transform .18s ease; }
 nav div.on { color:var(--accent); font-weight:700; }
 nav div.on i { font-weight:600; }
 nav div.on::before { transform:translateX(-50%) scaleX(1); }
+/* 「记录」待同步角标：钉在图标右上角（微信样式），描边压住图标轮廓 */
+.navbdg { position:absolute; top:0; left:calc(50% + 4px); min-width:16px; height:16px;
+          padding:0 4px; border-radius:8px; background:var(--danger); color:#fff;
+          font-size:10px; font-weight:700; line-height:16px; text-align:center;
+          box-shadow:0 0 0 2px var(--card); font-style:normal; }
 
 main { flex:1; overflow:auto; padding:14px; -webkit-overflow-scrolling:touch; }
 .card { background:var(--card); border:1px solid var(--line); border-radius:var(--r-lg);
@@ -224,21 +246,26 @@ tr:active td { background:var(--active) !important; }
 .phrow { display:flex; flex-wrap:wrap; gap:10px; }
 .phmark { width:34px; min-width:34px; max-width:34px; text-align:center;
           font-size:var(--fs-md); padding:0 2px; white-space:nowrap; overflow:hidden; }
-.phthumb { width:74px; height:74px; border-radius:var(--r-md); object-fit:cover;
+.phthumb { width:52px; height:52px; border-radius:8px; object-fit:cover;
            background:var(--seg); border:1px solid var(--line); cursor:pointer; }
-.phadd { width:74px; height:74px; border-radius:var(--r-md); border:1.5px dashed var(--line2);
-         background:none; color:var(--muted); font-size:26px; line-height:70px;
-         text-align:center; padding:0; box-shadow:none; }
-.phdel { position:absolute; margin:-26px 0 0 46px; width:26px; height:26px; border-radius:50%;
+/* 添加格：SVG 画的圆角虚线框做背景（像素完整，任意缩放不缺边），中间一个 ＋ */
+.phadd { width:52px; height:52px; border-radius:9px; border:0;
+         background-color:var(--seg); color:var(--muted); font-size:24px; line-height:1;
+         text-align:center; padding:0; box-shadow:none;
+         background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='52'%3E%3Crect x='0.75' y='0.75' width='50.5' height='50.5' rx='8.5' fill='none' stroke='%23A9B4C4' stroke-width='1.5' stroke-dasharray='4 3.2'/%3E%3C/svg%3E");
+         background-size:100% 100%; }
+body.dark .phadd { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='52'%3E%3Crect x='0.75' y='0.75' width='50.5' height='50.5' rx='8.5' fill='none' stroke='%235A6472' stroke-width='1.5' stroke-dasharray='4 3.2'/%3E%3C/svg%3E"); }
+.phdel { position:absolute; margin:-14px 0 0 40px; width:22px; height:22px; border-radius:50%;
          border:none; background:rgba(0,0,0,.58); color:#fff; font-size:14px; padding:0;
          box-shadow:none; }
 .phbig { width:100%; max-height:56vh; object-fit:contain; border-radius:var(--r-md);
          background:var(--seg); }
 .phcnt { text-align:center; font-size:var(--fs-sm); color:var(--muted); margin:8px 0; }
-/* 悬浮录入按钮：可拖动（touch-action:none 让拖动不被页面滚动抢走） */
-.fab { position:fixed; right:14px; bottom:calc(72px + env(safe-area-inset-bottom));
-       height:38px; padding:0 14px 0 12px; border-radius:var(--r-pill);
-       font-size:var(--fs-sm); font-weight:600; letter-spacing:.5px;
+/* 悬浮录入按钮：可拖动（touch-action:none 让拖动不被页面滚动抢走）
+   v1.48 设计定稿：两个 FAB 等尺寸胶囊（31px 高），＋录入蓝实底 / ¥ 出售绿实底 */
+.fab { position:fixed; right:14px; bottom:calc(122px + env(safe-area-inset-bottom));
+       height:31px; padding:0 14px; border-radius:999px;
+       font-size:12.5px; font-weight:700; letter-spacing:.5px;
        box-shadow:0 6px 16px rgba(37,99,235,.32); z-index:8; gap:4px;
        touch-action:none; }
 .fab:active { transform:scale(.96); }
@@ -283,6 +310,10 @@ body.dark header { background:var(--accent-d); box-shadow:0 2px 10px rgba(0,0,0,
 .danger-ghost { background:transparent; color:var(--danger);
                 border:1px solid rgba(220,61,67,.45); box-shadow:none; font-weight:600; }
 .danger-ghost:active { background:rgba(220,61,67,.08); }
+/* 「断开」：浅红底胶囊（设计定稿），不用灰块 */
+.disbtn { background:#FDECEC; color:#D64545; box-shadow:none; font-weight:600; }
+.disbtn:active { background:#F9D7D7; }
+body.dark .disbtn { background:rgba(220,61,67,.18); color:#F08A8A; }
 /* 表格列：两列网格，一屏看完 */
 .colgrid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
 .colgrid .ckrow { border:1px solid var(--line); border-radius:10px; padding:11px 12px;
@@ -303,13 +334,13 @@ body.dark .subhead { background:var(--accent-d); box-shadow:0 2px 10px rgba(0,0,
 .subhead button { height:30px; padding:0 12px; font-size:var(--fs-sm); font-weight:600;
                   background:rgba(255,255,255,.18); box-shadow:none; }
 .subbody { padding:14px; }
-/* 出售入口：悬浮在「＋ 录入」上方的小胶囊（手填编号出售的快捷入口） */
-.fab2 { position:fixed; right:14px; bottom:calc(118px + env(safe-area-inset-bottom));
-        height:38px; padding:0 14px 0 12px; border-radius:var(--r-pill);
-        font-size:var(--fs-sm); font-weight:600; letter-spacing:.5px;
-        background:var(--card); color:var(--accent); border:1px solid var(--accent);
-        box-shadow:0 4px 12px rgba(37,99,235,.25); z-index:8; }
-.fab2:active { transform:scale(.96); background:var(--accent-soft); }
+/* 出售入口：与「＋ 录入」同规格胶囊，绿色实底区分功能 */
+.fab2 { position:fixed; right:14px; bottom:calc(82px + env(safe-area-inset-bottom));
+        height:31px; padding:0 14px; border-radius:999px;
+        font-size:12.5px; font-weight:700; letter-spacing:.5px;
+        background:#0E9F6E; color:#fff; border:0;
+        box-shadow:0 4px 12px rgba(14,159,110,.32); z-index:8; }
+.fab2:active { transform:scale(.96); background:#0B875E; }
 body.dark .fab2 { box-shadow:0 6px 16px rgba(0,0,0,.5); }
 /* 商品行操作面板（点行弹出：出售 / 修改 / 删除） */
 .panel-info { font-size:13.5px; color:var(--soft); line-height:1.9; margin-bottom:8px;
@@ -337,7 +368,15 @@ body.dark .fab2 { box-shadow:0 6px 16px rgba(0,0,0,.5); }
 <header>
   <b>仓管家</b>
   <span class="badge" id="hPerm">本地模式</span>
+  <button id="btnMore" class="hmore" type="button" aria-label="更多">⊕</button>
 </header>
+<!-- 顶栏 ⊕ 下拉菜单：快捷入口（微信式白色圆角卡） -->
+<div id="hMenu" class="hmenu hide">
+  <div class="hmenu-row" data-act="scan"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M3 12h18"/></svg>扫一扫</div>
+  <div class="hmenu-row" data-act="stocktake"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 2h6a1 1 0 0 1 1 1v2H8V3a1 1 0 0 1 1-1z"/><path d="M9 11h6M9 15h4"/></svg>盘点</div>
+  <div class="hmenu-row" data-act="cols"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/></svg>列设置</div>
+  <div class="hmenu-row" data-act="set"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>设置</div>
+</div>
 
 <main id="main">
   <!-- 库存 -->
@@ -488,6 +527,7 @@ body.dark .fab2 { box-shadow:0 6px 16px rgba(0,0,0,.5); }
     <div class="sec">
       <div class="sec-t">连接到电脑</div>
       <div class="card">
+        <div class="statline" id="shareStat" style="margin:0 0 10px"></div>
         <div class="hint" style="margin:0 0 12px">手机数据照常存在手机里；开启后录入 / 出售会直接同步到电脑「手机数据」区（电脑端需先「开启共享」）。</div>
         <button id="btnQrConn" class="ghost" style="width:100%;margin-bottom:2px">扫码连接电脑</button>
         <div class="row">
@@ -500,15 +540,14 @@ body.dark .fab2 { box-shadow:0 6px 16px rgba(0,0,0,.5); }
         </div>
         <div class="btnrow">
           <button id="btnShareConn">连接电脑</button>
-          <button id="btnShareOff" class="gray">断开</button>
-        </div>
-        <div class="statline" id="shareStat"></div>
-        <div class="btnrow" style="margin-top:8px">
-          <button id="btnSync" class="gray">立即同步</button>
-          <button id="btnAuto" class="gray">自动同步：关</button>
+          <button id="btnShareOff" class="disbtn">断开</button>
         </div>
         <div class="btnrow" style="margin-top:8px">
           <button id="btnResync" class="gray">重新上传（数据+照片）</button>
+        </div>
+        <div class="btnrow" style="margin-top:8px">
+          <button id="btnSync" class="gray">立即同步</button>
+          <button id="btnAuto" class="gray">自动同步：关</button>
         </div>
         <div class="stat" id="syncStat"></div>
       </div>
@@ -601,11 +640,10 @@ body.dark .fab2 { box-shadow:0 6px 16px rgba(0,0,0,.5); }
 </main>
 
 <nav>
-  <div data-t="inv" class="on"><i>▦</i><span>库存</span></div>
-  <div data-t="rec"><i>☰</i><span>记录</span></div>
-  <div data-t="wf"><i>⇄</i><span>流程</span></div>
-  <div data-t="stat"><i>◔</i><span>统计</span></div>
-  <div data-t="set"><i>⚙</i><span>设置</span></div>
+  <div data-t="inv" class="on"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></i><span>库存</span></div>
+  <div data-t="rec"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21V3z"/><path d="M9 8h6M9 12h4"/></svg></i><span>记录</span><b id="navRecBdg" class="navbdg hide">0</b></div>
+  <div data-t="wf"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg></i><span>流程</span></div>
+  <div data-t="stat"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20v-6M12 20V6M18 20v-9"/></svg></i><span>统计</span></div>
 </nav>
 
 <!-- 编辑商品 -->
@@ -1382,6 +1420,7 @@ function renderSync() {
   /* 只要已连接就能随时点同步（没有待同步数据时点了会提示，不置灰） */
   $('btnSync').disabled = !DB.share.token;
   $('btnResync').disabled = !DB.share.token;
+  if (window.updateRecBadge) updateRecBadge();
 }
 
 /* ================= 库存 ================= */
@@ -2263,6 +2302,7 @@ function renderSyncLine() {
        + '手机共 ' + (DB.items.length + DB.sales.length) + ' 条'
        + (DB.share.last ? ' · 上次同步 ' + DB.share.last : ''))
     : '未连接电脑（设置 → 连接到电脑），本地数据照常可用';
+  if (window.updateRecBadge) updateRecBadge();
 }
 $('segRecLoc').onclick = function () {
   recSelExit();
@@ -2921,6 +2961,46 @@ function tab2(name) {
     tabs[i].onclick = function () { tab2(this.getAttribute('data-t')); };
 })();
 
+/* ================= 顶栏 ⊕ 快捷菜单（v1.48 设计定稿） =================
+   扫一扫=扫码连接电脑 / 盘点=库存盘点 / 列设置=库存表格列 / 设置=设置页。
+   设置不再占底栏（底栏 4 页签），从 ⊕ 进入。 */
+(function () {
+  var menu = $('hMenu');
+  $('btnMore').addEventListener('click', function (e) {
+    e.stopPropagation();
+    menu.classList.toggle('hide');
+  });
+  document.addEventListener('click', function (e) {
+    if (!menu.classList.contains('hide') && !menu.contains(e.target))
+      menu.classList.add('hide');
+  });
+  menu.addEventListener('click', function (e) {
+    var row = e.target;
+    while (row && row !== menu && row.className !== 'hmenu-row') row = row.parentNode;
+    if (!row || row === menu) return;
+    menu.classList.add('hide');
+    var act = row.getAttribute('data-act');
+    if (act === 'scan') { $('btnQrConn').click(); }
+    else if (act === 'stocktake') { $('btnStocktake').click(); }
+    else if (act === 'cols') {
+      tab2('set');
+      setTimeout(function () {
+        try { $('colList').scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (err) {}
+      }, 60);
+    }
+    else if (act === 'set') { tab2('set'); }
+  });
+})();
+/* 「记录」底栏角标：待同步条数 > 0 才显示（微信样式钉图标右上） */
+function updateRecBadge() {
+  var b = $('navRecBdg'); if (!b) return;
+  var n = 0;
+  try { n = pendingCount(); } catch (e) {}
+  if (n > 0) { b.textContent = n > 99 ? '99+' : String(n); b.classList.remove('hide'); }
+  else b.classList.add('hide');
+}
+setInterval(updateRecBadge, 4000);
+
 /* ================= 制作流程（v1.43.0：与电脑端同一套接口，实时互通） =================
    手机发起 → 电脑端下一站立即可见；电脑推进 → 手机 5 秒内自动刷新。
    一个节点可以有多个人：工位名可写「制作标签A」「制作标签B」，绑定到同一个节点，
@@ -3402,6 +3482,7 @@ renderSync(); renderData(); renderLegal();
     renderShare();
   }
   loadLoc(''); loadRec();
+  updateRecBadge();                // 首屏：底栏「记录」角标
   setTimeout(fitTbls, 0);          // 首屏渲染后精调表格限高（th 吸顶）
 })();
 </script>
