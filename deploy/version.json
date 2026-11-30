@@ -1,12 +1,12 @@
 {
-  "check": "2026-11-30T14:12:03",
+  "check": "2026-11-30T14:16:46",
   "repo": "lijz16732-lang/Warehouse",
   "apk": {
-    "versionCode": 90,
-    "versionName": "1.49.16",
-    "url": "https://github.com/lijz16732-lang/Warehouse/releases/download/v1.47.5/cangguanjia-mobile-1.49.16.apk",
-    "md5": "3543054c87319b0640ddc1341989e866",
-    "notes": "手机端体验优化一批：照片查看双指缩放/拖动、库存卡缩略图显示第一张照片、编号胶囊缩小、字段自动换行不截断、修改商品补备注、冷灰白护眼主题"
+    "versionCode": 91,
+    "versionName": "1.49.17",
+    "url": "https://github.com/lijz16732-lang/Warehouse/releases/download/v1.47.5/cangguanjia-mobile-1.49.17.apk",
+    "md5": "1aa4a39d81fd90dc4205edc44608a741",
+    "notes": "修复应用内检查更新（此前一直提示需要App）；照片双指缩放拖动；缩略图显示第一张照片；卡片编号缩小、字段换行不截断；修改商品补备注"
   },
   "exe": {
     "version": "1.47.5",
