@@ -6,49 +6,47 @@
 <title>仓管家</title>
 <style>
 /* ============================================================
-   设计令牌（v1.32.1 外观精修）
-   目的：把「随手写的一堆 px」收敛成一套规则——字号 5 档、间距 4 的倍数、
-   圆角 3 档、阴影 2 档。以后加界面只从这里取值，不再散落魔法数字。
+   仓管家 App 内置页 · 全量对齐设计稿（v1.49）
+   设计令牌与设计稿一致：色板 / 圆角 / 间距 / 字阶 / 语义色
    ============================================================ */
 :root {
-  --accent:#2563eb; --accent-d:#1d4ed8; --accent-soft:#eaf1ff;
-  --bg:#f5f7fb; --fg:#16203a; --card:#ffffff;
-  --line:#e5eaf3; --line2:#d3dbe8; --line3:#eef2f8;
-  --muted:#8b95a7; --soft:#5b667a;
-  --th:#f7f9fc; --thf:#55617a;
-  --input:#ffffff; --seg:#eef2f8; --segOn:#ffffff;
-  --active:#eef4ff; --btnGray:#eef2f8; --btnGrayF:#4b566b;
-  --sold:#aab2c2; --ctline:#f0f3f8; --sheet:#ffffff;
-  --zebra:#fbfcfe; --danger:#dc3d43; --ok-bg:#e6f6ec; --ok-fg:#1f7a45;
-  --wait-bg:#fdf3e3; --wait-fg:#a86611;
-  --sh1:0 1px 2px rgba(20,32,60,.05);
-  --sh2:0 6px 18px rgba(20,32,60,.07);
-  --sh3:0 12px 32px rgba(20,32,60,.14);
-  --r-sm:8px; --r-md:12px; --r-lg:16px; --r-pill:999px;
-  --fs-xs:11px; --fs-sm:12.5px; --fs-md:14px; --fs-lg:16px; --fs-xl:19px;
+  --accent:#1D4ED8; --accent-d:#1E40AF; --accent-soft:#EFF4FF;
+  --bg:#F3F4F6; --fg:#111827; --card:#FFFFFF;
+  --line:#E5E7EB; --line2:#D7DBE1; --line3:#F0F1F3;
+  --muted:#9CA3AF; --soft:#4B5563;
+  --th:#F7F8FA; --thf:#9CA3AF;
+  --input:#FFFFFF; --seg:#E9EBEF; --segOn:#FFFFFF;
+  --active:#EFF4FF; --btnGray:#F3F4F6; --btnGrayF:#4B5563;
+  --sold:#AAB2C2; --ctline:#F4F5F7; --sheet:#FFFFFF;
+  --danger:#DC2626; --ok-bg:#ECFDF5; --ok-fg:#059669;
+  --wait-bg:#FFFBEB; --wait-fg:#B45309;
+  --flow:#7C3AED; --flow-bg:#F5F3FF;
+  --sh1:0 1px 2px rgba(17,24,39,.05);
+  --sh2:0 6px 18px rgba(17,24,39,.08);
+  --sh3:0 14px 38px rgba(15,23,42,.24);
+  --r-sm:8px; --r-md:11px; --r-lg:14px; --r-pill:999px;
+  --fs-xs:10.5px; --fs-sm:12px; --fs-md:13.5px; --fs-lg:16px; --fs-xl:19px;
 }
 body.dark {
-  --accent:#5b95ff; --accent-d:#4a86f7; --accent-soft:#1b2740;
-  --bg:#0f131b; --fg:#e9edf5; --card:#171d28;
-  --line:#252d3b; --line2:#3a4457; --line3:#202734;
-  --muted:#7b8598; --soft:#a7b0c2;
-  --th:#1d2431; --thf:#a7b0c2;
-  --input:#141a24; --seg:#212936; --segOn:#2c3646;
-  --active:#1e2b45; --btnGray:#232b39; --btnGrayF:#c2cadb;
-  --sold:#586172; --ctline:#222a37; --sheet:#171d28;
-  --zebra:#1b222e; --danger:#e05561; --ok-bg:#16311f; --ok-fg:#5ed08a;
-  --wait-bg:#33260f; --wait-fg:#e0a44e;
-  --sh1:0 1px 2px rgba(0,0,0,.35);
-  --sh2:0 6px 18px rgba(0,0,0,.4);
-  --sh3:0 12px 32px rgba(0,0,0,.55);
+  --accent:#5B95FF; --accent-d:#4A86F7; --accent-soft:#1B2740;
+  --bg:#0F131B; --fg:#E9EDF5; --card:#171D28;
+  --line:#252D3B; --line2:#3A4457; --line3:#202734;
+  --muted:#7B8598; --soft:#A7B0C2;
+  --th:#1D2431; --thf:#A7B0C2;
+  --input:#141A24; --seg:#212936; --segOn:#2C3646;
+  --active:#1E2B45; --btnGray:#232B39; --btnGrayF:#C2CADB;
+  --sold:#586172; --ctline:#222A37; --sheet:#171D28;
+  --danger:#E05561; --ok-bg:#16311F; --ok-fg:#5ED08A;
+  --wait-bg:#33260F; --wait-fg:#E0A44E;
+  --flow:#A78BFA; --flow-bg:#241B3A;
+  --sh1:0 1px 2px rgba(0,0,0,.35); --sh2:0 6px 18px rgba(0,0,0,.4);
+  --sh3:0 14px 38px rgba(0,0,0,.6);
 }
 * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
 body { font-family:-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
        background:var(--bg); color:var(--fg); font-size:var(--fs-md);
        height:100vh; display:flex; flex-direction:column; overflow:hidden;
        -webkit-font-smoothing:antialiased;
-       /* 全局禁文字选中：长按是手势（多选等），不能让 WebView 弹复制/分享菜单。
-          只写容器真机不够（auto 会落到子元素重新解析），要全局 none + 输入框放行 */
        user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
 input, textarea { user-select:text; -webkit-user-select:text; }
 .hide { display:none !important; }
@@ -57,7 +55,7 @@ input,select,textarea { border:1px solid var(--line2); border-radius:var(--r-sm)
                         padding:9px 12px; background:var(--input); color:var(--fg);
                         width:100%; transition:border-color .15s, box-shadow .15s; }
 input:focus,select:focus,textarea:focus { outline:none; border-color:var(--accent);
-                        box-shadow:0 0 0 3px rgba(37,99,235,.14); }
+                        box-shadow:0 0 0 3px rgba(29,78,216,.12); }
 input::placeholder,textarea::placeholder { color:var(--muted); }
 button { border:0; border-radius:var(--r-sm); height:44px; padding:0 16px;
          background:var(--accent); color:#fff; font-weight:600; font-size:var(--fs-md);
@@ -67,190 +65,250 @@ button:active { transform:scale(.985); background:var(--accent-d); box-shadow:no
 button.gray { background:var(--btnGray); color:var(--btnGrayF); box-shadow:none; }
 button.gray:active { background:var(--line2); }
 button.danger { background:var(--danger); }
-button.small { height:32px; padding:0 12px; font-size:var(--fs-sm); font-weight:500;
+button.small { height:32px; padding:0 12px; font-size:var(--fs-sm); font-weight:600;
                border-radius:var(--r-sm); }
 button:disabled { opacity:.45; box-shadow:none; }
 
-/* 顶栏：与主色同源，加一层投影把内容和内容区拉开 */
-header { background:var(--accent); color:#fff; padding:12px 16px;
-         display:flex; align-items:center; gap:10px; flex:none; position:relative; z-index:5;
-         box-shadow:0 2px 10px rgba(37,99,235,.22); }
-header b { font-size:var(--fs-lg); font-weight:700; letter-spacing:.3px; flex:1;
-           overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-header .badge { font-size:var(--fs-xs); font-weight:600; letter-spacing:.2px;
-                background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.35);
-                border-radius:var(--r-pill); padding:3px 10px; flex:none; }
-header .badge.rw { background:rgba(255,255,255,.92); color:#1a7f45; }
-header button { height:30px; padding:0 12px; font-size:var(--fs-sm); font-weight:600;
-                background:rgba(255,255,255,.18); box-shadow:none; flex:none; }
-header button:active { background:rgba(255,255,255,.3); }
-/* 顶栏 ⊕：裸图标无外框（与设计稿一致），点开白色圆角菜单卡 */
-.hmore { border:0; background:none; box-shadow:none; width:34px; height:34px; padding:0;
-         font-size:24px; font-weight:400; color:#fff; line-height:1; flex:none;
-         display:flex; align-items:center; justify-content:center; }
-.hmore:active { background:rgba(255,255,255,.18); background:none; transform:none; color:rgba(255,255,255,.75); }
-.hmenu { position:fixed; top:54px; right:10px; z-index:60;
+/* ============================ 顶栏 appbar ============================ */
+header#appbar { background:var(--card); color:var(--fg); flex:none;
+  padding:13px 18px 11px; display:flex; align-items:center; gap:10px;
+  border-bottom:1px solid var(--line); position:relative; z-index:12; }
+.ab-l { flex:1; min-width:0; }
+.ab-ttl { font-size:19px; font-weight:800; letter-spacing:-.01em; line-height:1.25; }
+.ab-sub { font-size:11px; color:var(--muted); margin-top:3px; line-height:1.3;
+          overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ab-r { display:flex; align-items:center; gap:5px; flex:none; }
+.bareico { width:36px; height:36px; padding:0; border:0; background:none;
+           color:var(--soft); box-shadow:none; border-radius:10px; }
+.bareico:active { background:var(--seg); color:var(--accent); transform:none; }
+.bareico svg { display:block; }
+/* 顶栏 ⊕：无外框，粗圆圈加号 */
+.hmore { width:36px; height:36px; padding:0; border:0; background:none; box-shadow:none;
+         font-size:25px; font-weight:400; color:var(--soft); line-height:1;
+         border-radius:10px; }
+.hmore:active { background:var(--seg); color:var(--accent); transform:none; }
+/* ⊕ 下拉菜单：半透明毛玻璃卡片（微信样式） */
+.hmenu { position:fixed; top:64px; right:12px; z-index:60;
          background:rgba(255,255,255,.88); backdrop-filter:blur(12px);
          -webkit-backdrop-filter:blur(12px);
-         border-radius:12px; box-shadow:0 10px 30px rgba(15,23,42,.22); padding:4px 0;
-         min-width:148px; border:1px solid rgba(255,255,255,.55); }
-.hmenu-row { display:flex; align-items:center; gap:10px; padding:11px 16px;
-             font-size:var(--fs-md); color:var(--fg); }
-.hmenu-row svg { color:var(--muted); flex:none; }
+         border-radius:14px; box-shadow:0 12px 34px rgba(15,23,42,.2); padding:5px 0;
+         min-width:158px; border:1px solid rgba(255,255,255,.55); overflow:hidden; }
+body.dark .hmenu { background:rgba(28,34,46,.9); border-color:rgba(255,255,255,.12);
+                   box-shadow:0 12px 34px rgba(0,0,0,.6); }
+.hmenu-row { display:flex; align-items:center; gap:11px; padding:12px 16px;
+             font-size:14px; color:var(--fg); font-weight:500; }
+.hmenu-row svg { color:var(--soft); flex:none; }
 .hmenu-row:active { background:rgba(29,78,216,.08); }
-body.dark .hmenu { background:rgba(28,34,46,.88); border-color:rgba(255,255,255,.12);
-                   box-shadow:0 10px 30px rgba(0,0,0,.6); }
+.badge { font-size:var(--fs-xs); font-weight:600;
+         background:var(--seg); color:var(--soft); border-radius:var(--r-pill);
+         padding:3px 9px; flex:none; }
+.badge.rw { background:var(--ok-bg); color:var(--ok-fg); }
 
-/* 底栏：文字导航靠「顶部指示条 + 字重」表达选中，比整块高亮干净 */
+/* ============================ 底栏 ============================ */
 nav { display:flex; background:var(--card); border-top:1px solid var(--line); flex:none;
-      padding:5px 0 calc(5px + env(safe-area-inset-bottom)); }
-nav div { flex:1; text-align:center; padding:5px 0 4px; color:var(--muted);
-          position:relative; font-size:var(--fs-xs); font-weight:500;
+      padding:7px 4px calc(9px + env(safe-area-inset-bottom)); }
+nav div { flex:1; text-align:center; padding:2px 0 1px; color:var(--muted);
+          position:relative; font-size:10.5px; font-weight:500; line-height:1.35;
           transition:color .15s; }
-nav div i { display:block; font-style:normal; font-size:19px; line-height:22px;
-            font-weight:400; margin-bottom:1px; }
+nav div i { display:block; font-style:normal; height:22px; line-height:22px;
+            margin-bottom:1px; }
 nav div i svg { display:block; margin:0 auto; }
-nav div::before { content:""; position:absolute; top:0; left:50%; transform:translateX(-50%) scaleX(0);
-                  width:22px; height:3px; border-radius:0 0 3px 3px; background:var(--accent);
-                  transition:transform .18s ease; }
 nav div.on { color:var(--accent); font-weight:700; }
-nav div.on i { font-weight:600; }
-nav div.on::before { transform:translateX(-50%) scaleX(1); }
-/* 「记录」待同步角标：钉在图标右上角（微信样式），描边压住图标轮廓 */
-.navbdg { position:absolute; top:0; left:calc(50% + 4px); min-width:16px; height:16px;
+/* 「记录」待同步角标：钉在图标右上角 */
+.navbdg { position:absolute; top:-1px; left:calc(50% + 5px); min-width:16px; height:16px;
           padding:0 4px; border-radius:8px; background:var(--danger); color:#fff;
           font-size:10px; font-weight:700; line-height:16px; text-align:center;
           box-shadow:0 0 0 2px var(--card); font-style:normal; }
 
-main { flex:1; overflow:auto; padding:14px; -webkit-overflow-scrolling:touch; }
+#pInv { padding-bottom:104px; }
+main { flex:1; overflow:auto; padding:12px 14px calc(16px + env(safe-area-inset-bottom));
+       -webkit-overflow-scrolling:touch; }
+
+/* ============================ 通用 ============================ */
 .card { background:var(--card); border:1px solid var(--line); border-radius:var(--r-lg);
-        padding:16px; margin-bottom:14px; box-shadow:var(--sh1); }
-/* 别的工位的单：看得到整条流程，但灰一档表示不能推进 */
-.card.dim { background:#f7f9fc; }
-.card.dim .row-t { color:var(--soft); font-weight:600; }
-.card h3 { font-size:var(--fs-lg); font-weight:700; letter-spacing:.2px; margin-bottom:10px; }
-.card .hint { color:var(--muted); font-size:var(--fs-sm); margin-top:10px; line-height:1.7; }
-.frow { display:flex; gap:10px; align-items:center; }
-.fcol { flex:1; margin-bottom:9px; }
+        padding:14px; margin-bottom:12px; box-shadow:var(--sh1); }
+.card.tight { padding:12px 14px; }
+.card.dim { opacity:.55; }
+.hint { color:var(--muted); font-size:var(--fs-sm); line-height:1.7; }
+.note-tip { font-size:11px; color:var(--muted); background:var(--card);
+            border:1px dashed var(--line2); border-radius:10px;
+            padding:9px 12px; margin:2px 0 12px; line-height:1.7; }
+.row-t { font-size:15px; font-weight:700; letter-spacing:.2px; }
+.row-sub { font-size:11.5px; color:var(--muted); margin-top:3px; line-height:1.6; }
+.row-head { display:flex; align-items:center; gap:12px; padding:1px 0 10px; }
+.row-head > div:first-child { flex:1; min-width:0; }
+.btnrow { display:flex; gap:10px; margin-top:12px; }
+.btnrow button { flex:1; }
+.statline { font-size:var(--fs-sm); color:var(--soft); line-height:1.8; margin-top:8px; }
+.stat { color:var(--muted); font-size:var(--fs-xs); margin:2px 2px 9px; }
+.empty { text-align:center; color:var(--muted); padding:38px 16px; font-size:var(--fs-sm);
+         line-height:1.7; }
+.empty::before { content:""; display:block; width:42px; height:42px; margin:0 auto 10px;
+                 border:2px dashed var(--line2); border-radius:13px; opacity:.75; }
+
+/* 分段 / 筛选 chips */
+.seg { display:flex; background:var(--seg); border-radius:var(--r-md); padding:3px;
+       gap:3px; margin:0 0 10px; }
+.seg div { flex:1; text-align:center; padding:7px 0; font-size:var(--fs-sm);
+           color:var(--soft); border-radius:var(--r-sm); font-weight:600;
+           transition:background .15s, color .15s; }
+.seg div.on { background:var(--segOn); color:var(--accent); font-weight:700;
+              box-shadow:0 1px 3px rgba(0,0,0,.12); }
+.chips { display:flex; flex-wrap:nowrap; overflow-x:auto; gap:8px; margin:0 0 10px;
+         padding:1px 0 2px; scrollbar-width:none; }
+.chips::-webkit-scrollbar { display:none; }
+.chips span { flex:none; white-space:nowrap; font-size:var(--fs-sm); font-weight:500;
+              padding:6px 13px; border-radius:var(--r-pill); background:var(--card);
+              border:1px solid var(--line); color:var(--soft); }
+.chips span.on { background:var(--accent); border-color:var(--accent); color:#fff;
+                 box-shadow:0 2px 8px rgba(29,78,216,.26); }
+.chips span.kwclr { border-style:dashed; color:var(--muted); }
+#kwHist { flex-wrap:nowrap; }
+#kwHist span { max-width:9em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+/* 搜索框（带图标） */
+.searchrow { display:flex; align-items:center; gap:8px; background:var(--card);
+             border:1px solid var(--line); border-radius:var(--r-md);
+             padding:0 12px; margin-bottom:10px; }
+.searchrow .si { color:var(--muted); display:flex; flex:none; }
+.searchrow input { flex:1; border:0; background:transparent; padding:11px 0;
+                   font-size:14px; border-radius:0; }
+.searchrow input:focus { box-shadow:none; }
+.searchrow button { flex:none; height:30px; padding:0 4px; background:none;
+                    color:var(--accent); font-size:13px; font-weight:600; box-shadow:none; }
+
+/* 语义标签 */
+.tag { display:inline-flex; align-items:center; gap:3px; font-size:var(--fs-xs);
+       font-weight:600; padding:2.5px 8px; border-radius:6px; margin:0; white-space:nowrap; }
+.tag.ok { background:var(--ok-bg); color:var(--ok-fg); }
+.tag.wait { background:var(--wait-bg); color:var(--wait-fg); }
+.tag.bad { background:#FEF2F2; color:var(--danger); }
+body.dark .tag.bad { background:#3A1B1E; }
+.tag.blue { background:var(--accent-soft); color:var(--accent); }
+.tag.flow { background:var(--flow-bg); color:var(--flow); }
+.tag.gray { background:var(--seg); color:var(--soft); }
+
+/* ============================ 列表（库存 / 电脑库存） ============================ */
+.lstwrap { background:var(--card); border:1px solid var(--line); border-radius:var(--r-lg);
+           overflow:hidden; box-shadow:var(--sh1); }
+.colhead { display:flex; align-items:center; padding:8px 14px;
+           background:var(--th); border-bottom:1px solid var(--line);
+           font-size:10.5px; font-weight:700; color:var(--muted); letter-spacing:.4px; }
+.colhead .chd-mid { flex:1; margin-left:8px; }
+.colhead .chd-rt { text-align:right; width:88px; }
+.lst { background:var(--card); }
+.item { display:flex; gap:11px; padding:12px 14px; align-items:center;
+        border-bottom:1px solid var(--line3); }
+.item:last-child { border-bottom:0; }
+.item:active { background:var(--active); }
+.item .thumb { width:46px; height:46px; border-radius:10px; flex:none;
+               background:linear-gradient(135deg,#DCE6FA,#EEF2F9);
+               display:flex; align-items:center; justify-content:center;
+               font-size:19px; color:#7C93C0; }
+body.dark .item .thumb { background:linear-gradient(135deg,#1E2A42,#232E44); color:#7C93C0; }
+.item .mid { flex:1; min-width:0; }
+.item .l1 { font-size:14px; font-weight:600; white-space:nowrap; overflow:hidden;
+            text-overflow:ellipsis; }
+.item .l2 { font-size:11.5px; color:var(--soft); margin-top:3px; display:flex;
+            gap:6px; align-items:center; overflow:hidden; white-space:nowrap; }
+.item .l2 > span { flex:none; }
+.item .rt { text-align:right; flex:none; min-width:74px; }
+.item .price { font-size:14.5px; font-weight:700; font-variant-numeric:tabular-nums; }
+.item .price small { font-size:10px; color:var(--muted); font-weight:400; }
+.item .qty { font-size:11px; color:var(--soft); margin-top:3px; }
+.item .qty.zero { color:var(--danger); font-weight:700; }
+.item.sold .l1, .item.sold .price { color:var(--sold); }
+.item.picked { background:var(--accent-soft); }
+.ck { width:22px; height:22px; border-radius:50%; border:1.5px solid var(--line2); flex:none;
+      display:flex; align-items:center; justify-content:center; font-size:12px;
+      color:transparent; }
+.item.picked .ck, .rechd.picked .ck { background:var(--accent); border-color:var(--accent);
+      color:#fff; }
+
+/* 记录行 */
+.rechd { display:flex; gap:10px; align-items:flex-start; padding:12px 14px;
+         border-bottom:1px solid var(--line3); }
+.rechd:last-child { border-bottom:0; }
+.rechd:active { background:var(--active); }
+.rechd.picked { background:var(--accent-soft); }
+.rechd .ck { margin-top:1px; }
+.rechd .rcmain { flex:1; min-width:0; }
+.rechd .l1 { font-size:13.5px; font-weight:600; white-space:nowrap; overflow:hidden;
+             text-overflow:ellipsis; }
+.rechd .l2 { font-size:11px; color:var(--muted); margin-top:3px; }
+.rechd .rcrt { text-align:right; flex:none; }
+.rechd .amt { font-size:14.5px; font-weight:700; font-variant-numeric:tabular-nums; }
+.rechd .amt.paid { color:var(--ok-fg); }
+.rechd .amt.due { color:var(--wait-fg); }
+.sync-card { display:flex; align-items:center; gap:10px; padding:11px 14px;
+             background:var(--card); border:1px solid var(--line);
+             border-radius:var(--r-lg); margin-bottom:10px; box-shadow:var(--sh1); }
+.sync-card .when { flex:1; min-width:0; font-size:11px; color:var(--muted);
+                   overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+/* ============================ 表单（录入 / 出售 / 弹层） ============================ */
+.navbar2 { background:var(--card); padding:11px 16px; display:flex; align-items:center;
+           gap:12px; border-bottom:1px solid var(--line); position:sticky; top:0; z-index:3; }
+.navbar2 .back { width:32px; height:32px; border-radius:9px; background:var(--seg);
+                 border:0; font-size:18px; color:var(--soft); padding:0; box-shadow:none; }
+.navbar2 .back:active { background:var(--line2); }
+.navbar2 .t { font-size:16px; font-weight:700; flex:1;
+              overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.subpage { position:fixed; inset:0; z-index:14; background:var(--bg); overflow:auto;
+           -webkit-overflow-scrolling:touch; }
+.subbody { padding:2px 0 calc(8px + env(safe-area-inset-bottom)); display:flex;
+           flex-direction:column; min-height:100%; box-sizing:border-box; }
+.fgroup { margin:12px 14px 0; background:var(--card); border:1px solid var(--line);
+          border-radius:var(--r-lg); overflow:hidden; box-shadow:var(--sh1); }
+.fgroup .gt { font-size:11px; font-weight:700; color:var(--muted); letter-spacing:.08em;
+              padding:12px 16px 3px; }
+.frow { display:flex; align-items:center; gap:10px; padding:0 16px; min-height:52px;
+        border-bottom:1px solid var(--ctline); }
+.frow:last-child { border-bottom:0; }
+.frow > label { flex:none; width:74px; font-size:13px; color:var(--soft); }
+.frow > label .req { color:var(--danger); }
+.frow input, .frow select, .frow textarea { flex:1; min-width:0; border:0; background:transparent;
+        text-align:right; padding:13px 0; border-radius:0; font-size:14px; }
+.frow input:focus, .frow textarea:focus { box-shadow:none; border:0; }
+.frow textarea { text-align:left; resize:none; }
+.frow .unit { flex:none; font-size:11px; color:var(--muted); }
+.frow .iconbtn { flex:none; width:34px; height:34px; border-radius:9px; padding:0;
+                 background:var(--accent-soft); color:var(--accent); box-shadow:none; }
+.fcol { margin-bottom:10px; }
 .fcol label { display:block; font-size:var(--fs-sm); color:var(--soft);
               margin-bottom:5px; font-weight:500; }
-/* 带「拍照识别」的标签行：按钮改成轻量蓝字链接感，不再挤成一坨灰块 */
 label.lbl-io { display:flex; align-items:center; }
 label.lbl-io button { margin-left:auto; height:26px; padding:0 10px;
                       font-size:var(--fs-xs); font-weight:600;
                       background:var(--accent-soft); color:var(--accent);
                       border:0; box-shadow:none; }
-/* 分段 */
-.seg { display:flex; background:var(--seg); border-radius:var(--r-md); padding:3px;
-       margin:0 0 10px; }
-.seg div { flex:1; text-align:center; padding:7px 0; font-size:var(--fs-sm);
-           color:var(--soft); border-radius:var(--r-sm); font-weight:500;
-           transition:background .15s, color .15s; }
-.seg div.on { background:var(--segOn); color:var(--accent); font-weight:700;
-              box-shadow:var(--sh1); }
-/* 表格：容器限高自身滚动，th sticky 才能吸顶
-   （否则滚动发生在 #main 上，sticky 相对 tblwrap 永远不生效）
-   CSS 是兜底值，JS 会按实际空间精调（fitTbls） */
-.tblwrap { overflow:auto; max-height:calc(100vh - 250px); background:var(--card);
-           border:1px solid var(--line); border-radius:var(--r-lg); box-shadow:var(--sh1); }
-table { border-collapse:collapse; min-width:100%; }
-th { background:var(--th); color:var(--thf); font-size:var(--fs-xs); font-weight:700;
-     letter-spacing:.4px; padding:11px 12px; white-space:nowrap; position:sticky; top:0;
-     z-index:2; text-align:left; border-bottom:1px solid var(--line2); }
-td { padding:12px; border-bottom:1px solid var(--line3); font-size:13.5px;
-     white-space:nowrap; font-variant-numeric:tabular-nums; }
-/* 表格超出屏幕时横向滑动（列宽/文字保持原样，不截断）；上方给一条滑动提示 */
-.tblbox { position:relative; }
-/* 长按行是「进入多选」，必须彻底禁掉文字选中：真机 WebView 上 user-select
-   只写容器不够（auto 会落到 td 重新参与解析，系统照样弹复制/分享菜单并
-   抢走长按手势），要直接落到 th/td 上 */
-.tblwrap, .tblwrap th, .tblwrap td {
-  user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
-/* 滑动提示：独立一行放在统计和表格之间，不悬浮、不盖表头 */
-.swhint { width:max-content; margin:0 auto 8px; font-size:var(--fs-xs); font-weight:600;
-          color:var(--accent); background:var(--accent-soft); border-radius:var(--r-pill);
-          padding:4px 11px; }
-body.dark .swhint { background:#1e2b45; color:#8fb4ff; }
-/* 长按多选：勾选圆圈列 + 选中行高亮 + 底部选择条 */
-td.ckbox { padding:12px 4px; text-align:center; color:var(--line2); font-size:17px; }
-tr.picked td { background:var(--accent-soft) !important; }
-tr.picked td.ckbox { color:var(--accent); font-weight:700; }
-.selbar { position:fixed; left:12px; right:12px; bottom:calc(72px + env(safe-area-inset-bottom));
-          z-index:9; display:flex; align-items:center; gap:8px; background:var(--card);
-          border:1px solid var(--line); border-radius:14px; padding:10px 12px;
-          box-shadow:var(--sh3); }
-.selbar span { flex:1; text-align:center; font-size:var(--fs-sm); color:var(--soft); }
-tbody tr:nth-child(even) td { background:var(--zebra); }
-tbody tr:last-child td { border-bottom:0; }
-td:first-child { font-weight:600; color:var(--accent); }
-tr.sold td { color:var(--sold); }
-tr.sold td:first-child { color:var(--sold); }
-tr:active td { background:var(--active) !important; }
-/* 空状态：画一个虚线占位块，比一行灰字更像"设计过的" */
-.empty { text-align:center; color:var(--muted); padding:46px 16px; font-size:var(--fs-sm);
-         line-height:1.7; font-weight:400; }
-.empty::before { content:""; display:block; width:46px; height:46px; margin:0 auto 12px;
-                 border:2px dashed var(--line2); border-radius:14px; opacity:.8; }
-.searchrow { display:flex; gap:10px; margin-bottom:8px; }
-.searchrow input { flex:1; }
-.searchrow button { flex:none; padding:0 16px; }
-.stat { color:var(--muted); font-size:var(--fs-sm); margin:6px 2px 0; }
-.tag { display:inline-block; font-size:var(--fs-xs); font-weight:600; border-radius:var(--r-pill);
-       padding:3px 9px; margin-left:6px; }
-.tag.ok { background:var(--ok-bg); color:var(--ok-fg); }
-.tag.wait { background:var(--wait-bg); color:var(--wait-fg); }
-/* 快捷筛选 / 搜索历史 chips：与 seg 统一成一套语言 */
-.chips { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 8px; }
-.chips span { font-size:var(--fs-sm); font-weight:500; padding:6px 12px;
-              border-radius:var(--r-pill); background:var(--card);
-              border:1px solid var(--line); color:var(--soft);
-              transition:background .15s, color .15s, border-color .15s; }
-.chips span.on { background:var(--accent); border-color:var(--accent); color:#fff;
-                 box-shadow:0 2px 8px rgba(37,99,235,.28); }
-/* 搜索历史尾部的「清空」：虚线灰字，不与历史词混淆 */
-.chips span.kwclr { border-style:dashed; color:var(--muted); }
-/* 搜索历史只占一行：不换行横向滑动，长词省略号（点词仍搜完整词） */
-#kwHist { flex-wrap:nowrap; overflow-x:auto; padding-bottom:2px; }
-#kwHist span { flex:none; max-width:9em; overflow:hidden;
-               text-overflow:ellipsis; white-space:nowrap; }
-/* 弹层 */
-#mask { position:fixed; inset:0; background:rgba(12,18,32,.48); z-index:20;
-        display:flex; align-items:flex-end; justify-content:center;
-        backdrop-filter:blur(2px); }
-#sheet { background:var(--sheet); border-radius:22px 22px 0 0; width:100%; max-height:88vh;
-         overflow:auto; padding:10px 18px 28px; box-shadow:var(--sh3); }
-#sheet::before { content:""; display:block; width:38px; height:4px; border-radius:2px;
-                 background:var(--line2); margin:0 auto 12px; }
-#sheet h3 { margin-bottom:14px; display:flex; align-items:center;
-            font-size:var(--fs-lg); font-weight:700; }
-#sheet h3 span { flex:1; }
-#sheet .btnrow { display:flex; gap:10px; margin-top:16px; }
-#sheet .btnrow button { flex:1; }
-#toast { position:fixed; left:50%; bottom:96px; transform:translateX(-50%);
-         background:rgba(18,24,38,.92); color:#fff; padding:11px 18px;
-         border-radius:var(--r-pill); font-size:var(--fs-sm); font-weight:500;
-         z-index:30; max-width:82vw; text-align:center; box-shadow:var(--sh3);
-         backdrop-filter:blur(6px); }
-/* 列题行 / 设置行 */
-.ctrow { display:flex; align-items:center; gap:10px; padding:8px 0;
-         border-bottom:1px solid var(--ctline); }
-.ctrow .def { flex:none; width:64px; font-size:var(--fs-sm); color:var(--muted); }
-.ctrow input { flex:1; padding:9px 11px; }
-.statline { font-size:var(--fs-sm); color:var(--soft); line-height:1.8; margin-top:10px; }
-/* 勾选行（表格列自定义） */
-.ckrow { display:flex; align-items:center; gap:10px; padding:11px 2px;
-         border-bottom:1px solid var(--ctline); font-size:var(--fs-md); color:var(--fg); }
-.ckrow input { width:auto; flex:none; }
-.ckrow.dis { color:var(--muted); }
-/* 照片（v1.25.0） */
+.stepper { flex:none; display:flex; align-items:center; overflow:hidden;
+           border:1px solid var(--line); border-radius:9px; }
+.stepper button { width:32px; height:30px; border:0; background:var(--seg); color:var(--soft);
+                  font-size:16px; padding:0; border-radius:0; box-shadow:none; }
+.stepper button:active { background:var(--line2); transform:none; }
+.stepper input { width:44px; text-align:center; font-size:14px; font-weight:700;
+                 padding:0; border:0; background:transparent; }
+.stepper input:focus { box-shadow:none; }
+.btnbar { position:sticky; bottom:0; margin-top:auto; padding:12px 14px calc(14px + env(safe-area-inset-bottom));
+          background:linear-gradient(to top, var(--bg) 58%, rgba(243,244,246,0)); }
+body.dark .btnbar { background:linear-gradient(to top, var(--bg) 58%, rgba(15,19,27,0)); }
+.btn { width:100%; height:50px; border:0; border-radius:13px; padding:0 16px;
+       font-size:15px; font-weight:700; letter-spacing:.2px; }
+.btn.pri { background:var(--accent); color:#fff; box-shadow:0 6px 16px rgba(29,78,216,.28); }
+.btn.pri:active { background:var(--accent-d); }
+.btn.green { background:#0E9F6E; color:#fff; box-shadow:0 6px 16px rgba(14,159,110,.28); }
+.btn.green:active { background:#0B875E; }
+.btn.ghost2 { background:var(--card); border:1px solid var(--line); color:var(--soft); }
+
+/* 照片 */
 .phrow { display:flex; flex-wrap:wrap; gap:10px; }
 .phmark { width:34px; min-width:34px; max-width:34px; text-align:center;
           font-size:var(--fs-md); padding:0 2px; white-space:nowrap; overflow:hidden; }
 .phthumb { width:52px; height:52px; border-radius:8px; object-fit:cover;
            background:var(--seg); border:1px solid var(--line); cursor:pointer; }
-/* 添加格：SVG 画的圆角虚线框做背景（像素完整，任意缩放不缺边），中间一个 ＋ */
 .phadd { width:52px; height:52px; border-radius:9px; border:0;
-         background-color:var(--seg); color:var(--muted); font-size:24px; line-height:1;
+         background-color:var(--seg); color:var(--soft); font-size:24px; line-height:1;
          text-align:center; padding:0; box-shadow:none;
          background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='52'%3E%3Crect x='0.75' y='0.75' width='50.5' height='50.5' rx='8.5' fill='none' stroke='%23A9B4C4' stroke-width='1.5' stroke-dasharray='4 3.2'/%3E%3C/svg%3E");
          background-size:100% 100%; }
@@ -261,41 +319,154 @@ body.dark .phadd { background-image:url("data:image/svg+xml,%3Csvg xmlns='http:/
 .phbig { width:100%; max-height:56vh; object-fit:contain; border-radius:var(--r-md);
          background:var(--seg); }
 .phcnt { text-align:center; font-size:var(--fs-sm); color:var(--muted); margin:8px 0; }
-/* 悬浮录入按钮：可拖动（touch-action:none 让拖动不被页面滚动抢走）
-   v1.48 设计定稿：两个 FAB 等尺寸胶囊（31px 高），＋录入蓝实底 / ¥ 出售绿实底 */
-.fab { position:fixed; right:14px; bottom:calc(122px + env(safe-area-inset-bottom));
-       height:31px; padding:0 14px; border-radius:999px;
+.phgrid { display:flex; gap:10px; padding:10px 16px 16px; flex-wrap:wrap; }
+
+/* ============================ FAB ============================ */
+.fab { position:fixed; right:14px; bottom:calc(120px + env(safe-area-inset-bottom));
+       height:33px; padding:0 15px; border-radius:999px;
        font-size:12.5px; font-weight:700; letter-spacing:.5px;
-       box-shadow:0 6px 16px rgba(37,99,235,.32); z-index:8; gap:4px;
+       background:var(--accent); color:#fff;
+       box-shadow:0 5px 14px rgba(29,78,216,.3); z-index:8; gap:4px;
        touch-action:none; }
 .fab:active { transform:scale(.96); }
-/* 拖动中：不再做按下缩放，给一点放大+阴影，像被"拎起来" */
 .fab.drag { transform:scale(1.06); opacity:.94; transition:none;
-            box-shadow:0 10px 24px rgba(37,99,235,.45); }
+            box-shadow:0 10px 24px rgba(29,78,216,.45); }
 body.dark .fab { box-shadow:0 8px 22px rgba(0,0,0,.55); }
-/* 深色下顶栏用更深一档的蓝：浅蓝底 + 白字对比度不够（约 2.6:1） */
-body.dark header { background:var(--accent-d); box-shadow:0 2px 10px rgba(0,0,0,.45); }
-/* ---------- 设置页：分组 + 列表行 ----------
-   原来的问题是六张同样大小的卡片平铺，没有主次，表格列还占三屏。
-   现在按「连接 / 显示 / 数据」分三组，组内用列表行承载，箭头提示可点。 */
-.sec { margin-bottom:16px; }
-.sec + .sec { margin-top:24px; }
-.sec-t { font-size:var(--fs-sm); font-weight:600; letter-spacing:.8px;
-         color:var(--muted); margin:0 4px 8px; }
-.card.tight { padding:12px 16px; }
-.row { display:flex; align-items:center; gap:12px; padding:9px 0; }
-.row + .row { border-top:1px solid var(--line3); }
-.row > label { flex:none; width:76px; font-size:var(--fs-md); font-weight:500; color:var(--fg); }
-.row input { flex:1; min-width:0; }
-.row .seg { flex:1; margin:0; }
-.row-note { flex:1; font-size:var(--fs-sm); color:var(--muted); line-height:1.5; }
-.row-head { display:flex; align-items:center; gap:12px; padding:2px 0 10px; }
-.row-head > div:first-child { flex:1; min-width:0; }
-.row-t { font-size:var(--fs-lg); font-weight:700; letter-spacing:.2px; }
-.row-sub { font-size:var(--fs-sm); color:var(--muted); margin-top:4px; line-height:1.5; }
-.btnrow { display:flex; gap:10px; margin-top:12px; }
-.btnrow button { flex:1; }
-/* 行式按钮：整行可点、右侧箭头，比一排彩色块更像"设置" */
+.fab2 { position:fixed; right:14px; bottom:calc(80px + env(safe-area-inset-bottom));
+        height:33px; padding:0 15px; border-radius:999px;
+        font-size:12.5px; font-weight:700; letter-spacing:.5px;
+        background:#0E9F6E; color:#fff; border:0;
+        box-shadow:0 5px 14px rgba(14,159,110,.3); z-index:8; }
+.fab2:active { transform:scale(.96); background:#0B875E; }
+body.dark .fab2 { box-shadow:0 6px 16px rgba(0,0,0,.5); }
+
+/* 多选操作条 */
+.selbar { position:fixed; left:12px; right:12px; bottom:calc(72px + env(safe-area-inset-bottom));
+          z-index:9; display:flex; align-items:center; gap:8px; background:var(--card);
+          border:1px solid var(--line); border-radius:14px; padding:10px 12px;
+          box-shadow:var(--sh3); }
+.selbar span { flex:1; text-align:center; font-size:var(--fs-sm); color:var(--soft); }
+
+/* ============================ 制作流程 ============================ */
+.wfme { display:flex; align-items:center; gap:12px; }
+.wfme .ic { width:42px; height:42px; border-radius:12px; background:var(--flow-bg);
+            display:flex; align-items:center; justify-content:center; font-size:19px; flex:none; }
+.wfme .lbm { flex:1; min-width:0; }
+.wfme .arr { color:#C4C9D2; font-size:18px; flex:none; }
+.wfcard { background:var(--card); border:1px solid var(--line); border-radius:var(--r-lg);
+          padding:12px 14px; margin-bottom:10px; box-shadow:var(--sh1); }
+.wfcard.dim { opacity:.55; }
+.wfcard:active { background:var(--active); }
+.wfcard .top { display:flex; justify-content:space-between; align-items:center;
+               gap:8px; margin-bottom:8px; }
+.wfcard .no { font-size:13px; font-weight:700; overflow:hidden;
+              text-overflow:ellipsis; white-space:nowrap; }
+.steps { display:flex; align-items:center; gap:4px; margin:8px 0 5px; }
+.stp { flex:1; height:5px; border-radius:3px; background:var(--line); }
+.stp.done { background:var(--accent); }
+.stp.cur { background:var(--accent); box-shadow:0 0 0 3px var(--accent-soft); }
+.stp.back { background:var(--danger); }
+.wflbl { display:flex; justify-content:space-between; gap:2px; font-size:10px;
+         color:var(--muted); }
+.wflbl span { flex:1; text-align:center; overflow:hidden; text-overflow:ellipsis;
+              white-space:nowrap; }
+.wflbl span:first-child { text-align:left; }
+.wflbl span:last-child { text-align:right; }
+.wflbl span.cur { color:var(--accent); font-weight:700; }
+.wfmeta { display:flex; gap:12px; flex-wrap:wrap; font-size:11px; color:var(--soft);
+          margin-top:8px; }
+.wfmeta b { color:var(--fg); }
+
+/* ============================ 统计 ============================ */
+.kpis { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
+.kpi { background:var(--card); border:1px solid var(--line); border-radius:var(--r-lg);
+       padding:13px 14px; box-shadow:var(--sh1); }
+.kpi .k { font-size:11px; color:var(--muted); }
+.kpi .v { font-size:19px; font-weight:800; margin-top:4px; letter-spacing:-.02em;
+          font-variant-numeric:tabular-nums; }
+.kpi .v small { font-size:10.5px; color:var(--muted); font-weight:500; }
+.kpi .d { font-size:10.5px; margin-top:4px; font-weight:600; color:var(--muted); }
+.kpi .d.up { color:var(--ok-fg); }
+.kpi .d.dn { color:var(--danger); }
+.strip { display:flex; padding:13px 14px; gap:8px; }
+.strip > div { flex:1; min-width:0; }
+.strip .k { font-size:11px; color:var(--muted); }
+.strip .v { font-size:17px; font-weight:800; margin-top:2px;
+            font-variant-numeric:tabular-nums; }
+.cardhd { padding:13px 14px 4px; font-size:13px; font-weight:700; }
+.rank { display:flex; align-items:center; gap:10px; padding:10px 14px;
+        border-bottom:1px solid var(--ctline); }
+.rank:last-child { border-bottom:0; }
+.rank .no { width:22px; height:22px; border-radius:7px; background:var(--seg);
+            color:var(--soft); font-size:12px; font-weight:700; flex:none;
+            display:flex; align-items:center; justify-content:center; }
+.rank .no.g1 { background:#FEF3C7; color:#B45309; }
+.rank .no.g2 { background:#E5E7EB; color:#374151; }
+.rank .no.g3 { background:#FDE8D7; color:#C2410C; }
+.rank .no.warn { background:var(--wait-bg); color:var(--wait-fg); }
+.rank .nm { flex:1; min-width:0; font-size:13px; font-weight:600;
+            overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.rank .nm small { display:block; font-size:11px; color:var(--muted); font-weight:400;
+                  margin-top:2px; overflow:hidden; text-overflow:ellipsis; }
+.rank .val { font-size:13px; font-weight:700; flex:none; font-variant-numeric:tabular-nums; }
+.bar { height:5px; border-radius:3px; background:var(--seg); margin-top:5px;
+       overflow:hidden; }
+.bar i { display:block; height:100%; border-radius:3px; background:var(--accent); }
+.warn { color:var(--wait-fg); }
+.bad { color:var(--danger); }
+.krow { display:flex; align-items:center; gap:10px; padding:11px 2px;
+        border-bottom:1px solid var(--ctline); font-size:13.5px; }
+.krow:last-child { border-bottom:0; }
+.krow .kn { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis;
+            white-space:nowrap; font-weight:500; }
+.krow .ks { font-size:var(--fs-sm); color:var(--muted); white-space:nowrap; }
+.tiles { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.tile { background:var(--seg); border-radius:var(--r-md); padding:12px 14px; }
+.tile b { display:block; font-size:var(--fs-xl); font-weight:700; letter-spacing:.2px;
+          font-variant-numeric:tabular-nums; }
+.tile span { font-size:var(--fs-xs); color:var(--muted); font-weight:500; }
+
+/* ============================ 设置 ============================ */
+.setg { background:var(--card); border:1px solid var(--line); border-radius:var(--r-lg);
+        margin-bottom:12px; overflow:hidden; box-shadow:var(--sh1); }
+.set-t { font-size:11px; font-weight:700; color:var(--muted); letter-spacing:.08em;
+         margin:4px 6px 8px; }
+.setrow { display:flex; align-items:center; gap:12px; padding:12px 14px; width:100%;
+          min-height:52px; background:none; color:var(--fg); font-size:14px;
+          font-weight:500; text-align:left; justify-content:flex-start;
+          border-radius:0; box-shadow:none; border-bottom:1px solid var(--ctline); }
+.setrow:last-child { border-bottom:0; }
+.setrow:active { background:var(--active); }
+.setrow .ic { width:32px; height:32px; border-radius:9px; flex:none;
+              display:flex; align-items:center; justify-content:center; font-size:15px; }
+.setrow .lb { flex:1; min-width:0; font-weight:500; }
+.setrow .lb small { display:block; font-size:11px; color:var(--muted);
+                    margin-top:2px; font-weight:400; overflow:hidden;
+                    text-overflow:ellipsis; white-space:nowrap; }
+.setrow .arr { color:#C4C9D2; font-size:18px; flex:none; line-height:1; }
+.setrow .val { font-size:12px; color:var(--muted); flex:none; }
+.setrow.danger { color:var(--danger); }
+.setstat { font-size:11px; color:var(--muted); line-height:1.7; }
+
+.setstat.on { color:var(--ok-fg); font-weight:600; }
+.switch { width:44px; height:26px; min-height:0; border-radius:999px; background:#D7DBE1;
+          position:relative; flex:none; padding:0; border:0; box-shadow:none; }
+body.dark .switch { background:#3A4457; }
+.switch::after { content:""; position:absolute; left:2.5px; top:2.5px; width:21px;
+                 height:21px; border-radius:50%; background:#fff;
+                 box-shadow:0 1px 3px rgba(0,0,0,.25); transition:left .16s; }
+.switch.on { background:var(--accent); }
+.switch.on::after { left:20px; }
+.mini-btn { flex:none; height:30px; padding:0 14px; border-radius:999px; font-size:12px;
+            font-weight:600; box-shadow:none; background:var(--accent-soft);
+            color:var(--accent); }
+.mini-btn:active { background:var(--line2); transform:none; }
+.mini-btn.red { background:#FDECEC; color:#D64545; }
+body.dark .mini-btn.red { background:rgba(220,61,67,.18); color:#F08A8A; }
+.disbtn { height:30px; padding:0 15px; border-radius:999px; font-size:12.5px;
+          font-weight:600; background:#FDECEC; color:#D64545; box-shadow:none; }
+.disbtn:active { background:#F9D7D7; transform:none; }
+body.dark .disbtn { background:rgba(220,61,67,.18); color:#F08A8A; }
 .rowbtn { display:flex; width:100%; height:50px; padding:0 2px; background:none;
           color:var(--fg); font-size:var(--fs-md); font-weight:500;
           justify-content:flex-start; border-radius:0; box-shadow:none;
@@ -303,106 +474,143 @@ body.dark header { background:var(--accent-d); box-shadow:0 2px 10px rgba(0,0,0,
 .rowbtn::after { content:"\203A"; margin-left:auto; color:var(--muted);
                  font-size:19px; line-height:1; }
 .rowbtn:active { background:var(--active); color:var(--accent); }
-/* 次要 / 危险操作：描边按钮，避免满屏实心色块 */
 .ghost { background:transparent; color:var(--accent); border:1px solid var(--accent);
          box-shadow:none; font-weight:600; }
 .ghost:active { background:var(--accent-soft); color:var(--accent-d); }
 .danger-ghost { background:transparent; color:var(--danger);
                 border:1px solid rgba(220,61,67,.45); box-shadow:none; font-weight:600; }
 .danger-ghost:active { background:rgba(220,61,67,.08); }
-/* 「断开」：浅红底胶囊（设计定稿），不用灰块 */
-.disbtn { background:#FDECEC; color:#D64545; box-shadow:none; font-weight:600; }
-.disbtn:active { background:#F9D7D7; }
-body.dark .disbtn { background:rgba(220,61,67,.18); color:#F08A8A; }
-/* 表格列：两列网格，一屏看完 */
+.row { display:flex; align-items:center; gap:12px; padding:9px 0; }
+.row + .row { border-top:1px solid var(--line3); }
+.row > label { flex:none; width:76px; font-size:var(--fs-md); font-weight:500; color:var(--fg); }
+.row input { flex:1; min-width:0; }
+.row .seg { flex:1; margin:0; }
+.row-note { flex:1; font-size:var(--fs-sm); color:var(--muted); line-height:1.5; }
+.ckrow { display:flex; align-items:center; gap:10px; padding:11px 2px;
+         border-bottom:1px solid var(--ctline); font-size:var(--fs-md); color:var(--fg); }
+.ckrow input { width:auto; flex:none; }
+.ckrow.dis { color:var(--muted); }
 .colgrid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
 .colgrid .ckrow { border:1px solid var(--line); border-radius:10px; padding:11px 12px;
-                  font-size:var(--fs-sm); }
+                  font-size:var(--fs-sm); border-bottom:1px solid var(--line); }
 .colgrid .ckrow input { accent-color:var(--accent); }
-/* :has() 要 Chrome 105+；老 WebView 不支持时靠 JS 打 .on 类兜底 */
-.colgrid .ckrow.on,
-.colgrid .ckrow:has(input:checked) { border-color:var(--accent); background:var(--active); }
+.colgrid .ckrow.on, .colgrid .ckrow:has(input:checked) {
+  border-color:var(--accent); background:var(--active); }
 .colgrid .ckrow.dis { opacity:.55; }
-/* ---------- 子页（录入 / 出售）：不再是页签，从库存页进来，返回按钮回去 ---------- */
-.subpage { position:fixed; inset:0; z-index:14; background:var(--bg); overflow:auto;
-           -webkit-overflow-scrolling:touch; }
-.subhead { position:sticky; top:0; z-index:2; display:flex; align-items:center; gap:10px;
-           padding:12px 16px; background:var(--accent); color:#fff;
-           box-shadow:0 2px 10px rgba(37,99,235,.22); }
-body.dark .subhead { background:var(--accent-d); box-shadow:0 2px 10px rgba(0,0,0,.45); }
-.subhead b { flex:1; font-size:var(--fs-lg); font-weight:700; letter-spacing:.3px; }
-.subhead button { height:30px; padding:0 12px; font-size:var(--fs-sm); font-weight:600;
-                  background:rgba(255,255,255,.18); box-shadow:none; }
-.subbody { padding:14px; }
-/* 出售入口：与「＋ 录入」同规格胶囊，绿色实底区分功能 */
-.fab2 { position:fixed; right:14px; bottom:calc(82px + env(safe-area-inset-bottom));
-        height:31px; padding:0 14px; border-radius:999px;
-        font-size:12.5px; font-weight:700; letter-spacing:.5px;
-        background:#0E9F6E; color:#fff; border:0;
-        box-shadow:0 4px 12px rgba(14,159,110,.32); z-index:8; }
-.fab2:active { transform:scale(.96); background:#0B875E; }
-body.dark .fab2 { box-shadow:0 6px 16px rgba(0,0,0,.5); }
-/* 商品行操作面板（点行弹出：出售 / 修改 / 删除） */
-.panel-info { font-size:13.5px; color:var(--soft); line-height:1.9; margin-bottom:8px;
+
+/* ============================ 弹层 ============================ */
+#mask { position:fixed; inset:0; background:rgba(12,18,32,.45); z-index:20;
+        display:flex; align-items:flex-end; justify-content:center;
+        backdrop-filter:blur(2px); }
+#sheet { background:var(--sheet); border-radius:20px 20px 0 0; width:100%; max-height:88vh;
+         overflow:auto; padding:10px 18px calc(22px + env(safe-area-inset-bottom));
+         box-shadow:var(--sh3); }
+#sheet::before { content:""; display:block; width:38px; height:4.5px; border-radius:3px;
+                 background:var(--line2); margin:0 auto 10px; }
+#sheet h3 { margin-bottom:12px; display:flex; align-items:center;
+            font-size:16px; font-weight:700; }
+#sheet h3 span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis;
+                 white-space:nowrap; }
+#sheet h3 button { flex:none; }
+#toast { position:fixed; left:50%; bottom:96px; transform:translateX(-50%);
+         background:rgba(18,24,38,.92); color:#fff; padding:11px 18px;
+         border-radius:var(--r-pill); font-size:var(--fs-sm); font-weight:500;
+         z-index:30; max-width:82vw; text-align:center; box-shadow:var(--sh3);
+         backdrop-filter:blur(6px); }
+.panel-info { font-size:13px; color:var(--soft); line-height:1.85; margin-bottom:6px;
               white-space:pre-line; }
-/* 统计页：指标瓷砖 + 列表行 */
-.tiles { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-.tile { background:var(--seg); border-radius:var(--r-md); padding:12px 14px; }
-.tile b { display:block; font-size:var(--fs-xl); font-weight:700; letter-spacing:.2px;
-          font-variant-numeric:tabular-nums; }
-.tile span { font-size:var(--fs-xs); color:var(--muted); font-weight:500; }
-.krow { display:flex; align-items:center; gap:10px; padding:10px 2px;
-        border-bottom:1px solid var(--ctline); font-size:var(--fs-md); }
-.krow:last-child { border-bottom:0; }
-.krow .kn { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis;
-            white-space:nowrap; font-weight:500; }
-.krow .ks { font-size:var(--fs-sm); color:var(--muted); white-space:nowrap; }
-/* 无障碍：系统开了「减少动态效果」就关掉过渡 */
+.oprow { display:flex; align-items:center; gap:13px; padding:12px 2px;
+         border-bottom:1px solid var(--ctline); font-size:14px; font-weight:500;
+         color:var(--fg); }
+.oprow:last-child { border-bottom:0; }
+.oprow:active { background:var(--active); }
+.oprow .oi { width:34px; height:34px; border-radius:10px; flex:none;
+             display:flex; align-items:center; justify-content:center; font-size:15px; }
+.oprow .od { flex:1; min-width:0; }
+.oprow .od small { display:block; font-size:11px; color:var(--muted); font-weight:400;
+                   margin-top:2px; }
+.oprow::after { content:"\203A"; color:var(--line2); font-size:17px; line-height:1; }
+.oprow.danger { color:var(--danger); }
+.oprow.danger::after { color:rgba(220,61,67,.45); }
+.sheet-list .item, .sheet-list .rechd { padding-left:2px; padding-right:2px; }
+
+/* ============================ 表格兜底（历史结构） ============================ */
+.tblwrap { overflow:auto; background:var(--card); border:1px solid var(--line);
+           border-radius:var(--r-lg); }
+table { border-collapse:collapse; min-width:100%; }
+th { background:var(--th); color:var(--thf); font-size:var(--fs-xs); font-weight:700;
+     letter-spacing:.4px; padding:11px 12px; white-space:nowrap; position:sticky; top:0;
+     z-index:2; text-align:left; border-bottom:1px solid var(--line2); }
+td { padding:12px; border-bottom:1px solid var(--line3); font-size:13.5px;
+     white-space:nowrap; font-variant-numeric:tabular-nums; }
+.tblbox { position:relative; }
+.swhint { width:max-content; margin:0 auto 8px; font-size:var(--fs-xs); font-weight:600;
+          color:var(--accent); background:var(--accent-soft); border-radius:var(--r-pill);
+          padding:4px 11px; }
+.ctrow { display:flex; align-items:center; gap:10px; padding:8px 0;
+         border-bottom:1px solid var(--ctline); }
+.ctrow .def { flex:none; width:64px; font-size:var(--fs-sm); color:var(--muted); }
+.ctrow input { flex:1; padding:9px 11px; }
+.sec { margin-bottom:16px; }
+.sec-t { font-size:var(--fs-sm); font-weight:600; letter-spacing:.8px;
+         color:var(--muted); margin:0 4px 8px; }
+
 @media (prefers-reduced-motion: reduce) {
   * { transition:none !important; animation:none !important; }
 }
 </style>
 </head>
 <body>
-
-<header>
-  <b>仓管家</b>
-  <span class="badge" id="hPerm">本地模式</span>
-  <button id="btnMore" class="hmore" type="button" aria-label="更多">⊕</button>
+<header id="appbar">
+  <div class="ab-l">
+    <div class="ab-ttl" id="abTtl">库存</div>
+    <div class="ab-sub" id="abSub">手机数据</div>
+  </div>
+  <div class="ab-r">
+    <button id="btnRecSearch" class="bareico hide" type="button" aria-label="搜索记录">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    </button>
+    <button id="btnStatRefresh" class="bareico hide" type="button" aria-label="刷新">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg>
+    </button>
+    <button id="btnStatSet" class="bareico hide" type="button" aria-label="设置">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.12-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.56-1.12 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.09a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.09a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg>
+    </button>
+    <button id="wfNew" class="bareico hide" type="button" aria-label="发起制作" style="font-size:26px;font-weight:400">＋</button>
+    <button id="btnMore" class="hmore hide" type="button" aria-label="更多">⊕</button>
+    <button id="btnShareOff" class="disbtn hide" type="button">断开</button>
+  </div>
 </header>
-<!-- 顶栏 ⊕ 下拉菜单：快捷入口（微信式白色圆角卡） -->
+<!-- 顶栏 ⊕ 下拉菜单：快捷入口（微信式半透明圆角卡） -->
 <div id="hMenu" class="hmenu hide">
-  <div class="hmenu-row" data-act="scan"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M3 12h18"/></svg>扫一扫</div>
-  <div class="hmenu-row" data-act="stocktake"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 2h6a1 1 0 0 1 1 1v2H8V3a1 1 0 0 1 1-1z"/><path d="M9 11h6M9 15h4"/></svg>盘点</div>
-  <div class="hmenu-row" data-act="cols"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/></svg>列设置</div>
-  <div class="hmenu-row" data-act="set"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>设置</div>
+  <div class="hmenu-row" data-act="scan"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M3 12h18"/></svg>扫一扫</div>
+  <div class="hmenu-row" data-act="stocktake"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 2h6a1 1 0 0 1 1 1v2H8V3a1 1 0 0 1 1-1z"/><path d="M9 11h6M9 15h4"/></svg>盘点</div>
+  <div class="hmenu-row" data-act="cols"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/></svg>列设置</div>
+  <div class="hmenu-row" data-act="set"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="3.2"/><path d="M5.5 19a6.5 6.5 0 0 1 13 0"/><circle cx="12" cy="12" r="9.6"/></svg>设置</div>
 </div>
 
 <main id="main">
-  <!-- 库存 -->
+  <!-- ======================= 库存 ======================= -->
   <div id="pInv">
-    <div class="frow">
-      <div class="seg" style="flex:1;margin:0">
-        <div id="segLoc" class="on">手机库存</div>
-        <div id="segPc">电脑库存</div>
-      </div>
-      <button id="btnStocktake" class="ghost small" type="button">盘点</button>
+    <div class="seg">
+      <div id="segLoc" class="on">手机库存</div>
+      <div id="segPc">电脑库存</div>
     </div>
-    <div class="searchrow"><input id="inKw" placeholder="搜编号 / 品牌 / 型号 / 货架 / 备注">
-      <button id="btnKw">搜索</button></div>
+    <div class="searchrow">
+      <span class="si"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span>
+      <input id="inKw" placeholder="搜索编号 / 品牌 / 型号 / 货架 / 备注">
+      <button id="btnKw" type="button">搜索</button>
+    </div>
     <div class="chips" id="fltRow"></div>
     <div class="chips hide" id="kwHist"></div>
     <div class="stat" id="invStat"></div>
-    <!-- 列超出屏幕时提示可左右滑动，滑过之后自动消失 -->
-    <div id="swHint" class="swhint hide">↔ 左右滑动看更多列</div>
-    <div class="tblbox">
-      <div class="tblwrap"><table id="tInv"><thead></thead><tbody></tbody></table></div>
+    <div class="lstwrap">
+      <div class="colhead"><span>商品 / 编号</span><span class="chd-mid">成色 · 货架</span><span class="chd-rt">价格 · 库存</span></div>
+      <div class="lst" id="tInv"></div>
     </div>
-    <!-- 悬浮「＋ 录入」：录入是最高频动作，放拇指可及处；随本页签一起隐藏。
-         出售胶囊悬浮其上：手填编号直接登记出售（点商品行的出售会自动带编号） -->
+    <div class="note-tip" style="margin-top:10px">点行开操作面板 · 长按可多选批量</div>
     <button id="fabSell" class="fab2" type="button">¥ 出售</button>
     <button id="fabAdd" class="fab" type="button">＋ 录入</button>
-    <!-- 长按行进入多选后的操作条 -->
     <div id="selBar" class="selbar hide">
       <button id="btnSelAll" class="gray small">全选</button>
       <button id="btnSelDel" class="danger small">删除</button>
@@ -410,68 +618,95 @@ body.dark .fab2 { box-shadow:0 6px 16px rgba(0,0,0,.5); }
       <button id="btnSelCancel" class="gray small">取消</button>
     </div>
   </div>
-  <!-- 录入（二级页：库存页「＋ 录入」进入，返回按钮回库存） -->
+
+  <!-- ======================= 新增入库（二级页） ======================= -->
   <div id="pAdd" class="subpage hide">
-    <div class="subhead"><b>新增入库（编号自动生成）</b><button type="button" id="btnAddBack">返回</button></div>
-    <div class="subbody">
-    <div class="card">
-      <div class="frow">
-        <div class="fcol"><label>品牌</label><input id="aBrand"></div>
-        <div class="fcol"><label>品类</label><input id="aCate"></div>
-      </div>
-      <div class="frow">
-        <div class="fcol"><label class="lbl-io">型号<button type="button" class="gray small" id="btnScanModel">拍照识别</button></label><input id="aModel"></div>
-        <div class="fcol"><label>成色</label><input id="aCond"></div>
-      </div>
-      <div class="frow">
-        <div class="fcol"><label>单价</label><input id="aPrice" inputmode="decimal"></div>
-        <div class="fcol"><label>数量</label><input id="aQty" inputmode="numeric" value="1"></div>
-      </div>
-      <div class="fcol"><label>货架</label><input id="aShelf"></div>
-      <div class="fcol"><label>备注</label><textarea id="aRemark" rows="2"></textarea></div>
-      <div class="fcol"><label>照片（拍照 / 相册，最多 10 张）</label>
-        <div id="addPhRow" class="phrow"></div>
-        <div class="phcnt" id="addPhCnt">0/10 张</div></div>
-      <button id="btnAdd" style="width:100%">保存到手机</button>
-      <div class="hint">数据存在手机里，离线可用；开启「数据共享到电脑端」后会自动/手动同步到电脑。</div>
+    <div class="navbar2">
+      <button class="back" type="button" id="btnAddBack" aria-label="返回">‹</button>
+      <span class="t">新增入库</span>
+      <span class="tag blue" id="addCode">—</span>
     </div>
+    <div class="subbody">
+      <div class="fgroup">
+        <div class="gt">基本信息</div>
+        <div class="frow"><label>品牌 <span class="req">*</span></label><input id="aBrand" placeholder="如 小米"></div>
+        <div class="frow"><label>品类 <span class="req">*</span></label><input id="aCate" placeholder="如 手机"></div>
+        <div class="frow"><label>型号 <span class="req">*</span></label><input id="aModel" placeholder="拍照自动识别 / 手动填写"><button class="iconbtn" type="button" id="btnScanModel" aria-label="拍照识别"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h2l1.4-2h7.2L17 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8z"/><circle cx="12" cy="13" r="3.6"/></svg></button></div>
+        <div class="frow"><label>成色</label><input id="aCond" placeholder="如 95 新 / 全新未拆"></div>
+      </div>
+      <div class="fgroup">
+        <div class="gt">价格与库存</div>
+        <div class="frow"><label>单价 <span class="req">*</span></label><input id="aPrice" inputmode="decimal" placeholder="0.00" style="font-weight:700"></div>
+        <div class="frow"><label>数量 <span class="req">*</span></label>
+          <div style="flex:1"></div>
+          <div class="stepper">
+            <button type="button" data-step="-1" data-for="aQty">−</button>
+            <input id="aQty" inputmode="numeric" value="1">
+            <button type="button" data-step="1" data-for="aQty">＋</button>
+          </div>
+        </div>
+        <div class="frow"><label>货架</label><input id="aShelf" placeholder="如 A3-02"></div>
+      </div>
+      <div class="fgroup">
+        <div class="gt">备注与照片</div>
+        <div class="frow"><label>备注</label><input id="aRemark" placeholder="选填"></div>
+        <div class="phgrid">
+          <div id="addPhRow" class="phrow" style="padding:0"></div>
+        </div>
+        <div class="phcnt" id="addPhCnt">0/10 张</div>
+      </div>
+      <div class="note-tip" style="margin:12px 14px">型号支持<b>拍照离线识别</b>，识别结果自动填入；照片最多 10 张，保存时一并同步。</div>
+      <div class="btnbar"><button id="btnAdd" class="btn pri" type="button">保存到手机</button></div>
     </div>
   </div>
-  <!-- 出售（二级页：库存页「¥ 出售」或点商品行进入，点行会自动带上编号） -->
+
+  <!-- ======================= 登记出售（二级页） ======================= -->
   <div id="pSell" class="subpage hide">
-    <div class="subhead"><b>登记出售（手机库存）</b><button type="button" id="btnSellBack">返回</button></div>
-    <div class="subbody">
-    <div class="card">
-      <div class="fcol"><label>商品编号</label><input id="sCode" autocapitalize="characters" placeholder="手机库存里的编号"></div>
-      <div class="frow">
-        <div class="fcol"><label>数量</label><input id="sQty" inputmode="numeric" value="1"></div>
-        <div class="fcol"><label>单价</label><input id="sPrice" inputmode="decimal" placeholder="留空按原价"></div>
-      </div>
-      <div class="frow">
-        <div class="fcol"><label>买家</label><input id="sBuyer"></div>
-        <div class="fcol"><label>备注</label><input id="sRemark"></div>
-      </div>
-      <button id="btnSell" style="width:100%">登记出售</button>
-      <div class="hint" id="sellMsg"></div>
+    <div class="navbar2">
+      <button class="back" type="button" id="btnSellBack" aria-label="返回">‹</button>
+      <span class="t">登记出售</span>
     </div>
+    <div class="subbody">
+      <div style="padding:12px 14px 0">
+        <div class="card" id="sellCard" style="display:flex;align-items:center;gap:12px;margin:0 0 12px">
+          <div class="hint" style="margin:0">填好商品编号后这里显示商品信息</div>
+        </div>
+      </div>
+      <div class="fgroup" style="margin-top:0">
+        <div class="gt">交易信息</div>
+        <div class="frow"><label>商品编号 <span class="req">*</span></label><input id="sCode" autocapitalize="characters" placeholder="手机库存里的编号"></div>
+        <div class="frow"><label>数量 <span class="req">*</span></label>
+          <div style="flex:1"></div>
+          <div class="stepper">
+            <button type="button" data-step="-1" data-for="sQty">−</button>
+            <input id="sQty" inputmode="numeric" value="1">
+            <button type="button" data-step="1" data-for="sQty">＋</button>
+          </div>
+        </div>
+        <div class="frow"><label>成交价</label><input id="sPrice" inputmode="decimal" placeholder="留空按原价"></div>
+        <div class="frow"><label>买家</label><input id="sBuyer" placeholder="姓名 / 电话"></div>
+        <div class="frow"><label>备注</label><input id="sRemark" placeholder="选填"></div>
+      </div>
+      <div class="note-tip" style="margin:12px 14px">出售即扣库存，售完自动标「已售完」；底部按钮实时显示成交总额。</div>
+      <div class="hint" id="sellMsg" style="margin:0 16px 4px"></div>
+      <div class="btnbar"><button id="btnSell" class="btn green" type="button">确认出售</button></div>
     </div>
   </div>
-  <!-- 记录：手机记录（本地+同步） / 电脑记录（可退货、撤销） -->
+
+  <!-- ======================= 记录 ======================= -->
   <div id="pRec" class="hide">
     <div class="seg">
       <div id="segRecLoc" class="on">手机记录</div>
       <div id="segRecPc">电脑记录</div>
     </div>
     <div id="recLocBox">
-      <div class="card tight" style="margin-bottom:10px;padding:10px 14px">
-        <div class="frow" style="gap:10px">
-          <span id="recSyncLine" style="flex:1;font-size:var(--fs-sm);color:var(--soft);line-height:1.6"></span>
-          <button id="btnRecSync" class="ghost small" type="button">立即同步</button>
-        </div>
+      <div class="sync-card">
+        <span id="recSyncTag" class="tag wait">待同步</span>
+        <span class="when" id="recSyncLine"></span>
+        <button id="btnRecSync" class="mini-btn" type="button">立即同步</button>
       </div>
       <div class="stat" id="recStat" style="margin:0 2px 8px">手机上的出售记录；「待同步」的会在连接电脑后自动上传。</div>
-      <div class="tblwrap"><table id="tRec"><thead></thead><tbody></tbody></table></div>
-      <!-- 出售记录长按多选操作条（与库存页同款交互） -->
+      <div class="lstwrap"><div class="lst" id="tRec"></div></div>
       <div id="recSelBar" class="selbar hide">
         <button id="btnRSelAll" class="gray small">全选</button>
         <button id="btnRSelDel" class="danger small">删除</button>
@@ -480,177 +715,190 @@ body.dark .fab2 { box-shadow:0 6px 16px rgba(0,0,0,.5); }
       </div>
     </div>
     <div id="recPcBox" class="hide">
-      <div class="searchrow"><input id="inRecKw" placeholder="搜编号 / 型号 / 买家">
-        <button id="btnRecKw">搜索</button></div>
-      <div class="stat" id="recPcStat" style="margin:0 2px 8px"></div>
-      <div class="tblbox">
-        <div class="tblwrap"><table id="tRecPc"><thead></thead><tbody></tbody></table></div>
+      <div class="searchrow">
+        <span class="si"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span>
+        <input id="inRecKw" placeholder="搜编号 / 型号 / 买家">
+        <button id="btnRecKw" type="button">搜索</button>
       </div>
+      <div class="stat" id="recPcStat" style="margin:0 2px 8px"></div>
+      <div class="lstwrap"><div class="lst" id="tRecPc"></div></div>
     </div>
   </div>
-  <!-- 统计（电脑端数据：经营指标 / 客户应收 / 低库存） -->
+
+  <!-- ======================= 制作流程 ======================= -->
   <div id="pWf" class="hide">
     <div class="card tight" id="wfMeCard"></div>
-    <div class="btnrow" style="margin:0 0 10px"><button id="wfNew">＋ 发起制作</button></div>
-    <div class="seg" id="wfSeg" style="margin-bottom:10px">
+    <div class="seg" id="wfSeg">
       <div data-s="active" class="on">进行中</div>
       <div data-s="done">已完成</div>
       <div data-s="cancelled">已取消</div>
     </div>
     <div class="chips" id="wfChips"></div>
-    <div class="hint" id="wfHint"></div>
+    <div class="hint" id="wfHint" style="margin:0 2px 8px"></div>
     <div id="wfList"></div>
   </div>
 
+  <!-- ======================= 统计 ======================= -->
   <div id="pStat" class="hide">
     <div class="chips" id="statDays">
       <span data-d="1">今日</span><span data-d="7">近 7 天</span><span data-d="30">近 30 天</span>
     </div>
-    <div class="card" id="statMain"><div class="hint" style="margin:0">连接电脑后查看经营统计与利润。</div></div>
-    <div class="card">
-      <div class="row-head">
-        <div><div class="row-t">客户与应收</div>
-          <div class="row-sub">挂账未收的会标出，可一键结清</div></div>
+    <div id="statMain"></div>
+    <div class="card" id="statStock" style="padding:0;margin-bottom:12px"></div>
+    <div class="card" id="statTop" style="padding:0 0 4px;margin-bottom:12px"></div>
+    <div class="card" style="padding:0 0 12px">
+      <div class="cardhd" style="display:flex;justify-content:space-between;align-items:center">
+        客户与应收 <span class="tag wait" id="custHead"></span>
       </div>
-      <div id="custList"><div class="hint" style="margin:0">连接电脑后查看客户应收。</div></div>
+      <div id="custList"><div class="hint" style="margin:0 14px">连接电脑后查看客户应收。</div></div>
+      <div style="padding:8px 14px 0">
+        <button id="btnSettleAll" class="btn ghost2" type="button" style="height:42px;font-size:13px">一键结清全部应收</button>
+      </div>
     </div>
-    <div class="card">
-      <div class="row-head">
-        <div><div class="row-t">低库存提醒</div><div class="row-sub" id="lowSub"></div></div>
-      </div>
-      <div id="lowList"><div class="hint" style="margin:0">连接电脑后查看低库存。</div></div>
+    <div class="card" style="padding:0 0 12px">
+      <div class="cardhd">低库存提醒 <span style="font-size:11px;color:var(--muted);font-weight:400" id="lowSub"></span></div>
+      <div id="lowList"><div class="hint" style="margin:0 14px">连接电脑后查看低库存。</div></div>
     </div>
   </div>
-  <!-- 设置 -->
+
+  <!-- ======================= 设置 ======================= -->
   <div id="pSet" class="hide">
+    <div class="setg">
+      <div class="setrow">
+        <div class="ic" style="background:var(--accent-soft);color:var(--accent)">🔗</div>
+        <div class="lb">仓库电脑<div class="setstat" id="shareStat">未连接</div></div>
+        <button id="btnSync" class="mini-btn" type="button">同步</button>
+      </div>
+      <div class="setrow" id="btnQrConn">
+        <div class="ic" style="background:#EEF2FF;color:var(--accent)">📷</div>
+        <div class="lb">扫码连接<small>扫电脑端二维码自动填地址</small></div>
+        <span class="arr">›</span>
+      </div>
+      <div class="setrow" id="btnResync">
+        <div class="ic" style="background:#FEF2F2;color:var(--danger)">⬆️</div>
+        <div class="lb">重新上传<small>数据与照片重新推送到电脑（需二次确认）</small></div>
+        <span class="arr">›</span>
+      </div>
+      <div class="setrow">
+        <div class="lb">自动同步</div>
+        <button id="btnAuto" class="switch" type="button" aria-label="自动同步"></button>
+      </div>
+      <div class="setstat" id="syncStat" style="padding:0 14px 11px 58px"></div>
+    </div>
 
-    <div class="sec">
-      <div class="sec-t">连接到电脑</div>
-      <div class="card">
-        <div class="statline" id="shareStat" style="margin:0 0 10px"></div>
-        <div class="hint" style="margin:0 0 12px">手机数据照常存在手机里；开启后录入 / 出售会直接同步到电脑「手机数据」区（电脑端需先「开启共享」）。</div>
-        <button id="btnQrConn" class="ghost" style="width:100%;margin-bottom:2px">扫码连接电脑</button>
-        <div class="row">
-          <label for="shBase">电脑地址</label>
-          <input id="shBase" placeholder="192.168.1.5:8765" autocapitalize="off">
-        </div>
-        <div class="row">
-          <label for="shCode">连接码</label>
-          <input id="shCode" type="password" inputmode="numeric" placeholder="电脑上的 6 位数字">
-        </div>
-        <div class="btnrow">
-          <button id="btnShareConn">连接电脑</button>
-          <button id="btnShareOff" class="disbtn">断开</button>
-        </div>
-        <div class="btnrow" style="margin-top:8px">
-          <button id="btnResync" class="gray">重新上传（数据+照片）</button>
-        </div>
-        <div class="btnrow" style="margin-top:8px">
-          <button id="btnSync" class="gray">立即同步</button>
-          <button id="btnAuto" class="gray">自动同步：关</button>
-        </div>
-        <div class="stat" id="syncStat"></div>
+    <div class="set-t">手动连接（局域网）</div>
+    <div class="setg">
+      <div class="frow"><label>电脑地址</label><input id="shBase" placeholder="192.168.1.5:8765" autocapitalize="off"></div>
+      <div class="frow"><label>连接码</label><input id="shCode" type="password" inputmode="numeric" placeholder="电脑上的 6 位数字"></div>
+      <div style="padding:10px 14px 12px">
+        <button id="btnShareConn" class="btn pri" type="button" style="height:44px;font-size:14px">连接电脑</button>
       </div>
     </div>
 
-    <div class="sec">
-      <div class="sec-t">显示与偏好</div>
-      <div class="card tight">
-        <div class="row">
-          <label for="inPrefix">编号前缀</label>
-          <input id="inPrefix" placeholder="APP">
-          <button id="btnPrefix" class="gray small">保存</button>
-        </div>
-        <div class="row">
-          <label>外观</label>
-          <div class="seg">
-            <div id="thLight">浅色</div>
-            <div id="thDark">深色</div>
-            <div id="thAuto">跟随系统</div>
-          </div>
-        </div>
-        <div class="stat" id="prefixStat"></div>
+    <div class="set-t">偏好</div>
+    <div class="setg">
+      <div class="setrow">
+        <div class="ic" style="background:#FDF6EC;color:var(--warn)">🏷</div>
+        <div class="lb">编号前缀</div>
+        <input id="inPrefix" placeholder="APP" style="width:78px;text-align:right;border:0;background:transparent;padding:0">
+        <button id="btnPrefix" class="mini-btn" type="button">保存</button>
       </div>
-      <div class="card tight">
-        <div class="row-head">
-          <div>
-            <div class="row-t">库存表格列</div>
-            <div class="row-sub">勾选要在库存表里显示的列，编号始终显示</div>
-          </div>
-          <button id="btnColReset" class="gray small">恢复默认</button>
+      <div class="setstat" id="prefixStat" style="padding:0 14px 11px 58px"></div>
+      <div class="setrow">
+        <div class="ic" style="background:#F1F5F9;color:#334155">🌓</div>
+        <div class="lb">外观<small>浅色 / 深色 / 跟随系统</small></div>
+      </div>
+      <div style="padding:0 14px 12px">
+        <div class="seg" style="margin:0">
+          <div id="thLight">浅色</div>
+          <div id="thDark">深色</div>
+          <div id="thAuto">跟随系统</div>
         </div>
-        <div id="colList" class="colgrid"></div>
       </div>
     </div>
 
-    <div class="sec">
-      <div class="sec-t">电脑数据工具</div>
-      <div class="card tight">
-        <button id="btnTrash" class="rowbtn" type="button">回收站（电脑端已删商品）</button>
-        <div class="hint">电脑端删除的商品先进回收站，可恢复或彻底删除。</div>
+    <div class="setg">
+      <div class="setrow">
+        <div class="ic" style="background:var(--flow-bg);color:var(--flow)">📊</div>
+        <div class="lb">库存显示字段<small>勾选库存卡片上要显示的字段，编号始终显示</small></div>
+        <button id="btnColReset" class="mini-btn" type="button">恢复默认</button>
+      </div>
+      <div style="padding:10px 14px 12px"><div id="colList" class="colgrid"></div></div>
+    </div>
+
+    <div class="set-t">电脑数据工具</div>
+    <div class="setg">
+      <div class="setrow" id="btnTrash">
+        <div class="ic" style="background:#FEF2F2;color:var(--danger)">🗑</div>
+        <div class="lb">回收站<small>电脑端已删商品，可恢复或彻底删除</small></div>
+        <span class="arr">›</span>
+      </div>
+      <div class="setrow" id="btnStocktake">
+        <div class="ic" style="background:var(--ok-bg);color:var(--ok-fg)">📋</div>
+        <div class="lb">盘点单<small>新建 / 填实盘数 / 提交</small></div>
+        <span class="arr">›</span>
       </div>
     </div>
 
-    <div class="sec">
-      <div class="sec-t">数据与隐私</div>
-      <div class="card tight">
-        <div class="row-head">
-          <div>
-            <div class="row-t">数据管理</div>
-            <div class="row-sub" id="dataStat"></div>
-          </div>
-        </div>
-        <div class="btnrow">
-          <button id="btnExport" class="gray">导出全部数据</button>
-          <button id="btnWipe" class="danger-ghost">清空手机数据</button>
-        </div>
-        <div class="hint">导出为 JSON 备份，可存到电脑或转发给自己；清空只影响手机。</div>
+    <div class="set-t">数据与隐私</div>
+    <div class="setg">
+      <div class="setrow" id="btnExport">
+        <div class="ic" style="background:#F1F5F9;color:#334155">📤</div>
+        <div class="lb">导出全部数据<small id="dataStat"></small></div>
+        <span class="arr">›</span>
       </div>
-      <div class="card tight">
-        <div class="row-head">
-          <div>
-            <div class="row-t">版本更新</div>
-            <div class="row-sub" id="updStat">检查更新</div>
-          </div>
-        </div>
-        <button id="btnUpdate" class="rowbtn">检查更新</button>
-        <div class="hint">新版本发布后可一键检查并跳转下载安装包。</div>
+      <div class="setrow" id="btnUpdate">
+        <div class="ic" style="background:#F1F5F9;color:#334155">⬆️</div>
+        <div class="lb">检查更新</div>
+        <span class="val" id="updStat">—</span>
       </div>
-      <div class="card tight">
-        <div class="row-head">
-          <div>
-            <div class="row-t">隐私</div>
-            <div class="row-sub" id="legalStat">隐私政策</div>
-          </div>
-        </div>
-        <button id="btnPrivacy" class="rowbtn">隐私政策</button>
-        <button id="btnTerms" class="rowbtn">用户协议</button>
-        <button id="btnInfoList" class="rowbtn">个人信息收集使用清单</button>
-        <div class="row">
-          <label>启动验证</label>
-          <div class="row-note">用手机锁屏密码验证身份</div>
-          <button id="btnLock" class="gray small">关</button>
-        </div>
-        <button id="btnWithdraw" class="danger-ghost" style="width:100%;margin-top:10px">撤回同意并清除数据</button>
-        <div class="hint">撤回后本机数据会被删除并退出应用，撤回前建议先导出备份。</div>
+      <div class="setrow" id="btnPrivacy">
+        <div class="ic" style="background:#F1F5F9;color:#334155">🛡</div>
+        <div class="lb">隐私政策<small id="legalStat"></small></div>
+        <span class="arr">›</span>
+      </div>
+      <div class="setrow" id="btnTerms">
+        <div class="ic" style="background:#F1F5F9;color:#334155">📄</div>
+        <div class="lb">用户协议</div>
+        <span class="arr">›</span>
+      </div>
+      <div class="setrow" id="btnInfoList">
+        <div class="ic" style="background:#F1F5F9;color:#334155">🗂</div>
+        <div class="lb">个人信息收集使用清单</div>
+        <span class="arr">›</span>
+      </div>
+      <div class="setrow">
+        <div class="ic" style="background:#F1F5F9;color:#334155">🔒</div>
+        <div class="lb">启动验证<small>用手机锁屏密码验证身份</small></div>
+        <button id="btnLock" class="mini-btn" type="button">关</button>
+      </div>
+      <div class="setrow" id="btnWipe">
+        <div class="ic" style="background:#F1F5F9;color:#334155">🧹</div>
+        <div class="lb">清空手机数据<small>只影响手机，已同步的数据不受影响</small></div>
+        <span class="arr">›</span>
+      </div>
+      <div class="setrow danger" id="btnWithdraw">
+        <div class="ic" style="background:var(--bad-bg,#FEF2F2);color:var(--danger)">⚠️</div>
+        <div class="lb">撤回同意并清除数据</div>
+        <span class="arr">›</span>
       </div>
     </div>
-
+    <div style="text-align:center;font-size:10.5px;color:var(--muted);padding:6px 0 14px" id="verFoot">仓管家 · 构建渠道 正式版</div>
   </div>
 </main>
 
 <nav>
-  <div data-t="inv" class="on"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></i><span>库存</span></div>
-  <div data-t="rec"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21V3z"/><path d="M9 8h6M9 12h4"/></svg></i><span>记录</span><b id="navRecBdg" class="navbdg hide">0</b></div>
-  <div data-t="wf"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg></i><span>流程</span></div>
-  <div data-t="stat"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20v-6M12 20V6M18 20v-9"/></svg></i><span>统计</span></div>
+  <div data-t="inv" class="on"><i><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></i><span>库存</span></div>
+  <div data-t="rec"><i><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21V3z"/><path d="M9 8h6M9 12h4"/></svg></i><span>记录</span><b id="navRecBdg" class="navbdg hide">0</b></div>
+  <div data-t="wf"><i><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg></i><span>流程</span></div>
+  <div data-t="stat"><i><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20v-6M12 20V6M18 20v-9"/></svg></i><span>统计</span></div>
 </nav>
 
-<!-- 编辑商品 -->
+<!-- 编辑商品 / 操作面板 / 盘点 / 回收站 共用弹层 -->
 <div id="mask" class="hide">
   <div id="sheet">
     <h3><span id="shTitle">修改商品</span><button class="gray small" id="shClose">关闭</button></h3>
-    <div id="shBody"></div>
+    <div id="shBody" class="sheet-list"></div>
   </div>
 </div>
 
@@ -664,6 +912,27 @@ var base = '';                        // 电脑地址（共享用）
 var titles = {};                      // 电脑端列题
 var curItem = null;                   // 正在编辑的本地记录
 var invView = 'loc';                  // loc=手机库存 pc=电脑库存
+var CUR_TAB = 'inv';                  // 当前页签：决定顶栏标题 / 副标题 / 右侧动作
+/* 通用小工具：HTML 转义 / 金额千分位 / 编号预览（不推进序号） */
+function esc(s) {
+  return String(s === null || s === undefined ? '' : s).replace(/[&<>"]/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+  });
+}
+function money(v) {
+  var n = Number(v) || 0;
+  var neg = n < 0; n = Math.abs(n);
+  var s = (Math.round(n * 100) / 100).toFixed(2);
+  if (s.slice(-3) === '.00') s = s.slice(0, -3);
+  var p = s.split('.');
+  p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return (neg ? '-' : '') + p.join('.');
+}
+function peekCode() {
+  var p = (DB.prefix || 'APP').replace(/[^0-9A-Za-z\u4e00-\u9fa5-]/g, '') || 'APP';
+  ensureDev();
+  return p + DB.dev + '-' + ('00000' + DB.seq).slice(-5);
+}
 
 /* ================= 本地数据库 ================= */
 var DEF_COLS = ['code', 'brand', 'model', 'qty', 'price', 'shelf'];
@@ -1059,9 +1328,7 @@ function normBase(v) {
   return v;
 }
 function refreshHead() {
-  var conn = !!DB.share.token;
-  $('hPerm').textContent = conn ? '已连接电脑' : '本地模式';
-  $('hPerm').className = 'badge' + (conn ? ' rw' : '');
+  if (typeof renderAppbar === 'function') renderAppbar(CUR_TAB);
 }
 
 /* 连接电脑（手填 / 扫二维码共用）：thenSync=true 时连上就把待同步数据推上去 */
@@ -1403,13 +1670,14 @@ function autoSync() {
 }
 function renderShare() {
   $('shBase').value = DB.share.base || $('shBase').value;
-  $('btnAuto').textContent = '自动同步：' + (DB.share.auto ? '开' : '关');
-  $('btnAuto').className = DB.share.auto ? '' : 'gray';
-  $('shareStat').innerHTML = '';
+  $('btnAuto').textContent = '';
+  $('btnAuto').className = 'switch' + (DB.share.auto ? ' on' : '');
   var line = $('shareStat');
   line.textContent = DB.share.token
-    ? '已连接：' + (DB.share.base || '') + '（数据直接同步到电脑「手机数据」）'
-    : '未连接。连接后手机数据可同步到电脑。';
+    ? ('● 已连接 · ' + (DB.share.base || '') + (DB.share.last ? ' · 上次同步 ' + DB.share.last : ''))
+    : '○ 未连接 · 连接后手机数据会同步到电脑';
+  line.className = 'setstat' + (DB.share.token ? ' on' : '');
+  renderAppbar(CUR_TAB);
 }
 function renderSync() {
   var n = pendingCount();
@@ -1432,9 +1700,15 @@ var FLTS = [['all', '全部'], ['sale', '在售'], ['sold', '已售完'], ['dirt
 var curFlt = 'all';
 function renderFlts() {
   var box = $('fltRow'); box.innerHTML = '';
+  var total = DB.items.length, sold = 0, dirty = 0;
+  DB.items.forEach(function (it) {
+    if (it.sold_out) sold += 1;
+    if (it.dirty) dirty += 1;
+  });
+  var cnt = { all: total, sale: total - sold, sold: sold, dirty: dirty };
   FLTS.forEach(function (p) {
     var el = document.createElement('span');
-    el.textContent = p[1];
+    el.textContent = p[1] + ' ' + (cnt[p[0]] || 0);
     if (curFlt === p[0]) el.className = 'on';
     el.onclick = function () { curFlt = p[0]; renderFlts(); refreshInv(); };
     box.appendChild(el);
@@ -1550,8 +1824,8 @@ function mkHead(tbl, cols, phMark) {
 function loadLoc(kw) {
   kw = (kw || '').toLowerCase();
   var cols = curCols();
-  mkHead($('tInv'), cols);
-  var tb = $('tInv').tBodies[0]; tb.innerHTML = '';
+  var box = $('tInv');
+  box.innerHTML = '';
   var rows = DB.items.filter(function (it) {
     if (curFlt === 'sale' && it.sold_out) return false;
     if (curFlt === 'sold' && !it.sold_out) return false;
@@ -1562,53 +1836,57 @@ function loadLoc(kw) {
     });
   });
   rows.sort(function (a, b) { return a.lid - b.lid; });
-  LOCV_ROWS = rows.map(function (r) { return r.lid; });   // 「全选」用
+  LOCV_ROWS = rows.map(function (r) { return r.lid; });
   $('invStat').textContent = SEL.on
-    ? ('已选 ' + SEL.set.length + ' / ' + rows.length + ' 条（点行勾选，长按可退出后修改）')
+    ? ('已选 ' + SEL.set.length + ' / ' + rows.length + ' 条（点行勾选）')
     : '手机库存 ' + DB.items.length + ' 条（点行出售 / 修改；长按行可多选删除）';
-  var colspan = cols.length + (SEL.on ? 1 : 0);
   if (!rows.length) {
-    tb.innerHTML = '<tr><td colspan="' + colspan +
-      '" class="empty">没有符合条件的记录</td></tr>';
-    updateSwHint();
+    box.innerHTML = '<div class="empty">没有符合条件的记录</div>';
     return;
   }
+  var has = function (f) { return cols.indexOf(f) >= 0; };
   rows.forEach(function (r) {
-    var tr = document.createElement('tr');
-    if (r.sold_out) tr.className = 'sold';
-    if (SEL.on) {
-      if (SEL.set.indexOf(r.lid) >= 0) tr.classList.add('picked');
-      var tc = document.createElement('td');
-      tc.className = 'ckbox';
-      tc.textContent = SEL.set.indexOf(r.lid) >= 0 ? '✔' : '○';
-      tr.appendChild(tc);
-    }
-    cols.forEach(function (f) {
-      var td = document.createElement('td');
-      td.textContent = (r[f] === null || r[f] === undefined) ? '' : r[f];
-      tr.appendChild(td);
-    });
+    var picked = SEL.on && SEL.set.indexOf(r.lid) >= 0;
+    var el = document.createElement('div');
+    el.className = 'item' + (r.sold_out ? ' sold' : '') + (picked ? ' picked' : '');
+    var h = '';
+    if (SEL.on) h += '<span class="ck">' + (picked ? '✔' : '') + '</span>';
+    var ph = phCount(r.lid);
+    h += '<div class="thumb">' + (ph ? '📷' : '📦') + '</div>';
+    var title = [has('brand') ? r.brand : '', has('model') ? r.model : '']
+      .filter(Boolean).join(' ') || r.code || '（未填品牌 / 型号）';
+    var tags = '';
+    if (has('code')) tags += '<span class="tag gray">' + esc(r.code) + '</span>';
+    if (has('condition') && r.condition) tags += '<span>' + esc(r.condition) + '</span>';
+    if (has('shelf') && r.shelf) tags += '<span>· ' + esc(r.shelf) + '</span>';
+    if (has('category') && r.category) tags += '<span>· ' + esc(r.category) + '</span>';
+    if (ph) tags += '<span class="tag blue">📷 ' + ph + '</span>';
+    if (r.sold_out) tags += '<span class="tag bad">已售完</span>';
+    if (r.dirty) tags += '<span class="tag blue">待同步</span>';
+    h += '<div class="mid"><div class="l1">' + esc(title) + '</div>'
+      + '<div class="l2">' + tags + '</div></div>';
+    h += '<div class="rt">';
+    if (has('price')) h += '<div class="price">¥' + money(r.price) + '<small> 起</small></div>';
+    if (has('qty')) h += '<div class="qty' + (Number(r.qty) <= 0 ? ' zero' : '') + '">库存 ' + (r.qty || 0) + '</div>';
+    h += '</div>';
+    el.innerHTML = h;
     var lpT = null, lpFired = false;          // 长按 480ms 进入多选
     if (!SEL.on) {
-      tr.addEventListener('touchstart', function () {
+      el.addEventListener('touchstart', function () {
         lpFired = false;
         lpT = setTimeout(function () { lpFired = true; selEnter(r.lid); }, 480);
       }, { passive: true });
-      tr.addEventListener('touchmove', function () { clearTimeout(lpT); }, { passive: true });
-      tr.addEventListener('touchcancel', function () { clearTimeout(lpT); }, { passive: true });
-      tr.addEventListener('touchend', function () { clearTimeout(lpT); });
-      tr.oncontextmenu = function (e) {       // 电脑浏览器里右键等价于长按
-        e.preventDefault();
-        selEnter(r.lid);
-      };
+      el.addEventListener('touchmove', function () { clearTimeout(lpT); }, { passive: true });
+      el.addEventListener('touchcancel', function () { clearTimeout(lpT); }, { passive: true });
+      el.addEventListener('touchend', function () { clearTimeout(lpT); });
+      el.oncontextmenu = function (e) { e.preventDefault(); selEnter(r.lid); };
     }
-    tr.onclick = function () {
-      if (lpFired) { lpFired = false; return; }   // 长按结束后的那次 click 吞掉
+    el.onclick = function () {
+      if (lpFired) { lpFired = false; return; }
       if (SEL.on) selToggle(r.lid); else openItemPanel(r);
     };
-    tb.appendChild(tr);
+    box.appendChild(el);
   });
-  updateSwHint();
 }
 /* ---------- 多选操作（进入 / 勾选 / 全选 / 删除 / 退出） ---------- */
 function selEnter(lid) {
@@ -1654,29 +1932,29 @@ $('btnSelDel').onclick = function () {
 };
 var PC_PAGE = { kw: '', offset: 0, total: 0, hasMore: false, loading: false };
 function pcRow(r, cols) {
-  var tr = document.createElement('tr');
-  if (r.sold_out) tr.className = 'sold';
-  var td = document.createElement('td');
-  td.className = 'phmark';
-  td.textContent = r.ph ? '📷' : '';
-  tr.appendChild(td);
-  cols.forEach(function (f) {
-    var td = document.createElement('td');
-    td.textContent = (r[f] === null || r[f] === undefined) ? '' : r[f];
-    tr.appendChild(td);
-  });
-  tr.onclick = function () { openPcPhotos(r); };   // 点行看 / 管理照片
-  return tr;
+  var has = function (f) { return cols.indexOf(f) >= 0; };
+  var el = document.createElement('div');
+  el.className = 'item' + (r.sold_out ? ' sold' : '');
+  var title = [r.brand, r.model].filter(Boolean).join(' ') || r.code || '（未填品牌 / 型号）';
+  var tags = '<span class="tag gray">' + esc(r.code) + '</span>';
+  if (r.condition) tags += '<span>' + esc(r.condition) + '</span>';
+  if (r.shelf) tags += '<span>· ' + esc(r.shelf) + '</span>';
+  if (r.sold_out) tags += '<span class="tag bad">已售完</span>';
+  el.innerHTML = '<div class="thumb">' + (r.ph ? '📷' : '📦') + '</div>'
+    + '<div class="mid"><div class="l1">' + esc(title) + '</div>'
+    + '<div class="l2">' + tags + '</div></div>'
+    + '<div class="rt">'
+    + (has('price') ? '<div class="price">¥' + money(r.price) + '</div>' : '')
+    + (has('qty') ? '<div class="qty' + (Number(r.qty) <= 0 ? ' zero' : '') + '">库存 ' + (r.qty || 0) + '</div>' : '')
+    + '</div>';
+  el.onclick = function () { openPcPhotos(r); };   // 点行看 / 管理照片
+  return el;
 }
 function pcMoreRow(cols) {
-  var tr = document.createElement('tr');
-  tr.className = 'more';
-  var td = document.createElement('td');
-  td.colSpan = cols.length + 1;
-  td.className = 'empty';
-  td.textContent = '上拉加载更多…（已显示 ' + PC_PAGE.offset + ' / ' + PC_PAGE.total + '）';
-  tr.appendChild(td);
-  return tr;
+  var el = document.createElement('div');
+  el.className = 'empty more';
+  el.textContent = '上拉加载更多…（已显示 ' + PC_PAGE.offset + ' / ' + PC_PAGE.total + '）';
+  return el;
 }
 function pcNearBottom() {
   var m = $('main'), w = $('tInv').parentNode;
@@ -1690,30 +1968,18 @@ $('main').addEventListener('scroll', pcMaybeLoad);
 /* 容器限高后表格在自己内部滚动，加载更多要听 tblwrap 的滚动 */
 $('tInv').parentNode.addEventListener('scroll', pcMaybeLoad);
 /* 列超出屏幕时给「可左右滑动」提示；滑过或列放得下就藏起来 */
-function updateSwHint() {
-  var w = $('tInv').parentNode, h = $('swHint');
-  if (!w || !h) return;
-  var more = w.scrollWidth > w.clientWidth + 2 && w.scrollLeft < 8;
-  h.classList.toggle('hide', !more);
-}
+function updateSwHint() { }
 $('tInv').parentNode.addEventListener('scroll', updateSwHint);
 /* 表格容器限高精调：让 th sticky 吸顶且主页面尽量不滚动 */
-function fitTbl(id) {
-  var m = $('main'), w = $(id).parentNode;
-  if (!w.offsetHeight) return;                 // 页签隐藏时跳过
-  var top = w.getBoundingClientRect().top - m.getBoundingClientRect().top + m.scrollTop;
-  // 库存页右下角有悬浮「＋ 录入」，给表格底部留 50px，免得最后一行被按钮盖住
-  var h = m.clientHeight - top - 14 - (id === 'tInv' ? 50 : 0);
-  if (h > 160) w.style.maxHeight = h + 'px';
-}
-function fitTbls() { fitTbl('tInv'); fitTbl('tRec'); fitTbl('tRecPc'); updateSwHint(); }
+function fitTbl(id) { }
+function fitTbls() { }
 window.addEventListener('resize', fitTbls);
 function pcLoadMore() {
   if (PC_PAGE.loading || !PC_PAGE.hasMore) return;
   PC_PAGE.loading = true;
   var cols = curCols();
-  var tb = $('tInv').tBodies[0];
-  var more = tb.querySelector('tr.more');
+  var tb = $('tInv');
+  var more = tb.querySelector('.more');
   if (more) more.remove();
   api('GET', '/m/api/items?kw=' + encodeURIComponent(PC_PAGE.kw || '') +
       '&offset=' + PC_PAGE.offset).then(function (j) {
@@ -1733,9 +1999,8 @@ function pcLoadMore() {
 function loadPc(kw) {
   var cols = curCols();
   PC_PAGE = { kw: kw || '', offset: 0, total: 0, hasMore: false, loading: false };
-  mkHead($('tInv'), cols, true);
-  var tb = $('tInv').tBodies[0];
-  tb.innerHTML = '<tr><td colspan="' + (cols.length + 1) + '" class="empty">读取电脑库存…</td></tr>';
+  var tb = $('tInv');
+  tb.innerHTML = '<div class="empty">读取电脑库存…</div>';
   api('GET', '/m/api/items?kw=' + encodeURIComponent(PC_PAGE.kw) +
       '&offset=0').then(function (j) {
     tb.innerHTML = '';
@@ -1745,16 +2010,14 @@ function loadPc(kw) {
     $('invStat').textContent = '电脑库存 ' + j.total + ' 条（已显示 ' + PC_PAGE.offset +
       '；只读；修改请在电脑端或手机录入后同步）';
     if (!(j.items || []).length) {
-      tb.innerHTML = '<tr><td colspan="' + (cols.length + 1) + '" class="empty">没有找到记录</td></tr>';
+      tb.innerHTML = '<div class="empty">没有找到记录</div>';
       return;
     }
     (j.items || []).forEach(function (r) { tb.appendChild(pcRow(r, cols)); });
     if (PC_PAGE.hasMore) tb.appendChild(pcMoreRow(cols));
-    updateSwHint();
     setTimeout(pcMaybeLoad, 50);          // 首屏未满时自动续载
   }).catch(function (e) {
-    tb.innerHTML = '<tr><td colspan="' + (cols.length + 1) + '" class="empty">' +
-      (e.message || e) + '</td></tr>';
+    tb.innerHTML = '<div class="empty">' + esc(e.message || e) + '</div>';
   });
 }
 /* ---------- 照片缩略图排（本地商品编辑弹窗里用） ---------- */
@@ -1999,6 +2262,12 @@ $('shClose').onclick = function () { $('mask').classList.add('hide'); };
 function showSub(id) {
   ['pAdd', 'pSell'].forEach(function (p) { $(p).classList.add('hide'); });
   $(id).classList.remove('hide');
+  try { $(id).scrollTop = 0; } catch (e) {}
+  if (id === 'pAdd') {
+    if ($('addCode')) $('addCode').textContent = peekCode();
+    renderAddPh();
+  }
+  if (id === 'pSell') renderSellSum();
 }
 function hideSub() {
   ['pAdd', 'pSell'].forEach(function (p) { $(p).classList.add('hide'); });
@@ -2076,46 +2345,43 @@ $('btnUpdate').onclick = function () {
 function openItemPanel(r) {
   curItem = r;
   ocrTarget = 'edit';
-  $('shTitle').textContent = r.code;
+  $('shTitle').textContent = r.code + (r.model ? ' · ' + r.model : '');
   var b = $('shBody'); b.innerHTML = '';
-  var info = document.createElement('div');
-  info.className = 'panel-info';
-  var lines = [[r.brand, r.model, r.condition].filter(Boolean).join(' · ') || '（未填品牌 / 型号）',
-               '数量 ' + r.qty + ' · 单价 ¥' + r.price + (r.shelf ? ' · 货架 ' + r.shelf : '')];
   var phN = phCount(r.lid);
-  if (phN) lines.push('📷 ' + phN + ' 张照片');
-  info.textContent = lines.join('\n');
-  b.appendChild(info);
-  var bSell = document.createElement('button');
-  bSell.style.width = '100%';
-  if (r.sold_out || r.qty <= 0) {
-    bSell.className = 'gray'; bSell.disabled = true; bSell.textContent = '已售完，不能出售';
-  } else {
-    bSell.textContent = '登记出售';
-    bSell.onclick = function () {
+  function op(icon, bg, fg, title, sub, danger, fn) {
+    var el = document.createElement('div');
+    el.className = 'oprow' + (danger ? ' danger' : '');
+    el.innerHTML = '<span class="oi" style="background:' + bg + ';color:' + fg + '">'
+      + icon + '</span><div class="od">' + title
+      + (sub ? '<small>' + sub + '</small>' : '') + '</div>';
+    el.onclick = fn;
+    b.appendChild(el);
+  }
+  op('¥', 'var(--ok-bg)', 'var(--ok-fg)', '登记出售',
+    '当前库存 ' + (r.qty || 0) + ' · 单价 ¥' + money(r.price), false, function () {
+      if (r.sold_out || r.qty <= 0) { toast('已售完，不能出售'); return; }
       $('mask').classList.add('hide');
       $('sCode').value = r.code; $('sQty').value = '1'; $('sPrice').value = '';
       showSub('pSell');
       setTimeout(function () { try { $('sQty').focus(); } catch (e) {} }, 80);
-    };
-  }
-  b.appendChild(bSell);
-  var row = document.createElement('div'); row.className = 'btnrow';
-  var bEdit = document.createElement('button'); bEdit.className = 'gray'; bEdit.textContent = '修改';
-  var bDel = document.createElement('button'); bDel.className = 'danger'; bDel.textContent = '删除';
-  bEdit.onclick = function () { openEdit(r); };
-  bDel.onclick = function () {
+    });
+  op('✎', 'var(--accent-soft)', 'var(--accent)', '修改商品',
+    '资料 / 价格 / 货架 / 备注 / 照片', false, function () { openEdit(r); });
+  op('📷', 'var(--flow-bg)', 'var(--flow)', '查看照片（' + phN + '）', '', false, function () {
+    if (phN) phViewerLocal(r.lid, 0);
+    else toast('还没有照片，可在「修改商品」里添加');
+  });
+  op('🗑', 'var(--bad-bg,#FEF2F2)', 'var(--danger)', '删除', '移入回收站，可恢复', true, function () {
+    $('mask').classList.add('hide');
     askConfirm('删除手机上的 ' + r.code + ' ？\n已同步到电脑的记录不会被删除。', '删除', function () {
       DB.items = DB.items.filter(function (x) { return x.lid !== r.lid; });
       delPh(r.lid);
       saveDB(); loadLoc($('inKw').value); renderSync(); renderData();
       toast('已删除（本地）');
     });
-  };
-  row.appendChild(bEdit); row.appendChild(bDel); b.appendChild(row);
+  });
   $('mask').classList.remove('hide');
 }
-
 /* ================= 拍照识别型号 =================
    相机实时取景，本机离线 OCR（模型随 App 打包），识别到的文字点一下就填进型号框。
    完全在手机上跑，不需要电脑、不需要网络。 */
@@ -2199,60 +2465,95 @@ $('btnSell').onclick = function () {
   renderSync(); renderData(); autoSync();
 };
 
+/* 出售页：商品摘要 + 底部按钮实时总额 */
+function renderSellSum() {
+  var code = (($('sCode') && $('sCode').value) || '').trim().toLowerCase();
+  var it = null;
+  DB.items.forEach(function (x) {
+    if (String(x.code || '').toLowerCase() === code) it = x;
+  });
+  var card = $('sellCard');
+  if (card) {
+    if (it) {
+      card.innerHTML = '<div class="thumb">📦</div><div class="mid" style="flex:1;min-width:0">'
+        + '<div class="l1">' + esc([it.brand, it.model].filter(Boolean).join(' ') || it.code) + '</div>'
+        + '<div class="l2"><span class="tag gray">' + esc(it.code) + '</span>'
+        + '<span>库存 ' + (it.qty || 0) + ' · 原价 ¥' + money(it.price) + '</span></div></div>';
+    } else {
+      card.innerHTML = '<div class="hint" style="margin:0">填好商品编号后这里显示商品信息</div>';
+    }
+  }
+  var qty = parseInt($('sQty').value, 10) || 1;
+  var price = $('sPrice').value === '' ? (it ? Number(it.price) : 0)
+    : (parseFloat($('sPrice').value) || 0);
+  $('btnSell').textContent = '确认出售 · ¥' + money(qty * price);
+}
+['sCode', 'sQty', 'sPrice'].forEach(function (id) {
+  var el = $(id);
+  if (el) {
+    el.addEventListener('input', renderSellSum);
+    el.addEventListener('change', renderSellSum);
+  }
+});
+/* 数量步进器（录入 / 出售共用） */
+document.addEventListener('click', function (e) {
+  var t = e.target;
+  while (t && t !== document && !(t.getAttribute && t.getAttribute('data-step'))) {
+    t = t.parentNode;
+  }
+  if (!t || !t.getAttribute) return;
+  var step = parseInt(t.getAttribute('data-step'), 10) || 0;
+  var input = $(t.getAttribute('data-for'));
+  if (!input) return;
+  var v = parseInt(input.value, 10) || 0;
+  input.value = Math.max(0, v + step);
+  if (input.id === 'sQty') renderSellSum();
+});
+
 /* ================= 记录 ================= */
 var REC_COLS = ['sale_date', 'code', 'brand', 'model', 'qty', 'total', 'buyer'];
 function loadRec() {
   renderSyncLine();
-  var tb = $('tRec').tBodies[0]; tb.innerHTML = '';
-  mkHead($('tRec'), REC_COLS);
+  var box = $('tRec');
+  box.innerHTML = '';
   var rows = DB.sales.slice().reverse();
   $('recStat').textContent = RSEL.on
     ? ('已选 ' + RSEL.set.length + ' / ' + rows.length + ' 条（点行勾选）')
     : '手机出售记录 ' + rows.length + ' 条（长按行可多选删除）';
   if (!rows.length) {
-    tb.innerHTML = '<tr><td colspan="' + (REC_COLS.length + (RSEL.on ? 1 : 0)) +
-      '" class="empty">暂无出售记录</td></tr>';
+    box.innerHTML = '<div class="empty">暂无出售记录</div>';
     return;
   }
   rows.forEach(function (s) {
-    var tr = document.createElement('tr');
-    if (RSEL.on) {
-      if (RSEL.set.indexOf(s.lid) >= 0) tr.classList.add('picked');
-      var tc = document.createElement('td');
-      tc.className = 'ckbox';
-      tc.textContent = RSEL.set.indexOf(s.lid) >= 0 ? '✔' : '○';
-      tr.appendChild(tc);
-    }
-    REC_COLS.forEach(function (f) {
-      var td = document.createElement('td');
-      td.textContent = (s[f] === null || s[f] === undefined) ? '' : s[f];
-      tr.appendChild(td);
-    });
-    var tdS = document.createElement('td');
-    var tag = document.createElement('span');
-    tag.className = 'tag ' + (s.dirty ? 'wait' : 'ok');
-    tag.textContent = s.dirty ? '待同步' : '已同步';
-    tdS.appendChild(tag);
-    tr.appendChild(tdS);
+    var picked = RSEL.on && RSEL.set.indexOf(s.lid) >= 0;
+    var el = document.createElement('div');
+    el.className = 'rechd' + (picked ? ' picked' : '');
+    var h = '';
+    if (RSEL.on) h += '<span class="ck">' + (picked ? '✔' : '') + '</span>';
+    h += '<div class="rcmain"><div class="l1">' + esc(s.code)
+      + (s.model ? ' · ' + esc(s.model) : '') + ' ×' + (s.qty || 0) + '</div>'
+      + '<div class="l2">' + esc(s.sale_date || '')
+      + (s.buyer ? ' · 买家 ' + esc(s.buyer) : '') + '</div></div>'
+      + '<div class="rcrt"><div class="amt">¥' + money(s.total) + '</div>'
+      + '<span class="tag ' + (s.dirty ? 'wait' : 'ok') + '">'
+      + (s.dirty ? '待同步' : '已同步') + '</span></div>';
+    el.innerHTML = h;
     var lpT = null, lpFired = false;          // 长按 480ms 进入多选（同库存页）
     if (!RSEL.on) {
-      tr.addEventListener('touchstart', function () {
+      el.addEventListener('touchstart', function () {
         lpFired = false;
         lpT = setTimeout(function () { lpFired = true; recSelEnter(s.lid); }, 480);
       }, { passive: true });
-      tr.addEventListener('touchmove', function () { clearTimeout(lpT); }, { passive: true });
-      tr.addEventListener('touchcancel', function () { clearTimeout(lpT); }, { passive: true });
-      tr.addEventListener('touchend', function () { clearTimeout(lpT); });
-      tr.oncontextmenu = function (e) {       // 电脑浏览器里右键等价于长按
-        e.preventDefault();
-        recSelEnter(s.lid);
-      };
+      el.addEventListener('touchmove', function () { clearTimeout(lpT); }, { passive: true });
+      el.addEventListener('touchcancel', function () { clearTimeout(lpT); }, { passive: true });
+      el.addEventListener('touchend', function () { clearTimeout(lpT); });
+      el.oncontextmenu = function (e) { e.preventDefault(); recSelEnter(s.lid); };
     }
-    tr.onclick = function () {
-      if (lpFired) { lpFired = false; return; }   // 长按结束后的那次 click 吞掉
+    el.onclick = function () {
+      if (lpFired) { lpFired = false; return; }
       if (RSEL.on) recSelToggle(s.lid);
     };
-    tb.appendChild(tr);
+    box.appendChild(el);
   });
 }
 /* ---------- 出售记录多选（进入 / 勾选 / 全选 / 删除 / 退出） ---------- */
@@ -2302,6 +2603,12 @@ function renderSyncLine() {
        + '手机共 ' + (DB.items.length + DB.sales.length) + ' 条'
        + (DB.share.last ? ' · 上次同步 ' + DB.share.last : ''))
     : '未连接电脑（设置 → 连接到电脑），本地数据照常可用';
+  var tag = $('recSyncTag');
+  if (tag) {
+    if (!DB.share.token && !n) { tag.textContent = '未连接'; tag.className = 'tag gray'; }
+    else if (n) { tag.textContent = n + ' 笔待同步'; tag.className = 'tag wait'; }
+    else { tag.textContent = '已全部同步'; tag.className = 'tag ok'; }
+  }
   if (window.updateRecBadge) updateRecBadge();
 }
 $('segRecLoc').onclick = function () {
@@ -2330,41 +2637,34 @@ $('btnRecSync').onclick = function () { syncAll(true, true); };
 var PCREC_COLS = ['sale_date', 'code', 'model', 'qty', 'total', 'buyer'];
 function loadRecPc(kw) {
   if (!DB.share.token) { toast('请先在设置里连接电脑'); return; }
-  mkHead($('tRecPc'), PCREC_COLS);
-  var tb = $('tRecPc').tBodies[0];
-  tb.innerHTML = '<tr><td colspan="' + (PCREC_COLS.length + 1) +
-    '" class="empty">读取电脑出售记录…</td></tr>';
+  var box = $('tRecPc');
+  box.innerHTML = '<div class="empty">读取电脑出售记录…</div>';
   $('recPcStat').textContent = '';
   api('GET', '/m/api/sales?kw=' + encodeURIComponent(kw || '')).then(function (j) {
     var rows = j.sales || [];
-    $('recPcStat').textContent = '电脑出售记录 ' + rows.length +
-      ' 条（点行可退货 / 撤销）';
-    tb.innerHTML = '';
+    $('recPcStat').textContent = '电脑出售记录 ' + rows.length + ' 条（点行可退货 / 撤销）';
+    box.innerHTML = '';
     if (!rows.length) {
-      tb.innerHTML = '<tr><td colspan="' + (PCREC_COLS.length + 1) +
-        '" class="empty">没有找到记录</td></tr>';
+      box.innerHTML = '<div class="empty">没有找到记录</div>';
       return;
     }
     rows.forEach(function (s) {
-      var tr = document.createElement('tr');
-      if (!s.left) tr.className = 'sold';
-      PCREC_COLS.forEach(function (f) {
-        var td = document.createElement('td');
-        td.textContent = (s[f] === null || s[f] === undefined) ? '' : s[f];
-        tr.appendChild(td);
-      });
-      var tdS = document.createElement('td');
-      var tag = document.createElement('span');
-      tag.className = 'tag ' + (!s.left ? 'wait' : (s.paid ? 'ok' : 'wait'));
-      tag.textContent = !s.left ? '已退完' : (s.paid ? '已收款' : '挂账');
-      tdS.appendChild(tag);
-      tr.appendChild(tdS);
-      tr.onclick = function () { openSalePanel(s); };
-      tb.appendChild(tr);
+      var el = document.createElement('div');
+      el.className = 'rechd';
+      var tagCls = !s.left ? 'gray' : (s.paid ? 'ok' : 'wait');
+      var tagTxt = !s.left ? '已退完' : (s.paid ? '已收款' : '挂账');
+      el.innerHTML = '<div class="rcmain"><div class="l1">' + esc(s.code)
+        + (s.model ? ' · ' + esc(s.model) : '') + ' ×' + (s.qty || 0) + '</div>'
+        + '<div class="l2">' + esc(s.sale_date || '')
+        + (s.buyer ? ' · 买家 ' + esc(s.buyer) : '') + '</div></div>'
+        + '<div class="rcrt"><div class="amt '
+        + (!s.left ? '' : (s.paid ? 'paid' : 'due')) + '">¥' + money(s.total) + '</div>'
+        + '<span class="tag ' + tagCls + '">' + tagTxt + '</span></div>';
+      el.onclick = function () { openSalePanel(s); };
+      box.appendChild(el);
     });
   }).catch(function (e) {
-    tb.innerHTML = '<tr><td colspan="' + (PCREC_COLS.length + 1) +
-      '" class="empty">' + (e.message || String(e)) + '</td></tr>';
+    box.innerHTML = '<div class="empty">' + esc(e.message || String(e)) + '</div>';
   });
 }
 function openSalePanel(s) {
@@ -2465,14 +2765,14 @@ var curStatDays = 7;
     };
   }
 })();
-function tile(label, val) {
-  return '<div class="tile"><b>' + val + '</b><span>' + label + '</span></div>';
-}
 function statPlaceholder() {
-  $('statMain').innerHTML = '<div class="hint" style="margin:0">连接电脑后查看经营统计与利润。</div>';
-  $('custList').innerHTML = '<div class="hint" style="margin:0">连接电脑后查看客户应收。</div>';
-  $('lowList').innerHTML = '<div class="hint" style="margin:0">连接电脑后查看低库存。</div>';
+  $('statMain').innerHTML = '<div class="card"><div class="hint" style="margin:0">连接电脑后查看经营统计与利润。</div></div>';
+  $('statStock').innerHTML = '';
+  $('statTop').innerHTML = '';
+  $('custList').innerHTML = '<div class="hint" style="margin:0 14px">连接电脑后查看客户应收。</div>';
+  $('lowList').innerHTML = '<div class="hint" style="margin:0 14px">连接电脑后查看低库存。</div>';
   $('lowSub').textContent = '';
+  if ($('custHead')) $('custHead').textContent = '';
 }
 function loadStats() {
   var spans = $('statDays').getElementsByTagName('span');
@@ -2480,74 +2780,104 @@ function loadStats() {
     spans[i].className =
       (parseInt(spans[i].getAttribute('data-d'), 10) === curStatDays) ? 'on' : '';
   if (!DB.share.token) { statPlaceholder(); return; }
-  $('statMain').innerHTML = '<div class="hint" style="margin:0">读取统计…</div>';
+  $('statMain').innerHTML = '<div class="card"><div class="hint" style="margin:0">读取统计…</div></div>';
   api('GET', '/m/api/stats?days=' + curStatDays).then(function (j) {
     var t = j.range || {};
     var st = j.stock || {};
-    $('statMain').innerHTML =
-      '<div class="tiles">'
-      + tile('销售额（毛）', '¥' + t.sales) + tile('实收（已扣退款）', '¥' + t.amount)
-      + tile('利润', '¥' + t.profit) + tile('单数 / 件数', (t.orders || 0) + ' 单 · ' + (t.qty || 0) + ' 件')
-      + '</div>'
-      + '<div class="statline">库存 ' + (st.items || 0) + ' 种 · ' + (st.qty || 0)
-      + ' 件 · 估值 ¥' + (st.value || 0) + '　应收（挂账未收）：¥'
-      + ((j.unpaid && j.unpaid.total) || 0) + '</div>';
+    var orders = t.orders || 0, qty = t.qty || 0;
+    var margin = Number(t.sales) > 0 ? Math.round(Number(t.profit) / Number(t.sales) * 100) : 0;
+    $('statMain').innerHTML = '<div class="kpis">'
+      + '<div class="kpi"><div class="k">销售额（毛）</div><div class="v">¥' + money(t.sales) + '</div>'
+      + '<div class="d">共 ' + orders + ' 单</div></div>'
+      + '<div class="kpi"><div class="k">销售利润</div><div class="v">¥' + money(t.profit) + '</div>'
+      + '<div class="d ' + (margin >= 0 ? 'up' : 'dn') + '">利润率 ' + margin + '%</div></div>'
+      + '<div class="kpi"><div class="k">实收金额</div><div class="v">¥' + money(t.amount) + '</div>'
+      + '<div class="d' + (Number(t.refund) > 0 ? ' dn' : '') + '">退款 ¥' + money(t.refund) + '</div></div>'
+      + '<div class="kpi"><div class="k">订单 / 件数</div><div class="v">' + orders
+      + ' <small>单</small> · ' + qty + ' <small>件</small></div>'
+      + '<div class="d">近 ' + (t.days || curStatDays) + ' 天</div></div>'
+      + '</div>';
+    /* 库存概览 */
+    var up = Number((j.unpaid && j.unpaid.total) || 0);
+    $('statStock').innerHTML = '<div class="strip">'
+      + '<div><div class="k">库存商品</div><div class="v">' + (st.items || 0) + '</div></div>'
+      + '<div><div class="k">低库存</div><div class="v warn">' + (j.low_count || 0) + '</div></div>'
+      + '<div><div class="k">应收合计</div><div class="v bad">¥' + money(up) + '</div></div>'
+      + '</div>';
+    /* 本月利润榜（比例条） */
+    var top = j.top || [];
+    var maxP = 0;
+    top.forEach(function (r) { if (Number(r.profit) > maxP) maxP = Number(r.profit); });
+    var th = '<div class="cardhd">本月利润榜</div>';
+    if (!top.length) th += '<div class="hint" style="margin:0 14px 12px">本月还没有利润数据</div>';
+    top.forEach(function (r, i) {
+      var w = maxP > 0 ? Math.max(4, Math.round(Number(r.profit) / maxP * 100)) : 0;
+      var g = ['g1', 'g2', 'g3'][i] || '';
+      th += '<div class="rank"><span class="no ' + g + '">' + (i + 1) + '</span>'
+        + '<div class="nm">' + esc(r.model || '未填型号')
+        + '<div class="bar"><i style="width:' + w + '%"></i></div></div>'
+        + '<span class="val">¥' + money(r.profit) + '</span></div>';
+    });
+    $('statTop').innerHTML = th;
+    /* 低库存 */
     var low = j.low || [];
     $('lowSub').textContent = '阈值 ≤ ' + (j.thr || 0) + '，共 ' + (j.low_count || 0) + ' 种';
     var lb = $('lowList'); lb.innerHTML = '';
     if (!low.length) {
-      lb.innerHTML = '<div class="hint" style="margin:0">没有低库存商品</div>';
+      lb.innerHTML = '<div class="hint" style="margin:0 14px">没有低库存商品</div>';
     } else {
       low.forEach(function (r) {
-        var row = document.createElement('div'); row.className = 'krow';
-        var kn = document.createElement('div'); kn.className = 'kn';
-        kn.textContent = r.code + '  ' + [r.brand, r.model].filter(Boolean).join(' ');
-        var ks = document.createElement('div'); ks.className = 'ks';
-        ks.textContent = '剩 ' + r.qty + (r.shelf ? ' · ' + r.shelf : '');
-        row.appendChild(kn); row.appendChild(ks); lb.appendChild(row);
+        var row = document.createElement('div'); row.className = 'rank';
+        row.innerHTML = '<span class="no warn">!</span>'
+          + '<div class="nm">' + esc([r.brand, r.model].filter(Boolean).join(' ') || r.code)
+          + '<small>' + esc(r.code) + (r.shelf ? ' · ' + esc(r.shelf) : '') + '</small></div>'
+          + '<span class="val warn">剩 ' + r.qty + '</span>';
+        lb.appendChild(row);
       });
     }
-    /* ---- 客户与应收 ---- */
+    /* 客户与应收 */
     var cb = $('custList');
-    cb.innerHTML = '<div class="hint" style="margin:0">读取客户…</div>';
+    cb.innerHTML = '<div class="hint" style="margin:0 14px">读取客户…</div>';
     api('GET', '/m/api/customers').then(function (cj) {
       var cs = cj.customers || [];
       cb.innerHTML = '';
+      var debtN = 0;
+      cs.forEach(function (c) { if (Number(c.debt) > 0) debtN += 1; });
+      if ($('custHead')) $('custHead').textContent = debtN ? (debtN + ' 户挂账') : '无挂账';
       if (!cs.length) {
-        cb.innerHTML = '<div class="hint" style="margin:0">还没有客户（出售时填买家会自动累计）</div>';
+        cb.innerHTML = '<div class="hint" style="margin:0 14px">还没有客户（出售时填买家会自动累计）</div>';
         return;
       }
       cs.forEach(function (c) {
-        var row = document.createElement('div'); row.className = 'krow';
-        var kn = document.createElement('div'); kn.className = 'kn';
-        kn.textContent = c.name + (c.count ? '（' + c.count + ' 单）' : '');
-        var ks = document.createElement('div'); ks.className = 'ks';
-        ks.textContent = '累计 ¥' + (c.amount || 0)
-          + (c.debt > 0 ? ' · 应收 ¥' + c.debt : '');
-        row.appendChild(kn); row.appendChild(ks);
-        if (c.debt > 0) {
-          var bSet = document.createElement('button');
-          bSet.className = 'ghost small'; bSet.textContent = '结清';
-          bSet.onclick = function () {
-            askConfirm('把 ' + c.name + ' 的挂账全部结清？', '结清', function () {
-              api('POST', '/m/api/settle', { buyer: c.name }).then(function (sj) {
-                toast(sj.message || '已结清');
-                loadStats();
-              }).catch(function (e) { toast(e.message || String(e)); });
-            });
-          };
-          row.appendChild(bSet);
-        }
+        var due = Number(c.debt) > 0;
+        var row = document.createElement('div'); row.className = 'rank';
+        row.innerHTML = '<span class="no' + (due ? ' warn' : '') + '">' + (due ? '欠' : '客') + '</span>'
+          + '<div class="nm">' + esc(c.name) + '<small>累计 ¥' + money(c.amount)
+          + (c.count ? ' · ' + c.count + ' 单' : '') + '</small></div>'
+          + '<span class="val' + (due ? ' bad' : '') + '">'
+          + (due ? '¥' + money(c.debt) : '已结清') + '</span>';
         cb.appendChild(row);
       });
     }).catch(function (e) {
-      cb.innerHTML = '<div class="hint" style="margin:0">' + (e.message || String(e)) + '</div>';
+      cb.innerHTML = '<div class="hint" style="margin:0 14px">' + esc(e.message || String(e)) + '</div>';
     });
   }).catch(function (e) {
-    $('statMain').innerHTML = '<div class="hint" style="margin:0">' +
-      (e.message || String(e)) + '</div>';
+    $('statMain').innerHTML = '<div class="card"><div class="hint" style="margin:0">'
+      + esc(e.message || String(e)) + '</div></div>';
+    $('statStock').innerHTML = '';
+    $('statTop').innerHTML = '';
   });
 }
+
+$('btnSettleAll').onclick = function () {
+  if (!DB.share.token) { toast('请先在设置里连接电脑'); return; }
+  askConfirm('把全部客户的挂账一次性结清？', '结清', function () {
+    api('POST', '/m/api/settle', { buyer: '' }).then(function (sj) {
+      toast(sj.message || '已结清');
+      loadStats();
+    }).catch(function (e) { toast(e.message || String(e)); });
+  });
+};
 
 /* ================= 回收站（电脑端已删商品：恢复 / 彻底删除） ================= */
 $('btnTrash').onclick = function () {
@@ -2806,7 +3136,7 @@ function renderLegal() {
     ? ('已同意 · 隐私政策 v' + v)
     : '请在 App 内阅读并同意隐私政策';
   $('btnLock').textContent = on ? '开' : '关';
-  $('btnLock').className = 'small' + (on ? '' : ' gray');
+  $('btnLock').className = 'mini-btn' + (on ? '' : ' gray');
 }
 $('btnPrivacy').onclick = function () {
   var b = legal();
@@ -2936,7 +3266,55 @@ $('fabSell').onclick = function () {
   setTimeout(function () { try { $('sCode').focus(); } catch (e) {} }, 80);
 };
 
-/* ================= 页签（库存 / 记录 / 统计 / 设置；录入、出售走二级页） ================= */
+/* ================= 顶栏（设计稿：白色 appbar，标题+副标题+页面专属动作） ================= */
+function appbarInfo(name) {
+  var conn = !!DB.share.token;
+  if (name === 'rec') {
+    var d = new Date();
+    var pre = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2);
+    var cnt = 0, sum = 0;
+    DB.sales.forEach(function (s) {
+      if (String(s.sale_date || '').slice(0, 7) === pre) {
+        cnt += 1; sum += Number(s.total) || 0;
+      }
+    });
+    return { t: '记录', s: '本月出售 ' + cnt + ' 笔 · ¥' + money(sum) };
+  }
+  if (name === 'wf') return { t: '制作流程', s: '实时同步 · 5 秒自动刷新' };
+  if (name === 'stat') {
+    var d2 = new Date();
+    return { t: '统计', s: '电脑端数据 · ' + (d2.getMonth() + 1) + '-' + d2.getDate() + ' 更新' };
+  }
+  if (name === 'set') {
+    var ver = '1.49.0';
+    try {
+      if (window.AndroidPhotos && AndroidPhotos.appVersionName) ver = AndroidPhotos.appVersionName();
+    } catch (e) {}
+    return { t: '设置', s: 'v' + ver + ' · ' + (conn ? (DB.share.base || '已连接电脑') : '未连接电脑') };
+  }
+  var pend = 0;
+  DB.items.forEach(function (it) { if (it.dirty) pend += 1; });
+  return { t: '库存', s: (conn ? '已连接电脑' : '本地模式') + ' · ' +
+    (pend ? '待同步 ' + pend + ' 条' : '已全部同步') + ' · 共 ' + DB.items.length + ' 条' };
+}
+function renderAppbar(name) {
+  name = name || CUR_TAB; CUR_TAB = name;
+  var info = appbarInfo(name);
+  if ($('abTtl')) $('abTtl').textContent = info.t;
+  if ($('abSub')) $('abSub').textContent = info.s;
+  var show = function (id, on) {
+    var el = $(id);
+    if (el) el.classList.toggle('hide', !on);
+  };
+  show('btnMore', name === 'inv');
+  show('btnRecSearch', name === 'rec');
+  show('btnStatRefresh', name === 'stat');
+  show('btnStatSet', name === 'stat');
+  show('wfNew', name === 'wf');
+  show('btnShareOff', name === 'set' && !!DB.share.token);
+}
+
+/* ================= 页签（库存 / 记录 / 流程 / 统计；录入、出售走二级页，设置从 ⊕ 进） ================= */
 function tab2(name) {
   selExit(); recSelExit();          // 切页签一律退出多选（操作条是 fixed 的，不退会浮在新页面上）
   var tabs = document.querySelectorAll('nav div');
@@ -2952,7 +3330,8 @@ function tab2(name) {
   }
   if (name === 'wf') wfLoad();
   if (name === 'stat') loadStats();
-  if (name === 'set') { renderShare(); renderSync(); renderData(); renderColList(); }
+  if (name === 'set') { renderShare(); renderSync(); renderData(); renderColList(); renderLegal(); }
+  renderAppbar(name);
   if (name === 'inv' || name === 'rec') setTimeout(fitTbls, 0);   // 显示后重算限高
 }
 (function () {
@@ -2960,6 +3339,14 @@ function tab2(name) {
   for (var i = 0; i < tabs.length; i += 1)
     tabs[i].onclick = function () { tab2(this.getAttribute('data-t')); };
 })();
+/* 顶栏动作：记录搜索 / 统计刷新 / 统计设置 */
+$('btnRecSearch').onclick = function () {
+  if (!DB.share.token) { toast('连接电脑后可搜索电脑记录'); return; }
+  if (recView !== 'pc') $('segRecPc').onclick();
+  setTimeout(function () { try { $('inRecKw').focus(); } catch (e) {} }, 260);
+};
+$('btnStatRefresh').onclick = function () { loadStats(); toast('已刷新'); };
+$('btnStatSet').onclick = function () { tab2('set'); };
 
 /* ================= 顶栏 ⊕ 快捷菜单（v1.48 设计定稿） =================
    扫一扫=扫码连接电脑 / 盘点=库存盘点 / 列设置=库存表格列 / 设置=设置页。
@@ -3035,13 +3422,20 @@ function wfSheet(title, html) {
 }
 function wfLoad() {
   if (!DB.share.token) {
-    $('wfList').innerHTML = '<div class="hint">先在「设置」里连接电脑，才能用制作流程</div>';
+    $('wfMeCard').innerHTML = '<div class="wfme"><div class="ic">🛠</div><div class="lbm">'
+      + '<div class="row-t">我的工位：未设置</div>'
+      + '<div class="row-sub">连接电脑后可选择工位、发起制作单</div></div></div>';
+    $('wfMeCard').onclick = null;
+    $('wfList').innerHTML = '<div class="card"><div class="hint" style="margin:0">'
+      + '先在「设置」里连接电脑，才能用制作流程</div></div>';
     $('wfChips').innerHTML = '';
+    $('wfHint').textContent = '';
     return;
   }
-  $('wfMeCard').innerHTML = '<div class="row-t">' + escWf(wfMyLabel()) + '</div><div class="row-sub">'
+  $('wfMeCard').innerHTML = '<div class="wfme"><div class="ic">🛠</div><div class="lbm">'
+    + '<div class="row-t">我的工位：' + escWf(wfMyLabel()) + '</div><div class="row-sub">'
     + (MYWF.stage >= 0 ? ('负责节点：' + escWf(wfSName(MYWF.stage))) : '还没设置工位（点这里设置）')
-    + ' · 经手人：' + escWf(MYWF.name || '未填') + '</div>';
+    + ' · 经手人：' + escWf(MYWF.name || '未填') + '</div></div><span class="arr">›</span></div>';
   $('wfMeCard').onclick = wfMeSheet;
   api('GET', '/m/api/wf?q=stages').then(function (j) {
     WF.stages = j.stages || []; WF.kinds = j.kinds || [];
@@ -3078,40 +3472,54 @@ function wfLoadRows() {
     + (WF.onlyMine ? '&only=1' : '')).then(function (j) {
     WF.rows = j.rows || [];
     if (!WF.rows.length) {
-      $('wfList').innerHTML = '<div class="hint">'
-        + (WF.status === 'active' ? '暂时没有制作单' : '没有记录') + '</div>';
+      $('wfList').innerHTML = '<div class="card"><div class="hint" style="margin:0">'
+        + (WF.status === 'active' ? '暂时没有制作单' : '没有记录') + '</div></div>';
       $('wfHint').textContent = '';
       return;
     }
-    var h = '', mineN = 0;
+    var h = '', mineN = 0, stages = WF.stages || [];
     for (var i = 0; i < WF.rows.length; i += 1) {
       var r = WF.rows[i], tags = '';
-      if (r.urgent) tags += '<span class="tag wait">加急</span> ';
-      if (r.status === 'done') tags += '<span class="tag ok">已完成</span> ';
-      if (r.status === 'cancelled') tags += '<span class="tag wait">已取消</span> ';
-      if (r.status === 'active' && !r.mine) tags += '<span class="tag">别站·只看</span> ';
+      if (r.urgent) tags += '<span class="tag flow">加急</span>';
+      if (r.status === 'done') tags += '<span class="tag ok">已完成</span>';
+      if (r.status === 'cancelled') tags += '<span class="tag gray">已取消</span>';
+      if (r.status === 'active' && !r.mine) tags += '<span class="tag gray">别站·只看</span>';
       if (r.mine) mineN += 1;
-      h += '<div class="card tight' + (r.mine || r.status !== 'active' ? '' : ' dim')
-        + '" data-i="' + i + '" style="margin-bottom:10px">'
-        + '<div class="row-t">' + escWf(r.no) + ' ' + escWf(r.title) + ' ' + tags + '</div>'
-        + '<div class="row-sub">' + escWf(r.stage_name) + ' · '
-        + escWf([r.kind, r.target].filter(Boolean).join(' · ') || '—')
-        + (r.extra && Object.keys(r.extra).length ? ' · ' + escWf(wfExtraText(r.extra)) : '')
-        + '</div>'
-        + (r.note ? '<div class="row-sub">备注：' + escWf(r.note) + '</div>' : '')
-        + '<div class="row-sub">经手人 ' + escWf(r.handler || '—')
-        + (r.station ? ' · 交给 ' + escWf(wfStationLabel(r.station)) : '') + ' · 停留 ' + r.days
-        + ' 天 · ' + escWf(r.updated_at || '') + '</div></div>';
+      var cur = Number(r.stage) || 0;
+      var n = stages.length || (cur + 1);
+      var steps = '', lbl = '';
+      for (var si = 0; si < n; si += 1) {
+        var cls = '';
+        if (r.status === 'done' || si < cur) cls = 'done';
+        else if (si === cur && r.status === 'active') cls = 'cur';
+        steps += '<i class="stp ' + cls + '"></i>';
+        var nm = stages[si] == null ? ('节点' + (si + 1)) : stages[si];
+        var isCur = si === cur && r.status === 'active';
+        lbl += '<span class="' + (isCur ? 'cur' : '') + '">' + escWf(nm)
+          + (si < cur || r.status === 'done' ? ' ✓' : (isCur ? ' ●' : '')) + '</span>';
+      }
+      h += '<div class="wfcard' + (r.mine || r.status !== 'active' ? '' : ' dim')
+        + '" data-i="' + i + '">'
+        + '<div class="top"><span class="no">' + escWf(r.no) + ' · ' + escWf(r.title) + '</span>'
+        + tags + '</div>'
+        + '<div class="steps">' + steps + '</div>'
+        + '<div class="wflbl">' + lbl + '</div>'
+        + '<div class="wfmeta"><span>经手 <b>' + escWf(r.handler || '—') + '</b></span>'
+        + '<span>' + escWf(r.stage_name || '') + '</span>'
+        + '<span>停留 ' + r.days + ' 天</span></div>'
+        + '</div>';
     }
     $('wfList').innerHTML = h;
-    var cs = $('wfList').querySelectorAll('.card');
+    var cs = $('wfList').querySelectorAll('.wfcard');
     for (var k = 0; k < cs.length; k += 1) cs[k].onclick = function () {
       wfDetail(WF.rows[Number(this.getAttribute('data-i'))]);
     };
-    $('wfHint').textContent = '共 ' + WF.rows.length + ' 张 · 可推进 ' + mineN
-      + ' 张 · 灰色=别的工位（点开只看流程）'
+    $('wfHint').textContent = '共 ' + WF.rows.length + ' 张 · 可推进 ' + mineN + ' 张'
       + (MYWF.stage < 0 ? '（先点上方设置我的工位）' : '');
-  }).catch(function (e) { $('wfList').innerHTML = '<div class="hint">' + escWf(e.message) + '</div>'; });
+  }).catch(function (e) {
+    $('wfList').innerHTML = '<div class="card"><div class="hint" style="margin:0">'
+      + escWf(e.message) + '</div></div>';
+  });
 }
 function wfMeSheet() {
   var h = '<div class="hint" style="margin:0 0 10px">工位名（如「制作标签A」「制作标签B」）'
