@@ -201,10 +201,10 @@ body.dark .tag.bad { background:#3A1B1E; }
         border-bottom:1px solid var(--line3); }
 .item:last-child { border-bottom:0; }
 .item:active { background:var(--active); }
-.item .thumb { width:46px; height:46px; border-radius:10px; flex:none; overflow:hidden;
+.item .thumb { width:40px; height:40px; border-radius:9px; flex:none; overflow:hidden;
                background:linear-gradient(135deg,#DCE6FA,#EEF2F9);
                display:flex; align-items:center; justify-content:center;
-               font-size:19px; color:#7C93C0; }
+               font-size:16px; color:#7C93C0; }
 .item .thumb .thumbimg { width:100%; height:100%; object-fit:cover; display:block; }
 body.dark .item .thumb { background:linear-gradient(135deg,#1E2A42,#232E44); color:#7C93C0; }
 .item .mid { flex:1; min-width:0; }
@@ -3359,7 +3359,7 @@ function appbarInfo(name) {
     return { t: '统计', s: '电脑端数据 · ' + (d2.getMonth() + 1) + '-' + d2.getDate() + ' 更新' };
   }
   if (name === 'set') {
-    var ver = '1.49.14';
+    var ver = '1.49.15';
     try {
       if (window.AndroidPhotos && AndroidPhotos.appVersionName) ver = AndroidPhotos.appVersionName();
     } catch (e) {}
