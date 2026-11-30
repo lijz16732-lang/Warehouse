@@ -1,17 +1,17 @@
 {
-  "check": "2026-11-30T12:49:12",
+  "check": "2026-11-30T14:12:03",
   "repo": "lijz16732-lang/Warehouse",
+  "apk": {
+    "versionCode": 90,
+    "versionName": "1.49.16",
+    "url": "https://github.com/lijz16732-lang/Warehouse/releases/download/v1.47.5/cangguanjia-mobile-1.49.16.apk",
+    "md5": "3543054c87319b0640ddc1341989e866",
+    "notes": "手机端体验优化一批：照片查看双指缩放/拖动、库存卡缩略图显示第一张照片、编号胶囊缩小、字段自动换行不截断、修改商品补备注、冷灰白护眼主题"
+  },
   "exe": {
     "version": "1.47.5",
     "url": "https://github.com/lijz16732-lang/Warehouse/releases/download/v1.47.5/WarehouseManager-1.47.5.exe",
     "md5": "2cd838383d75678b944d0ea183c24f47",
     "notes": "深色模式与窗口缩放体验更新：深色菜单条、缩放更流畅、修复主题热切换累积任务栏图标、最大化/还原重影治理"
-  },
-  "apk": {
-    "versionCode": 78,
-    "versionName": "1.49.4",
-    "url": "https://github.com/lijz16732-lang/Warehouse/releases/download/v1.47.5/cangguanjia-mobile-1.49.4.apk",
-    "md5": "a5b6d53eb39b01759bd5b1f706eb7194",
-    "notes": "手机端全量按设计稿改版：白色顶栏/卡片列表/KPI/进度轨道；设置页折叠与双FAB可拖动；冷灰白护眼主题"
   }
 }
