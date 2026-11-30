@@ -2084,6 +2084,57 @@ function renderPhRow(container, lid) {
   container.appendChild(tip);
 }
 /* 本地照片查看（大图 / 删除 / 翻页） */
+/* ---------- 照片查看：双指缩放 + 单指拖动（缩小时自动回位） ---------- */
+function enablePinch(im) {
+  var sc = 1, tx = 0, ty = 0, dist0 = 0, sc0 = 1;
+  var px = 0, py = 0;
+  function apply(anim) {
+    im.style.transition = anim ? 'transform .18s ease' : 'none';
+    im.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + sc + ')';
+  }
+  function reset() { sc = 1; tx = 0; ty = 0; apply(true); }
+  im.style.touchAction = 'none';
+  im.addEventListener('load', reset);            // 换图自动回位
+  im.addEventListener('touchstart', function (e) {
+    if (e.touches.length === 2) {
+      var dx = e.touches[0].clientX - e.touches[1].clientX;
+      var dy = e.touches[0].clientY - e.touches[1].clientY;
+      dist0 = Math.sqrt(dx * dx + dy * dy); sc0 = sc;
+      e.preventDefault();
+    } else if (e.touches.length === 1) {
+      px = e.touches[0].clientX; py = e.touches[0].clientY;
+    }
+  }, { passive: false });
+  im.addEventListener('touchmove', function (e) {
+    if (e.touches.length === 2 && dist0 > 0) {
+      var dx = e.touches[0].clientX - e.touches[1].clientX;
+      var dy = e.touches[0].clientY - e.touches[1].clientY;
+      var d = Math.sqrt(dx * dx + dy * dy);
+      sc = Math.min(6, Math.max(1, sc0 * d / dist0));
+      if (sc <= 1) { tx = 0; ty = 0; }
+      apply(false);
+      e.preventDefault();
+    } else if (e.touches.length === 1 && sc > 1) {
+      tx += e.touches[0].clientX - px;
+      ty += e.touches[0].clientY - py;
+      px = e.touches[0].clientX; py = e.touches[0].clientY;
+      apply(false);
+      e.preventDefault();
+    }
+  }, { passive: false });
+  im.addEventListener('touchend', function (e) {
+    if (e.touches.length === 0) {
+      dist0 = 0;
+      if (sc <= 1.05) reset();
+    } else if (e.touches.length === 1) {
+      px = e.touches[0].clientX; py = e.touches[0].clientY;
+    }
+  });
+  im.addEventListener('dblclick', function () {
+    if (sc > 1) reset(); else { sc = 2.5; apply(true); }
+  });
+}
+
 function phViewerLocal(lid, idx, onChange) {
   var arr = getPh(lid);
   if (!arr.length) return;
@@ -2091,6 +2142,7 @@ function phViewerLocal(lid, idx, onChange) {
   var b = $('shBody'); b.innerHTML = '';
   var cur = idx;
   var im = document.createElement('img'); im.className = 'phbig';
+  enablePinch(im);
   var cnt = document.createElement('div'); cnt.className = 'phcnt';
   var row = document.createElement('div'); row.className = 'btnrow';
   var bPrev = document.createElement('button'); bPrev.className = 'gray'; bPrev.textContent = '‹';
@@ -2185,6 +2237,7 @@ function openPcPhotos(r) {
     $('shTitle').textContent = '照片 · ' + code;
     b.innerHTML = '';
     var im = document.createElement('img'); im.className = 'phbig';
+    enablePinch(im);
     var c2 = document.createElement('div'); c2.className = 'phcnt';
     var row2 = document.createElement('div'); row2.className = 'btnrow';
     var bp = document.createElement('button'); bp.className = 'gray'; bp.textContent = '‹';
@@ -3359,7 +3412,7 @@ function appbarInfo(name) {
     return { t: '统计', s: '电脑端数据 · ' + (d2.getMonth() + 1) + '-' + d2.getDate() + ' 更新' };
   }
   if (name === 'set') {
-    var ver = '1.49.15';
+    var ver = '1.49.16';
     try {
       if (window.AndroidPhotos && AndroidPhotos.appVersionName) ver = AndroidPhotos.appVersionName();
     } catch (e) {}
