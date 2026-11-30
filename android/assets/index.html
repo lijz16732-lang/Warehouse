@@ -2256,8 +2256,9 @@ function openEdit(r) {
   var fPrice = field('单价', 'ePrice', r.price, 'decimal');
   var fQty = field('数量', 'eQty', r.qty, 'numeric');
   var fShelf = field('货架', 'eShelf', r.shelf);
+  var fRemark = field('备注', 'eRemark', r.remark);
   two(fBrand, fCate); two(fModel, fCond); two(fPrice, fQty);
-  b.appendChild(fShelf);
+  b.appendChild(fShelf); b.appendChild(fRemark);
   /* 照片区（最多 10 张，拍照或相册，连电脑自动同步） */
   var phSec = document.createElement('div'); phSec.className = 'fcol';
   var phLbl = document.createElement('label'); phLbl.textContent = '照片';
@@ -2278,6 +2279,7 @@ function openEdit(r) {
     r.price = parseFloat(document.getElementById('ePrice').value) || 0;
     r.qty = parseInt(document.getElementById('eQty').value, 10) || 0;
     r.shelf = document.getElementById('eShelf').value;
+    r.remark = document.getElementById('eRemark').value;
     r.sold_out = r.qty <= 0 ? 1 : 0; r.dirty = 1;
     saveDB(); $('mask').classList.add('hide');
     toast('已保存到手机' + (DB.share.auto ? '，正在同步…' : ''));
@@ -3356,7 +3358,7 @@ function appbarInfo(name) {
     return { t: '统计', s: '电脑端数据 · ' + (d2.getMonth() + 1) + '-' + d2.getDate() + ' 更新' };
   }
   if (name === 'set') {
-    var ver = '1.49.10';
+    var ver = '1.49.11';
     try {
       if (window.AndroidPhotos && AndroidPhotos.appVersionName) ver = AndroidPhotos.appVersionName();
     } catch (e) {}
