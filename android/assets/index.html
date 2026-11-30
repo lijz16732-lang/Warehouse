@@ -436,6 +436,7 @@ body.dark .fab.sell { background:rgba(14,159,110,.82); }
           border-radius:0; box-shadow:none; border-bottom:1px solid var(--ctline); }
 .setrow:last-child { border-bottom:0; }
 .setrow:active { background:var(--active); }
+.setrow.subrow { padding-left:20px; min-height:46px; }
 .setrow .ic { width:32px; height:32px; border-radius:9px; flex:none;
               display:flex; align-items:center; justify-content:center; font-size:15px; }
 .setrow .lb { flex:1; min-width:0; font-weight:500; }
@@ -867,14 +868,17 @@ td { padding:12px; border-bottom:1px solid var(--line3); font-size:13.5px;
         <div class="lb">隐私政策与协议<small id="legalStat"></small></div>
         <span class="arr" id="legalArr">›</span>
       </div>
-      <div id="legalBox" class="hide" style="background:var(--seg);border-radius:10px;margin:0 14px 10px 58px;overflow:hidden">
-        <div class="setrow" id="btnPrivacy" style="border-bottom:1px solid var(--line)">
+      <div id="legalBox" class="hide">
+        <div class="setrow subrow" id="btnPrivacy">
+          <div class="ic" style="width:26px;height:26px;border-radius:8px;font-size:13px;background:#EEF2FF;color:var(--accent)">🛡</div>
           <div class="lb" style="font-size:13px">隐私政策</div><span class="arr">›</span>
         </div>
-        <div class="setrow" id="btnTerms" style="border-bottom:1px solid var(--line)">
+        <div class="setrow subrow" id="btnTerms">
+          <div class="ic" style="width:26px;height:26px;border-radius:8px;font-size:13px;background:#EEF2FF;color:var(--accent)">📄</div>
           <div class="lb" style="font-size:13px">用户协议</div><span class="arr">›</span>
         </div>
-        <div class="setrow" id="btnInfoList">
+        <div class="setrow subrow" id="btnInfoList">
+          <div class="ic" style="width:26px;height:26px;border-radius:8px;font-size:13px;background:#EEF2FF;color:var(--accent)">🗂</div>
           <div class="lb" style="font-size:13px">个人信息收集使用清单</div><span class="arr">›</span>
         </div>
       </div>
@@ -3327,7 +3331,7 @@ function appbarInfo(name) {
     return { t: '统计', s: '电脑端数据 · ' + (d2.getMonth() + 1) + '-' + d2.getDate() + ' 更新' };
   }
   if (name === 'set') {
-    var ver = '1.49.1';
+    var ver = '1.49.2';
     try {
       if (window.AndroidPhotos && AndroidPhotos.appVersionName) ver = AndroidPhotos.appVersionName();
     } catch (e) {}
