@@ -220,7 +220,7 @@ body.dark .item .thumb { background:linear-gradient(135deg,#1E2A42,#232E44); col
 .item .qty { font-size:11px; color:var(--soft); }
 .item .rttags { display:flex; gap:4px; margin-top:1px; }
 .item .rttags .tag { font-size:9.5px; padding:1px 6px; border-radius:7px; }
-.item .l2 .tag { font-size:10px; padding:1px 6px; border-radius:7px; }
+.item .l2 .tag { font-size:9px; padding:0 5px; border-radius:6px; }
 .item .qty.zero { color:var(--danger); font-weight:700; }
 .item.sold .l1, .item.sold .price { color:var(--sold); }
 .item.picked { background:var(--accent-soft); }
@@ -3359,7 +3359,7 @@ function appbarInfo(name) {
     return { t: '统计', s: '电脑端数据 · ' + (d2.getMonth() + 1) + '-' + d2.getDate() + ' 更新' };
   }
   if (name === 'set') {
-    var ver = '1.49.13';
+    var ver = '1.49.14';
     try {
       if (window.AndroidPhotos && AndroidPhotos.appVersionName) ver = AndroidPhotos.appVersionName();
     } catch (e) {}
