@@ -11,13 +11,13 @@
    ============================================================ */
 :root {
   --accent:#1D4ED8; --accent-d:#1E40AF; --accent-soft:#EFF4FF;
-  --bg:#ECEAE5; --fg:#1F2937; --card:#F7F5F1;
-  --line:#DEDAD3; --line2:#CCC7BE; --line3:#EDEAE4;
-  --muted:#8B8D92; --soft:#4B5563;
-  --th:#F1EFEA; --thf:#8B8D92;
-  --input:#FBF9F6; --seg:#E7E3DC; --segOn:#FDFCFA;
-  --active:#E9EEF8; --btnGray:#EEEAE4; --btnGrayF:#4B5563;
-  --sold:#AAB2C2; --ctline:#EAE7E1; --sheet:#F7F5F1;
+  --bg:#EDF0F4; --fg:#1F2937; --card:#F7F9FC;
+  --line:#DFE4EA; --line2:#CDD4DE; --line3:#EDF0F4;
+  --muted:#8B95A5; --soft:#4B5563;
+  --th:#F0F3F7; --thf:#8B95A5;
+  --input:#FAFBFD; --seg:#E6EAF0; --segOn:#FFFFFF;
+  --active:#EFF4FF; --btnGray:#EDF0F4; --btnGrayF:#4B5563;
+  --sold:#AAB2C2; --ctline:#EEF1F5; --sheet:#F7F9FC;
   --danger:#DC2626; --ok-bg:#ECFDF5; --ok-fg:#059669;
   --wait-bg:#FFFBEB; --wait-fg:#B45309;
   --flow:#7C3AED; --flow-bg:#F5F3FF;
@@ -3331,7 +3331,7 @@ function appbarInfo(name) {
     return { t: '统计', s: '电脑端数据 · ' + (d2.getMonth() + 1) + '-' + d2.getDate() + ' 更新' };
   }
   if (name === 'set') {
-    var ver = '1.49.3';
+    var ver = '1.49.4';
     try {
       if (window.AndroidPhotos && AndroidPhotos.appVersionName) ver = AndroidPhotos.appVersionName();
     } catch (e) {}
