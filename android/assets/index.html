@@ -323,22 +323,21 @@ body.dark .phadd { background-image:url("data:image/svg+xml,%3Csvg xmlns='http:/
 
 /* ============================ FAB ============================ */
 .fab { position:fixed; right:14px; bottom:calc(120px + env(safe-area-inset-bottom));
-       height:33px; padding:0 15px; border-radius:999px;
-       font-size:12.5px; font-weight:700; letter-spacing:.5px;
-       background:var(--accent); color:#fff;
-       box-shadow:0 5px 14px rgba(29,78,216,.3); z-index:8; gap:4px;
-       touch-action:none; }
-.fab:active { transform:scale(.96); }
-.fab.drag { transform:scale(1.06); opacity:.94; transition:none;
-            box-shadow:0 10px 24px rgba(29,78,216,.45); }
-body.dark .fab { box-shadow:0 8px 22px rgba(0,0,0,.55); }
-.fab2 { position:fixed; right:14px; bottom:calc(80px + env(safe-area-inset-bottom));
-        height:33px; padding:0 15px; border-radius:999px;
-        font-size:12.5px; font-weight:700; letter-spacing:.5px;
-        background:#0E9F6E; color:#fff; border:0;
-        box-shadow:0 5px 14px rgba(14,159,110,.3); z-index:8; }
-.fab2:active { transform:scale(.96); background:#0B875E; }
-body.dark .fab2 { box-shadow:0 6px 16px rgba(0,0,0,.5); }
+       width:76px; height:31px; padding:0; border:0; border-radius:999px;
+       display:flex; align-items:center; justify-content:center; gap:3px;
+       font-size:12.5px; font-weight:700; letter-spacing:.5px; white-space:nowrap;
+       background:rgba(29,78,216,.84); color:#fff;
+       -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+       box-shadow:0 5px 14px rgba(29,78,216,.28); z-index:8;
+       touch-action:none; user-select:none; -webkit-user-select:none; }
+.fab.sell { bottom:calc(80px + env(safe-area-inset-bottom));
+            background:rgba(14,159,110,.84);
+            box-shadow:0 5px 14px rgba(14,159,110,.28); }
+.fab:active { transform:scale(.95); }
+.fab.drag { transform:scale(1.06); transition:none;
+            box-shadow:0 10px 24px rgba(0,0,0,.22); }
+body.dark .fab { background:rgba(29,78,216,.82); box-shadow:0 8px 22px rgba(0,0,0,.5); }
+body.dark .fab.sell { background:rgba(14,159,110,.82); }
 
 /* 多选操作条 */
 .selbar { position:fixed; left:12px; right:12px; bottom:calc(72px + env(safe-area-inset-bottom));
@@ -609,7 +608,7 @@ td { padding:12px; border-bottom:1px solid var(--line3); font-size:13.5px;
       <div class="lst" id="tInv"></div>
     </div>
     <div class="note-tip" style="margin-top:10px">点行开操作面板 · 长按可多选批量</div>
-    <button id="fabSell" class="fab2" type="button">¥ 出售</button>
+    <button id="fabSell" class="fab sell" type="button">¥ 出售</button>
     <button id="fabAdd" class="fab" type="button">＋ 录入</button>
     <div id="selBar" class="selbar hide">
       <button id="btnSelAll" class="gray small">全选</button>
@@ -797,13 +796,19 @@ td { padding:12px; border-bottom:1px solid var(--line3); font-size:13.5px;
 
     <div class="set-t">偏好</div>
     <div class="setg">
-      <div class="setrow">
+      <div class="setrow" id="btnPrefixRow">
         <div class="ic" style="background:#FDF6EC;color:var(--warn)">🏷</div>
-        <div class="lb">编号前缀</div>
-        <input id="inPrefix" placeholder="APP" style="width:78px;text-align:right;border:0;background:transparent;padding:0">
-        <button id="btnPrefix" class="mini-btn" type="button">保存</button>
+        <div class="lb">编号前缀<small>WK ＋ 设备码 ＋ 序号</small></div>
+        <span class="val" id="prefixVal">APP</span>
+        <span class="arr" id="prefixArr">›</span>
       </div>
-      <div class="setstat" id="prefixStat" style="padding:0 14px 11px 58px"></div>
+      <div id="prefixBox" class="hide" style="padding:4px 14px 12px">
+        <div class="setstat" id="prefixStat" style="margin-bottom:8px"></div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input id="inPrefix" placeholder="APP" style="flex:1;height:36px">
+          <button id="btnPrefix" class="mini-btn" type="button" style="height:36px;padding:0 18px">保存</button>
+        </div>
+      </div>
       <div class="setrow">
         <div class="ic" style="background:#F1F5F9;color:#334155">🌓</div>
         <div class="lb">外观<small>浅色 / 深色 / 跟随系统</small></div>
@@ -818,12 +823,17 @@ td { padding:12px; border-bottom:1px solid var(--line3); font-size:13.5px;
     </div>
 
     <div class="setg">
-      <div class="setrow">
+      <div class="setrow" id="btnColToggle">
         <div class="ic" style="background:var(--flow-bg);color:var(--flow)">📊</div>
-        <div class="lb">库存显示字段<small>勾选库存卡片上要显示的字段，编号始终显示</small></div>
-        <button id="btnColReset" class="mini-btn" type="button">恢复默认</button>
+        <div class="lb">库存表格列<small id="colCount">9 / 9 列显示</small></div>
+        <span class="arr" id="colArr">›</span>
       </div>
-      <div style="padding:10px 14px 12px"><div id="colList" class="colgrid"></div></div>
+      <div id="colBox" class="hide">
+        <div style="padding:2px 14px 8px;text-align:right">
+          <button id="btnColReset" class="mini-btn" type="button">恢复默认</button>
+        </div>
+        <div style="padding:0 14px 12px"><div id="colList" class="colgrid"></div></div>
+      </div>
     </div>
 
     <div class="set-t">电脑数据工具</div>
@@ -852,20 +862,21 @@ td { padding:12px; border-bottom:1px solid var(--line3); font-size:13.5px;
         <div class="lb">检查更新</div>
         <span class="val" id="updStat">—</span>
       </div>
-      <div class="setrow" id="btnPrivacy">
+      <div class="setrow" id="btnLegal">
         <div class="ic" style="background:#F1F5F9;color:#334155">🛡</div>
-        <div class="lb">隐私政策<small id="legalStat"></small></div>
-        <span class="arr">›</span>
+        <div class="lb">隐私政策与协议<small id="legalStat"></small></div>
+        <span class="arr" id="legalArr">›</span>
       </div>
-      <div class="setrow" id="btnTerms">
-        <div class="ic" style="background:#F1F5F9;color:#334155">📄</div>
-        <div class="lb">用户协议</div>
-        <span class="arr">›</span>
-      </div>
-      <div class="setrow" id="btnInfoList">
-        <div class="ic" style="background:#F1F5F9;color:#334155">🗂</div>
-        <div class="lb">个人信息收集使用清单</div>
-        <span class="arr">›</span>
+      <div id="legalBox" class="hide" style="background:var(--seg);border-radius:10px;margin:0 14px 10px 58px;overflow:hidden">
+        <div class="setrow" id="btnPrivacy" style="border-bottom:1px solid var(--line)">
+          <div class="lb" style="font-size:13px">隐私政策</div><span class="arr">›</span>
+        </div>
+        <div class="setrow" id="btnTerms" style="border-bottom:1px solid var(--line)">
+          <div class="lb" style="font-size:13px">用户协议</div><span class="arr">›</span>
+        </div>
+        <div class="setrow" id="btnInfoList">
+          <div class="lb" style="font-size:13px">个人信息收集使用清单</div><span class="arr">›</span>
+        </div>
       </div>
       <div class="setrow">
         <div class="ic" style="background:#F1F5F9;color:#334155">🔒</div>
@@ -3089,7 +3100,14 @@ function paintPrefixStat() {
     el.textContent = '新编号形如 ' + DB.prefix + DB.dev + '-00001'
       + '；本机设备码 ' + DB.dev + ' 让多台手机的编号互不重复（已生成的不变）';
   }
+  var pv = $('prefixVal');
+  if (pv) pv.textContent = DB.prefix || 'APP';
 }
+$('btnPrefixRow').onclick = function () {
+  var box = $('prefixBox');
+  box.classList.toggle('hide');
+  $('prefixArr').textContent = box.classList.contains('hide') ? '›' : '⌄';
+};
 $('btnPrefix').onclick = function () {
   var v = $('inPrefix').value.trim().replace(/[^0-9A-Za-z\u4e00-\u9fa5-]/g, '');
   DB.prefix = v || 'APP';
@@ -3138,6 +3156,11 @@ function renderLegal() {
   $('btnLock').textContent = on ? '开' : '关';
   $('btnLock').className = 'mini-btn' + (on ? '' : ' gray');
 }
+$('btnLegal').onclick = function () {
+  var box = $('legalBox');
+  box.classList.toggle('hide');
+  $('legalArr').textContent = box.classList.contains('hide') ? '›' : '⌄';
+};
 $('btnPrivacy').onclick = function () {
   var b = legal();
   if (b) { b.showPrivacy(); } else { toast('请在手机 App 内查看《隐私政策》'); }
@@ -3202,55 +3225,72 @@ $('btnExport').onclick = function () {
   b.exportData(s);
 };
 
-/* 库存页「＋ 录入」：切页签 + 聚焦第一个输入框，省一次点击
-   按钮可拖动：按住挪位置，松开记住（存本机），轻点仍是进录入页 */
-var FAB_DRAG = { moved: false };
+/* 双 FAB：等尺寸半透明胶囊，两个都可拖动，位置分别记忆；轻点仍是原功能 */
 (function () {
-  var fab = $('fabAdd');
-  var sx = 0, sy = 0, ox = 0, oy = 0, dragging = false;
-  function place(l, t, save) {
-    var w = fab.offsetWidth, h = fab.offsetHeight;
-    l = Math.max(6, Math.min(l, window.innerWidth - w - 6));
-    t = Math.max(6, Math.min(t, window.innerHeight - h - 64));   // 别钻到底栏下面
-    fab.style.left = l + 'px'; fab.style.top = t + 'px';
-    fab.style.right = 'auto'; fab.style.bottom = 'auto';
-    if (save) { try { LS.setItem('fabPos', Math.round(l) + ',' + Math.round(t)); } catch (e) {} }
-  }
-  try {                                        // 恢复上次拖到的位置
-    var sv = LS.getItem('fabPos');
-    if (sv) {
+  function bindDrag(el, key) {
+    var sx = 0, sy = 0, ox = 0, oy = 0, dragging = false;
+    el._dragMoved = false;
+    function place(l, t, save) {
+      var w = el.offsetWidth, h = el.offsetHeight;
+      l = Math.max(6, Math.min(l, window.innerWidth - w - 6));
+      t = Math.max(6, Math.min(t, window.innerHeight - h - 64));   // 别钻到底栏下面
+      el.style.left = l + 'px'; el.style.top = t + 'px';
+      el.style.right = 'auto'; el.style.bottom = 'auto';
+      if (save) { try { LS.setItem(key, Math.round(l) + ',' + Math.round(t)); } catch (e) {} }
+    }
+    function restore() {
+      var sv = null;
+      try { sv = LS.getItem(key); } catch (e) {}
+      if (!sv) return;
       var a = sv.split(',');
-      if (a.length === 2) place(parseFloat(a[0]), parseFloat(a[1]), false);
+      if (a.length !== 2) return;
+      var l = parseFloat(a[0]), t = parseFloat(a[1]);
+      if (!isFinite(l) || !isFinite(t)) return;
+      el.style.left = l + 'px'; el.style.top = t + 'px';
+      el.style.right = 'auto'; el.style.bottom = 'auto';
+      // 视口尺寸变化时可能落到屏外：兜底回默认位置，绝不吞按钮
+      setTimeout(function () {
+        var r = el.getBoundingClientRect();
+        if (window.innerHeight > 100 && (r.bottom < 0 || r.top > window.innerHeight ||
+            r.right < 0 || r.left > window.innerWidth)) {
+          el.style.left = ''; el.style.top = '';
+          el.style.right = ''; el.style.bottom = '';
+          try { LS.removeItem(key); } catch (e2) {}
+        }
+      }, 600);
     }
-  } catch (e) {}
-  fab.addEventListener('touchstart', function (e) {
-    var t = e.touches[0], r = fab.getBoundingClientRect();
-    sx = t.clientX; sy = t.clientY; ox = r.left; oy = r.top;
-    dragging = true; FAB_DRAG.moved = false;
-    fab.classList.add('drag');
-  }, { passive: true });
-  fab.addEventListener('touchmove', function (e) {
-    if (!dragging) return;
-    var t = e.touches[0], dx = t.clientX - sx, dy = t.clientY - sy;
-    if (!FAB_DRAG.moved && Math.abs(dx) + Math.abs(dy) < 6) return;   // 抖动不算拖
-    FAB_DRAG.moved = true;
-    place(ox + dx, oy + dy, false);
-  }, { passive: true });
-  fab.addEventListener('touchend', function () {
-    dragging = false;
-    fab.classList.remove('drag');
-    if (FAB_DRAG.moved) {
-      var r = fab.getBoundingClientRect();
-      place(r.left, r.top, true);
-    }
-  });
-  fab.addEventListener('touchcancel', function () {
-    dragging = false;
-    fab.classList.remove('drag');
-  });
+    if (document.readyState === 'complete') restore();
+    else window.addEventListener('load', restore);
+    el.addEventListener('touchstart', function (e) {
+      var t = e.touches[0], r = el.getBoundingClientRect();
+      sx = t.clientX; sy = t.clientY; ox = r.left; oy = r.top;
+      dragging = true; el._dragMoved = false;
+      el.classList.add('drag');
+    }, { passive: true });
+    el.addEventListener('touchmove', function (e) {
+      if (!dragging) return;
+      var t = e.touches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+      if (!el._dragMoved && Math.abs(dx) + Math.abs(dy) < 6) return;   // 抖动不算拖
+      el._dragMoved = true;
+      place(ox + dx, oy + dy, false);
+    }, { passive: true });
+    el.addEventListener('touchend', function () {
+      dragging = false;
+      el.classList.remove('drag');
+      if (el._dragMoved) {
+        var r = el.getBoundingClientRect();
+        place(r.left, r.top, true);
+      }
+    });
+    el.addEventListener('touchcancel', function () {
+      dragging = false; el.classList.remove('drag');
+    });
+  }
+  bindDrag($('fabAdd'), 'fabPos');
+  bindDrag($('fabSell'), 'fabPosSell');
 })();
 $('fabAdd').onclick = function () {
-  if (FAB_DRAG.moved) { FAB_DRAG.moved = false; return; }   // 拖动结束时的那次点击不算点击
+  if ($('fabAdd')._dragMoved) { $('fabAdd')._dragMoved = false; return; }   // 拖动结束时的那次点击不算点击
   showSub('pAdd');
   renderAddPh();                     // 暂存照片照常显示（没保存前不丢）
   setTimeout(function () {
@@ -3260,6 +3300,7 @@ $('fabAdd').onclick = function () {
 };
 /* 「¥ 出售」：手填编号登记出售（点商品行进入会自动带编号） */
 $('fabSell').onclick = function () {
+  if ($('fabSell')._dragMoved) { $('fabSell')._dragMoved = false; return; }
   $('sCode').value = ''; $('sQty').value = '1'; $('sPrice').value = '';
   $('sellMsg').textContent = '';
   showSub('pSell');
@@ -3286,7 +3327,7 @@ function appbarInfo(name) {
     return { t: '统计', s: '电脑端数据 · ' + (d2.getMonth() + 1) + '-' + d2.getDate() + ' 更新' };
   }
   if (name === 'set') {
-    var ver = '1.49.0';
+    var ver = '1.49.1';
     try {
       if (window.AndroidPhotos && AndroidPhotos.appVersionName) ver = AndroidPhotos.appVersionName();
     } catch (e) {}
@@ -3372,6 +3413,8 @@ $('btnStatSet').onclick = function () { tab2('set'); };
     else if (act === 'cols') {
       tab2('set');
       setTimeout(function () {
+        $('colBox').classList.remove('hide');
+        $('colArr').textContent = '⌄';
         try { $('colList').scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (err) {}
       }, 60);
     }
@@ -3850,10 +3893,17 @@ function renderColList() {
       saveDB(); refreshInv();
     };
     row.appendChild(cb);
-    row.appendChild(document.createTextNode(' ' + p[1]));
+      row.appendChild(document.createTextNode(' ' + p[1]));
     box.appendChild(row);
   });
+  var cnt = $('colCount');
+  if (cnt) cnt.textContent = DB.locCols.length + ' / ' + ALL_COLS.length + ' 列显示';
 }
+$('btnColToggle').onclick = function () {
+  var box = $('colBox');
+  box.classList.toggle('hide');
+  $('colArr').textContent = box.classList.contains('hide') ? '›' : '⌄';
+};
 $('btnColReset').onclick = function () {
   DB.locCols = DEF_COLS.slice();
   saveDB(); renderColList(); refreshInv();
