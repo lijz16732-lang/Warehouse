@@ -279,6 +279,18 @@ body.dark .item .thumb { background:linear-gradient(135deg,#1E2A42,#232E44); col
 .frow .unit { flex:none; font-size:11px; color:var(--muted); }
 .frow .iconbtn { flex:none; width:34px; height:34px; border-radius:9px; padding:0;
                  background:var(--accent-soft); color:var(--accent); box-shadow:none; }
+/* 型号历史候选（fixed 定位挂 body，避开 fgroup overflow:hidden 裁剪） */
+.msug { position:fixed; z-index:25; background:var(--card); border:1px solid var(--line);
+        border-radius:12px; box-shadow:0 10px 28px rgba(15,23,42,.16); overflow:hidden;
+        max-height:236px; overflow-y:auto; }
+.msug:empty { display:none; }
+.msug div { display:flex; align-items:center; justify-content:space-between; gap:10px;
+            padding:11px 14px; font-size:13.5px; color:var(--text);
+            border-bottom:1px solid var(--ctline); }
+.msug div:last-child { border-bottom:0; }
+.msug div:active { background:#EEF2F8; }
+.msug small { color:var(--muted); font-size:11px; flex:none; max-width:120px;
+              overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .fcol { margin-bottom:10px; }
 .frow > .fcol { flex:1; min-width:0; margin-bottom:0; }
 .frow > .fcol input, .frow > .fcol select, .frow > .fcol textarea {
@@ -2313,6 +2325,7 @@ function openEdit(r) {
   var fRemark = field('备注', 'eRemark', r.remark);
   two(fBrand, fCate); two(fModel, fCond); two(fPrice, fQty);
   b.appendChild(fShelf); b.appendChild(fRemark);
+  attachModelSuggest($('eModel'));
   /* 照片区（最多 10 张，拍照或相册，连电脑自动同步） */
   var phSec = document.createElement('div'); phSec.className = 'fcol';
   var phLbl = document.createElement('label'); phLbl.textContent = '照片';
@@ -3391,6 +3404,70 @@ $('fabSell').onclick = function () {
   showSub('pSell');
   setTimeout(function () { try { $('sCode').focus(); } catch (e) {} }, 80);
 };
+
+/* ================= 型号历史候选：聚焦/输入时列出库内已有型号，点选快速填入 ================= */
+var msugLive = [];                                       /* 存活候选框（input+box 对），防修改弹窗反复打开堆积 */
+function modelSuggestions(q) {
+  var seen = {}, out = [];
+  var s = (q || '').trim().toLowerCase();
+  for (var i = DB.items.length - 1; i >= 0; i -= 1) {      /* 倒序：新录入的排前面 */
+    var it = DB.items[i], m = (it.model || '').trim();
+    if (!m || seen[m]) continue;
+    seen[m] = 1;
+    if (s && m.toLowerCase().indexOf(s) < 0) continue;
+    out.push({ m: m, meta: [it.brand, it.category].filter(Boolean).join(' · ') });
+    if (out.length >= 8) break;
+  }
+  return out;
+}
+function attachModelSuggest(input) {
+  if (!input) return;
+  /* 修改弹窗每次打开都是新 input：先清掉已断开的旧 input 遗留的候选框 */
+  msugLive = msugLive.filter(function (e) {
+    if (!document.contains(e.input)) { e.box.remove(); return false; }
+    return true;
+  });
+  var box = document.createElement('div');
+  box.className = 'msug';
+  document.body.appendChild(box);
+  msugLive.push({ input: input, box: box });
+  function place() {
+    var r = input.getBoundingClientRect();
+    if (!r.width) { box.style.display = 'none'; return; }
+    box.style.display = '';
+    box.style.left = Math.max(10, r.left) + 'px';
+    box.style.right = Math.max(10, window.innerWidth - r.right) + 'px';
+    box.style.top = Math.min(r.bottom + 6,
+      window.innerHeight - box.offsetHeight - 8) + 'px';
+  }
+  function hide() { box.innerHTML = ''; box.style.display = 'none'; }
+  function pick(m) { input.value = m; hide(); try { input.focus(); } catch (e) {} }
+  function render() {
+    var list = modelSuggestions(input.value);
+    box.innerHTML = '';
+    if (!list.length) { hide(); return; }
+    list.forEach(function (it) {
+      var d = document.createElement('div');
+      var sp = document.createElement('span'); sp.textContent = it.m;
+      d.appendChild(sp);
+      if (it.meta) { var sm = document.createElement('small'); sm.textContent = it.meta; d.appendChild(sm); }
+      /* touchstart preventDefault 抢在输入框 blur 前面，否则面板先收起点击落空 */
+      d.addEventListener('touchstart', function (e) {
+        e.preventDefault(); pick(it.m);
+      }, { passive: false });
+      d.addEventListener('mousedown', function (e) { e.preventDefault(); });
+      d.addEventListener('click', function () { pick(it.m); });
+      box.appendChild(d);
+    });
+    place();
+  }
+  input.addEventListener('focus', render);
+  input.addEventListener('input', render);
+  input.addEventListener('blur', function () { setTimeout(hide, 180); });
+  window.addEventListener('scroll', hide, true);
+  window.addEventListener('resize', hide);
+}
+attachModelSuggest($('aModel'));
 
 /* ================= 顶栏（设计稿：白色 appbar，标题+副标题+页面专属动作） ================= */
 function appbarInfo(name) {
