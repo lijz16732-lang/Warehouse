@@ -177,8 +177,10 @@ def main():
                            "md5": md5_of(path),
                            "notes": args.notes}
         else:
+            # v1.47.7 起手机包下载走 gh-proxy.com 国内镜像（实测 634KB/s vs 直连 269KB/s，
+            # 完整包 md5 已验证一致）；镜像失效时改回直链即可
             info["apk"] = {"versionCode": apk_code, "versionName": apk_name,
-                           "url": "%s/releases/download/%s/%s"
+                           "url": "https://gh-proxy.com/%s/releases/download/%s/%s"
                                   % (base, tag, name),
                            "md5": md5_of(path),
                            "notes": args.notes}

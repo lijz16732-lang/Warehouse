@@ -10,7 +10,7 @@
   "apk": {
     "versionCode": 93,
     "versionName": "1.49.19",
-    "url": "https://github.com/lijz16732-lang/Warehouse/releases/download/v1.47.6/cangguanjia-mobile-1.49.19.apk",
+    "url": "https://gh-proxy.com/https://github.com/lijz16732-lang/Warehouse/releases/download/v1.47.6/cangguanjia-mobile-1.49.19.apk",
     "md5": "33b35150f58072cc39ef77fc76eb0d5d",
     "notes": "库存型号标题单行小字号，避免长型号被截断；照片双指缩放拖动；缩略图显示首张照片；修改商品补备注"
   }
