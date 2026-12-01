@@ -1,12 +1,12 @@
 {
-  "check": "2026-12-01T08:52:35",
+  "check": "2026-12-01T09:29:30",
   "repo": "lijz16732-lang/Warehouse",
   "apk": {
-    "versionCode": 94,
-    "versionName": "1.49.20",
-    "url": "https://github.com/lijz16732-lang/Warehouse/releases/download/v1.47.7/cangguanjia-mobile-1.49.20.apk",
-    "md5": "da900e2b9f217cc363ccff79eb62aa0a",
-    "notes": "修复检查更新被拦（App 白名单支持镜像）；下载自动走国内镜像加速（约2.4倍提速）；隐私政策更新至v1.3（重新同意一次）"
+    "versionCode": 95,
+    "versionName": "1.49.21",
+    "url": "https://github.com/lijz16732-lang/Warehouse/releases/download/v1.47.7/cangguanjia-mobile-1.49.21.apk",
+    "md5": "c80ec2063c9ff127bc060c2629cc4a02",
+    "notes": "新增：型号输入时自动提示历史型号，点选快速填入（新增入库和修改商品都支持）；型号过长时自动换行显示"
   },
   "exe": {
     "version": "1.47.7",
