@@ -4657,26 +4657,47 @@ class App(object):
         apply_window_icon(win)
         win.grab_set()
 
-        # ---- 左侧分类导航 ----
-        side = tk.Frame(win, bg=CLR_CARD, width=int(170 * s),
+        # ---- 左侧分类导航（加宽 + 品牌区） ----
+        side = tk.Frame(win, bg=CLR_CARD, width=int(196 * s),
                         highlightbackground=CLR_BORDER, highlightthickness=1)
         side.pack(side="left", fill="y")
         side.pack_propagate(False)
+        # 品牌区（设计稿：logo + 名称 + SETTINGS 副标）
+        brand = tk.Frame(side, bg=CLR_CARD)
+        brand.pack(fill="x", padx=int(16 * s), pady=(18 * s, 12 * s))
+        bmark = tk.Label(brand, text="仓", bg=CLR_ACCENT, fg="#FFFFFF",
+                         font=(fam, 12, "bold"), width=2, height=1)
+        bmark.pack(side="left", padx=(0, int(9 * s)))
+        btxt = tk.Frame(brand, bg=CLR_CARD)
+        btxt.pack(side="left")
+        tk.Label(btxt, text="仓管家", bg=CLR_CARD, fg=CLR_TEXT,
+                 font=(fam, 12, "bold")).pack(anchor="w")
+        tk.Label(btxt, text="SETTINGS · 偏好与系统", bg=CLR_CARD,
+                 fg=CLR_MUTED, font=(fam, 7)).pack(anchor="w", pady=(2 * s, 0))
+        tk.Frame(side, bg=CLR_BORDER, height=1).pack(fill="x")
+
         content = tk.Frame(win, bg=CLR_BG)
         content.pack(side="left", fill="both", expand=True)
 
-        # ---- 顶部：搜索设置项 ----
-        PLACEHOLDER = "\U0001f50d  搜索设置项…（回车跳到第一项）"
+        # ---- 顶栏：面包屑 + 搜索设置项（设计稿：搜索框收进顶栏） ----
+        topbar = tk.Frame(content, bg=CLR_CARD)
+        topbar.pack(fill="x")
+        tk.Frame(topbar, bg=CLR_BORDER, height=1).pack(fill="x", side="bottom")
+        crumb_var = tk.StringVar(value="设置 /  外观")
+        tk.Label(topbar, textvariable=crumb_var, bg=CLR_CARD, fg=CLR_MUTED,
+                 font=(fam, 9)).pack(side="left", padx=int(22 * s),
+                                     pady=int(14 * s))
+        PLACEHOLDER = "\U0001f50d  搜索设置项… 按回车跳到第一项"
         search_index = []       # (key, 文本, 卡片Frame)，页面建完后填充
         search_hits = []
-        srch_bar = tk.Frame(content, bg=CLR_BG)
-        srch_bar.pack(fill="x", padx=22, pady=(12, 2))
+        srch_bar = tk.Frame(topbar, bg=CLR_CARD)
+        srch_bar.pack(side="right", padx=int(22 * s), pady=int(11 * s))
         var_srch = tk.StringVar()
-        srch_ent = tk.Entry(srch_bar, textvariable=var_srch, bg=CLR_INPUT,
-                       fg=CLR_MUTED, font=(fam, 9), relief="flat",
+        srch_ent = tk.Entry(srch_bar, textvariable=var_srch, bg=CLR_BG,
+                       fg=CLR_MUTED, font=(fam, 9), relief="flat", width=30,
                        highlightthickness=1, highlightbackground=CLR_BORDER,
                        highlightcolor=CLR_ACCENT, insertbackground=CLR_TEXT)
-        srch_ent.pack(fill="x", ipady=int(3 * s))
+        srch_ent.pack(fill="x", ipady=int(4 * s))
         srch_ent.insert(0, PLACEHOLDER)
         srch_lb = tk.Listbox(srch_bar, font=(fam, 9), bg=CLR_CARD, fg=CLR_TEXT,
                         relief="flat", highlightthickness=1,
@@ -4795,12 +4816,12 @@ class App(object):
         _pill_cache = {}
 
         def _pill_img(color):
-            w, h = int(156 * s), int(30 * s)
+            w, h = int(176 * s), int(34 * s)
             ck = (color, w, h)
             img = _pill_cache.get(ck)
             if img is None:
                 from . import pillimg
-                img = tk.PhotoImage(data=pillimg.roundrect_b64(w, h, color, 9),
+                img = tk.PhotoImage(data=pillimg.roundrect_b64(w, h, color, 8),
                                     master=side)
                 _pill_cache[ck] = img
             return img
@@ -4826,8 +4847,8 @@ class App(object):
             import tkinter.font as tkfont
             fnt = tkfont.Font(family=fam, size=10,
                               weight="bold" if on else "normal")
-            maxw = max(int(110 * s),
-                       (cv.winfo_width() or int(156 * s)) - int(14 * s))
+            maxw = max(int(130 * s),
+                       (cv.winfo_width() or int(176 * s)) - int(14 * s))
             if fnt.measure(label) > maxw:      # 超宽截断，防画布边缘裁字
                 while len(label) > 2 and fnt.measure(label + "…") > maxw:
                     label = label[:-1]
@@ -4845,19 +4866,27 @@ class App(object):
             for f in pages.values():
                 f.pack_forget()
             pages[key].pack(fill="both", expand=True)
+            try:
+                crumb_var.set("设置 /  %s" % titles.get(key,
+                                                     page_titles.get(key, key)))
+            except Exception:
+                pass
             _redraw_side()
 
         def _side_header(text):
-            tk.Label(side, text=text, bg=CLR_CARD, fg=CLR_MUTED,
-                     font=(fam, 8)).pack(anchor="w", padx=16, pady=(14, 2))
+            tk.Label(side, text=text.upper(), bg=CLR_CARD, fg=CLR_MUTED,
+                     font=(fam, 8, "bold")).pack(anchor="w",
+                                                 padx=int(18 * s),
+                                                 pady=(int(16 * s),
+                                                       int(6 * s)))
 
         def _side_item(icon, text, key):
             icons[key] = icon
             titles[key] = text
-            cv = tk.Canvas(side, width=int(156 * s), height=int(30 * s),
+            cv = tk.Canvas(side, width=int(176 * s), height=int(34 * s),
                            bg=CLR_CARD, highlightthickness=0, bd=0,
                            cursor="hand2")
-            cv.pack(padx=int(7 * s), pady=(int(1 * s), 0))
+            cv.pack(padx=int(10 * s), pady=(int(2 * s), 0))
             item_cvs[key] = cv
             cv.bind("<Configure>", lambda e, k=key: _draw_item(k))
             cv.bind("<Button-1>", lambda e, k=key: show(k))
@@ -4915,24 +4944,31 @@ class App(object):
             scroll_bodies.append((body, _bind_wheel))
             return body
 
-        def card(parent, title, subtitle=None):
-            """一张设置卡片：左侧竖色条 + 标题 + 灰色说明 + 内容区。"""
+        def card(parent, title, subtitle=None, icon=None):
+            """一张设置卡片：图标方块 + 标题 + 灰色说明 + 内容区（设计稿版）。"""
             c = tk.Frame(parent, bg=CLR_CARD,
                          highlightbackground=CLR_BORDER, highlightthickness=1)
-            c.pack(fill="x", padx=22, pady=(0, 14))
+            c.pack(fill="x", padx=int(22 * s), pady=(0, int(15 * s)))
             head = tk.Frame(c, bg=CLR_CARD)
-            head.pack(fill="x", padx=int(14 * s), pady=(int(12 * s), 0))
-            tk.Frame(head, bg=CLR_ACCENT, width=int(4 * s)).pack(
-                side="left", fill="y", padx=(0, int(8 * s)))
-            tk.Label(head, text=title, bg=CLR_CARD, fg=CLR_HEAD_FG,
-                     font=(fam, 11, "bold")).pack(side="left")
+            head.pack(fill="x", padx=int(18 * s), pady=(int(15 * s),
+                                                       int(12 * s)))
+            if icon:
+                ib = tk.Label(head, text=icon, bg=CLR_ACCENT_LT,
+                              fg=CLR_ACCENT, font=(fam, 11, "bold"),
+                              width=2, height=1)
+                ib.pack(side="left", padx=(0, int(11 * s)))
+            ht = tk.Frame(head, bg=CLR_CARD)
+            ht.pack(side="left", fill="x", expand=True)
+            tk.Label(ht, text=title, bg=CLR_CARD, fg=CLR_HEAD_FG,
+                     font=(fam, 11, "bold")).pack(anchor="w")
             if subtitle:
-                tk.Label(c, text=subtitle, bg=CLR_CARD, fg=CLR_MUTED,
-                         font=(fam, 8)).pack(anchor="w", padx=int(26 * s),
-                                             pady=(2, 0))
+                tk.Label(ht, text=subtitle, bg=CLR_CARD, fg=CLR_MUTED,
+                         font=(fam, 8), justify="left",
+                         anchor="w").pack(anchor="w", pady=(int(4 * s), 0))
+            tk.Frame(c, bg=CLR_BORDER, height=1).pack(fill="x")
             inner = tk.Frame(c, bg=CLR_CARD)
             inner.pack(fill="x", padx=int(26 * s), pady=(int(8 * s),
-                                                         int(12 * s)))
+                                                         int(14 * s)))
             return inner
 
         def hint(parent, text):
@@ -4941,7 +4977,7 @@ class App(object):
 
         # ================================================== 外观
         pf = _page("look", "外观")
-        inner = card(pf, "外观", "选择后点「应用外观」，界面原地刷新（无需重启）")
+        inner = card(pf, "外观", "选择后点「应用外观」，界面原地刷新（无需重启）", icon="◐")
         var_theme = tk.StringVar(value=str(self.settings.get("ui_theme")
                                            or UI_THEME))
         rowt = tk.Frame(inner, bg=CLR_CARD)
@@ -4975,7 +5011,7 @@ class App(object):
         ttk.Button(inner, text="应用外观", style="Accent.TButton",
                    command=apply_look).pack(anchor="w", pady=(10, 0))
 
-        inner = card(pf, "表格", "每个仓库的列标题各自独立（手机端同步生效）")
+        inner = card(pf, "表格", "每个仓库的列标题各自独立（手机端同步生效）", icon="▤")
         var_colren = tk.BooleanVar(value=bool(self.settings.get("col_rename",
                                                                True)))
 
@@ -4990,7 +5026,7 @@ class App(object):
                        font=(fam, 10)).pack(anchor="w")
         hint(inner, "改过的标题按仓库保存：新建仓库也可以按自己的记录习惯改名。")
 
-        inner = card(pf, "表格显示", "这几项只影响本机界面显示，不改变任何数据")
+        inner = card(pf, "表格显示", "这几项只影响本机界面显示，不改变任何数据", icon="◫")
         try:
             if not hasattr(self, "var_show_detail"):
                 self.var_show_detail = tk.BooleanVar(
@@ -5027,7 +5063,7 @@ class App(object):
                        font=(fam, 10)).pack(anchor="w")
         hint(inner, "关掉后拨动开关瞬间切换，低配电脑上更跟手。")
 
-        inner = card(pf, "显示的列", "只留常用的列，一行能多显示几列（右键点表头也能改）")
+        inner = card(pf, "显示的列", "只留常用的列，一行能多显示几列（右键点表头也能改）", icon="▦")
         grid = tk.Frame(inner, bg=CLR_CARD)
         grid.pack(fill="x")
         col_vars = {}
@@ -5059,7 +5095,7 @@ class App(object):
                    command=all_cols).pack(anchor="w", pady=(8, 0))
         hint(inner, "至少保留一列；隐藏只影响本机显示，导出的表格仍是全部字段。")
 
-        inner = card(pf, "列表与搜索", "只影响本机的查看习惯，不改动任何数据")
+        inner = card(pf, "列表与搜索", "只影响本机的查看习惯，不改动任何数据", icon="⌕")
         row_s = tk.Frame(inner, bg=CLR_CARD)
         row_s.pack(fill="x")
         tk.Label(row_s, text="默认排序", bg=CLR_CARD, fg=CLR_TEXT,
@@ -5111,7 +5147,7 @@ class App(object):
 
         # ================================================== 快捷键
         pf = _page("keys", "快捷键")
-        inner = card(pf, "快捷键", "即时生效，输入框里打字不受影响")
+        inner = card(pf, "快捷键", "即时生效，输入框里打字不受影响", icon="⌨")
         cols = ("act", "key")
         tv = ttk.Treeview(inner, columns=cols, show="headings", height=8)
         for key, title, w in (("act", "功能", 160), ("key", "快捷键", 110)):
@@ -5201,7 +5237,7 @@ class App(object):
 
         # ================================================== 启动行为
         pf = _page("start", "启动行为")
-        inner = card(pf, "启动行为")
+        inner = card(pf, "启动行为", icon="⌂")
         var_page = tk.StringVar(value=str(self.settings.get("startup_page")
                                           or "last"))
         rowp = tk.Frame(inner, bg=CLR_CARD)
@@ -5235,8 +5271,7 @@ class App(object):
 
         # ================================================== 默认路径
         pf = _page("paths", "默认路径")
-        inner = card(pf, "默认路径",
-                     "对导入 XLSX、导出文件、生成模板、添加照片等对话框生效")
+        inner = card(pf, "默认路径",                     "对导入 XLSX、导出文件、生成模板、添加照片等对话框生效", icon="⚙")
         var_remember = tk.BooleanVar(
             value=bool(self.settings.get("remember_dir", True)))
         var_dir = tk.StringVar(
@@ -5283,8 +5318,7 @@ class App(object):
 
         # ================================================== 编号规则
         pf = _page("code", "编号规则")
-        inner = card(pf, "自动编号",
-                     "只影响之后新生成的编号；已有编号一律原样保留")
+        inner = card(pf, "自动编号",                     "只影响之后新生成的编号；已有编号一律原样保留", icon="#")
         cur_prefix = str(self.settings.get("code_prefix") or "WL")
         try:
             cur_digits = int(self.settings.get("code_digits") or 5)
@@ -5381,7 +5415,7 @@ class App(object):
                 self.settings["auto_backup_keep"] = 10
             self._save_settings()
 
-        inner = card(pf, "自动备份", "每次打开程序时检查：到了备份周期就静默备份一份，无需手动操作")
+        inner = card(pf, "自动备份", "每次打开程序时检查：到了备份周期就静默备份一份，无需手动操作", icon="✦")
         tk.Checkbutton(inner, text="开启自动备份（备份到数据文件夹的 backups 目录）",
                        variable=var_ab, bg=CLR_CARD, fg=CLR_TEXT,
                        selectcolor=CLR_INPUT, activebackground=CLR_CARD,
@@ -5409,7 +5443,7 @@ class App(object):
         var_abf.trace_add("write", save_ab)
         var_abk.trace_add("write", save_ab)
 
-        inner = card(pf, "数据文件夹", "备份、照片、日志都存在数据文件夹里")
+        inner = card(pf, "数据文件夹", "备份、照片、日志都存在数据文件夹里", icon="▣")
         rowdf = tk.Frame(inner, bg=CLR_CARD)
         rowdf.pack(fill="x")
         tk.Label(rowdf, text=self.data_dir, bg=CLR_CARD, fg=CLR_MUTED,
@@ -5435,7 +5469,7 @@ class App(object):
 
         # ================================================== 文件格式与兼容性
         pf = _page("format", "文件格式与兼容性")
-        inner = card(pf, "文件格式与兼容性")
+        inner = card(pf, "文件格式与兼容性", icon="⧉")
         rowc = tk.Frame(inner, bg=CLR_CARD)
         rowc.pack(anchor="w")
         tk.Label(rowc, text="CSV 导出编码", bg=CLR_CARD, fg=CLR_TEXT,
@@ -5465,7 +5499,7 @@ class App(object):
 
         inner = card(pf, "默认导出格式",
                      "「导出库存」和「出售 / 出库记录」默认用这种格式，"
-                     "统计报表与采购记录仍是 XLSX")
+                     "统计报表与采购记录仍是 XLSX", icon="⇩")
         row_f = tk.Frame(inner, bg=CLR_CARD)
         row_f.pack(anchor="w")
         tk.Label(row_f, text="默认格式", bg=CLR_CARD, fg=CLR_TEXT,
@@ -5490,7 +5524,7 @@ class App(object):
 
         # ================================================== 系统与后台
         pf = _page("system", "系统与后台")
-        inner = card(pf, "开机与托盘", "托盘功能只在本机生效，可随时关掉")
+        inner = card(pf, "开机与托盘", "托盘功能只在本机生效，可随时关掉", icon="⚡")
         from . import autostart as _autostart
         var_boot = tk.BooleanVar(value=False)
         try:
@@ -5548,7 +5582,7 @@ class App(object):
         hint(inner, "开启后右下角托盘会出现图标：左键单击显示窗口，右键可打开设置或真正退出。"
                     "局域网共享、手机访问在托盘状态下照常工作。")
 
-        inner = card(pf, "回收站", "删除的记录先进回收站，超过保留天数的会在启动时自动彻底删除")
+        inner = card(pf, "回收站", "删除的记录先进回收站，超过保留天数的会在启动时自动彻底删除", icon="♻")
         row_r = tk.Frame(inner, bg=CLR_CARD)
         row_r.pack(anchor="w")
         tk.Label(row_r, text="保留时间", bg=CLR_CARD, fg=CLR_TEXT,
@@ -5594,8 +5628,7 @@ class App(object):
                    command=clean_now).pack(side="left", padx=(10, 0))
         hint(inner, "回收站里的记录在保留期内随时可以恢复；改成「永久保留」则永不自动删除。")
 
-        inner = card(pf, "局域网端口",
-                     "共享服务用的端口；被别的软件占用导致开不了共享时改这里")
+        inner = card(pf, "局域网端口",                     "共享服务用的端口；被别的软件占用导致开不了共享时改这里", icon="⚙")
         row_pt = tk.Frame(inner, bg=CLR_CARD)
         row_pt.pack(fill="x")
         tk.Label(row_pt, text="端口", bg=CLR_CARD, fg=CLR_TEXT,
@@ -5643,7 +5676,7 @@ class App(object):
 
         # ================================================== 关于与维护
         pf = _page("about", "关于与维护")
-        inner = card(pf, "关于", "所有数据都保存在本机，不上传任何服务器")
+        inner = card(pf, "关于", "所有数据都保存在本机，不上传任何服务器", icon="ⓘ")
         rowv = tk.Frame(inner, bg=CLR_CARD)
         rowv.pack(fill="x")
         tk.Label(rowv, text=APP_SHORT, bg=CLR_CARD, fg=CLR_TEXT,
@@ -5662,7 +5695,7 @@ class App(object):
 
         inner = card(pf, "版本更新",
                      "启动约 9 秒后会自动检查一次，发现新版会弹窗询问；"
-                     "这里可随时手动检查")
+                     "这里可随时手动检查", icon="⇧")
         rowu = tk.Frame(inner, bg=CLR_CARD)
         rowu.pack(fill="x")
         ttk.Button(rowu, text="检查更新", width=9,
@@ -5671,7 +5704,7 @@ class App(object):
                  fg=CLR_MUTED, font=(fam, 9)).pack(side="left", padx=(10, 0))
         hint(inner, "更新包来自 GitHub，下载完成后自动替换重启，无需手动安装。")
 
-        inner = card(pf, "存储占用", "只统计不清理，数字随正常使用增长")
+        inner = card(pf, "存储占用", "只统计不清理，数字随正常使用增长", icon="▣")
         store_vars = {}
 
         def _kv(label, key, bold=False):
@@ -5743,7 +5776,7 @@ class App(object):
 
         # ---- 数据体检 ----
         inner = card(pf, "数据体检",
-                     "检查导入、出售留下的常见问题；只读，不改动任何数据")
+                     "检查导入、出售留下的常见问题；只读，不改动任何数据", icon="✓")
         res_box = tk.Frame(inner, bg=CLR_CARD)
         res_box.pack(fill="x")
         lbl_health = tk.Label(inner, text="点「开始体检」查看当前数据的状况。",
@@ -5911,7 +5944,7 @@ class App(object):
                    command=clean_orphans).pack(side="left", padx=(8, 0))
 
         # ---- 数据库维护 ----
-        inner = card(pf, "数据库维护", "偶尔做一次即可，压缩期间请勿关闭程序")
+        inner = card(pf, "数据库维护", "偶尔做一次即可，压缩期间请勿关闭程序", icon="⌘")
         rowm = tk.Frame(inner, bg=CLR_CARD)
         rowm.pack(fill="x")
         lbl_maint = tk.Label(inner, text="压缩只能回收「删除记录」留下的空洞，"
