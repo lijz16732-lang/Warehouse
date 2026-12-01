@@ -289,8 +289,6 @@ body.dark .item .thumb { background:linear-gradient(135deg,#1E2A42,#232E44); col
             border-bottom:1px solid var(--ctline); }
 .msug div:last-child { border-bottom:0; }
 .msug div:active { background:#EEF2F8; }
-.msug small { color:var(--muted); font-size:11px; flex:none; max-width:120px;
-              overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .fcol { margin-bottom:10px; }
 .frow > .fcol { flex:1; min-width:0; margin-bottom:0; }
 .frow > .fcol input, .frow > .fcol select, .frow > .fcol textarea {
@@ -3415,7 +3413,7 @@ function modelSuggestions(q) {
     if (!m || seen[m]) continue;
     seen[m] = 1;
     if (s && m.toLowerCase().indexOf(s) < 0) continue;
-    out.push({ m: m, meta: [it.brand, it.category].filter(Boolean).join(' · ') });
+    out.push({ m: m });
     if (out.length >= 8) break;
   }
   return out;
@@ -3450,7 +3448,6 @@ function attachModelSuggest(input) {
       var d = document.createElement('div');
       var sp = document.createElement('span'); sp.textContent = it.m;
       d.appendChild(sp);
-      if (it.meta) { var sm = document.createElement('small'); sm.textContent = it.meta; d.appendChild(sm); }
       /* touchstart preventDefault 抢在输入框 blur 前面，否则面板先收起点击落空 */
       d.addEventListener('touchstart', function (e) {
         e.preventDefault(); pick(it.m);
