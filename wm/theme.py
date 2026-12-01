@@ -131,6 +131,78 @@ def pick_font(root):
     return "TkDefaultFont"
 
 
+# 圆角九宫格贴片用的 PhotoImage 必须由模块级列表持有，否则被 GC 后圆角消失
+_ROUND_IMAGES = []
+
+
+def _apply_round_style(root, style, scale):
+    """给 ttk 按钮/输入框/下拉套圆角九宫格贴片（clam 主题）。
+
+    clam 原生控件全是直角；这里用 pillimg 生成的抗锯齿圆角 PNG 替换
+    Button.field / Entry.field 等元素。九宫格 border 保证任意尺寸圆角半径恒定。
+    每次 apply_theme（含主题热切换重建 root）都会创建全新 Style，element 不冲突。
+    """
+    from . import pillimg
+    f = float(scale or 1.0)
+    rad = max(4, int(round(9 * f)))        # 圆角半径随缩放
+    sz = rad * 3 + 6                        # 贴图正方形边长
+    bd = rad                                # 九宫格不拉伸边距
+
+    def img(fill):
+        ph = tk.PhotoImage(data=pillimg.roundrect_b64(sz, sz, fill, rad),
+                           master=root)
+        _ROUND_IMAGES.append(ph)
+        return ph
+
+    def elem(name, normal, active=None, pressed=None, disabled=None):
+        spec = [name, "image", img(normal)]
+        if active is not None:
+            spec += [("active", img(active))]
+        if pressed is not None:
+            spec += [("pressed", img(pressed))]
+        if disabled is not None:
+            spec += [("disabled", img(disabled))]
+        try:
+            style.element_create(*spec, border=bd, sticky="nsew")
+        except tk.TclError:
+            pass
+
+    def btn_layout(sname, ename):
+        style.layout(sname, [
+            (ename, {"sticky": "nsew", "children": [
+                ("Button.padding", {"sticky": "nsew", "children": [
+                    ("Button.label", {"sticky": "nsew"})
+                ]})
+            ]})
+        ])
+
+    # ---- 按钮：保留原配色的圆角版 ----
+    elem("RndAccent.button", CLR_ACCENT, "#3B76F0", CLR_ACCENT_DK, "#A9C1F2")
+    btn_layout("Accent.TButton", "RndAccent.button")
+    elem("RndDefault.button", CLR_CARD, CLR_TAB_HV, CLR_HEADER_HV, CLR_BORDER_LT)
+    btn_layout("TButton", "RndDefault.button")
+    elem("RndGhost.button", CLR_CARD, CLR_ACCENT_LT, CLR_ACCENT_LT, CLR_CARD)
+    btn_layout("Ghost.TButton", "RndGhost.button")
+    elem("RndDanger.button", CLR_CARD, CLR_HOVER_BG, CLR_ROW_ALT, CLR_BORDER_LT)
+    btn_layout("Danger.TButton", "RndDanger.button")
+    elem("RndOk.button", CLR_CARD, CLR_HOVER_BG, CLR_ROW_ALT, CLR_BORDER_LT)
+    btn_layout("Ok.TButton", "RndOk.button")
+    elem("RndLink.button", CLR_CARD, CLR_ACCENT_LT, CLR_ACCENT_LT, CLR_CARD)
+    btn_layout("Link.TButton", "RndLink.button")
+
+    # ---- 输入框 ----
+    elem("RndEntry.field", CLR_INPUT, CLR_INPUT, CLR_INPUT, CLR_BORDER_LT)
+    style.layout("TEntry", [
+        ("RndEntry.field", {"sticky": "nsew", "border": "3", "children": [
+            ("Entry.padding", {"sticky": "nsew", "children": [
+                ("Entry.textarea", {"sticky": "nsew"})
+            ]})
+        ]})
+    ])
+    # 下拉框保持系统原生：clam 下 readonly Combobox 换 layout 元素会导致
+    # 值文字不绘制（实测空白），圆角收益不抵功能回归，故不改造下拉。
+
+
 def apply_theme(root, scale=1.0):
     """应用全局主题，返回选中的字体族名。
 
@@ -300,6 +372,12 @@ def apply_theme(root, scale=1.0):
     root.option_add("*Menu.relief", "solid")
     root.option_add("*Menu.activeBorderWidth", 0)
     root.option_add("*Menu.selectColor", CLR_INPUT)
+
+    # 圆角九宫格贴片（按钮/输入框/下拉）——最后应用，覆盖 clam 默认直角元素
+    try:
+        _apply_round_style(root, style, scale)
+    except Exception:
+        pass                      # 圆角是纯视觉增强，失败也不能拖垮主题
     return fam
 
 

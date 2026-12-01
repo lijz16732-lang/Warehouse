@@ -4693,11 +4693,13 @@ class App(object):
         srch_bar = tk.Frame(topbar, bg=CLR_CARD)
         srch_bar.pack(side="right", padx=int(22 * s), pady=int(11 * s))
         var_srch = tk.StringVar()
-        srch_ent = tk.Entry(srch_bar, textvariable=var_srch, bg=CLR_BG,
-                       fg=CLR_MUTED, font=(fam, 9), relief="flat", width=30,
-                       highlightthickness=1, highlightbackground=CLR_BORDER,
-                       highlightcolor=CLR_ACCENT, insertbackground=CLR_TEXT)
-        srch_ent.pack(fill="x", ipady=int(4 * s))
+        srch_ent = ttk.Entry(srch_bar, textvariable=var_srch, width=30,
+                             font=(fam, 9))
+        try:
+            srch_ent.configure(foreground=CLR_MUTED)
+        except Exception:
+            pass
+        srch_ent.pack(fill="x", ipady=int(5 * s))
         srch_ent.insert(0, PLACEHOLDER)
         srch_lb = tk.Listbox(srch_bar, font=(fam, 9), bg=CLR_CARD, fg=CLR_TEXT,
                         relief="flat", highlightthickness=1,
@@ -4706,11 +4708,17 @@ class App(object):
 
         def _placeholder(on):
             if on:
-                srch_ent.configure(fg=CLR_MUTED)
+                try:
+                    srch_ent.configure(foreground=CLR_MUTED)
+                except Exception:
+                    pass
                 if not var_srch.get():
                     srch_ent.insert(0, PLACEHOLDER)
             else:
-                srch_ent.configure(fg=CLR_TEXT)
+                try:
+                    srch_ent.configure(foreground=CLR_TEXT)
+                except Exception:
+                    pass
                 if var_srch.get() == PLACEHOLDER:
                     srch_ent.delete(0, "end")
 
@@ -4944,11 +4952,65 @@ class App(object):
             scroll_bodies.append((body, _bind_wheel))
             return body
 
+        def _roundrect(cv, x0, y0, x1, y1, r, fill, outline, tag):
+            """在 Canvas 上画圆角矩形（填充+描边），返回 item id 列表。"""
+            it = []
+            it.append(cv.create_rectangle(x0 + r, y0, x1 - r, y1,
+                                          fill=fill, outline="", tags=tag))
+            it.append(cv.create_rectangle(x0, y0 + r, x1, y1 - r,
+                                          fill=fill, outline="", tags=tag))
+            for ox, oy in ((x0, y0), (x1 - 2 * r, y0),
+                           (x0, y1 - 2 * r), (x1 - 2 * r, y1 - 2 * r)):
+                it.append(cv.create_oval(ox, oy, ox + 2 * r, oy + 2 * r,
+                                         fill=fill, outline="", tags=tag))
+            it.append(cv.create_line(x0 + r, y0, x1 - r, y0,
+                                     fill=outline, tags=tag))
+            it.append(cv.create_line(x0 + r, y1, x1 - r, y1,
+                                     fill=outline, tags=tag))
+            it.append(cv.create_line(x0, y0 + r, x0, y1 - r,
+                                     fill=outline, tags=tag))
+            it.append(cv.create_line(x1, y0 + r, x1, y1 - r,
+                                     fill=outline, tags=tag))
+            for ox, oy, st in ((x0, y0, 90), (x1 - 2 * r, y0, 0),
+                               (x0, y1 - 2 * r, 180),
+                               (x1 - 2 * r, y1 - 2 * r, 270)):
+                it.append(cv.create_arc(ox, oy, ox + 2 * r, oy + 2 * r,
+                                        start=st, extent=90, style="arc",
+                                        outline=outline, tags=tag))
+            return it
+
         def card(parent, title, subtitle=None, icon=None):
-            """一张设置卡片：图标方块 + 标题 + 灰色说明 + 内容区（设计稿版）。"""
-            c = tk.Frame(parent, bg=CLR_CARD,
-                         highlightbackground=CLR_BORDER, highlightthickness=1)
-            c.pack(fill="x", padx=int(22 * s), pady=(0, int(15 * s)))
+            """一张设置卡片：圆角边框 + 图标方块 + 标题 + 灰色说明 + 内容区。"""
+            wrap = tk.Frame(parent, bg=CLR_BG)
+            wrap.pack(fill="x", padx=int(22 * s), pady=(0, int(15 * s)))
+            pad = 1
+            cv = tk.Canvas(wrap, bg=CLR_BG, highlightthickness=0, bd=0,
+                           height=int(4 * s))
+            cv.pack(fill="x")
+            c = tk.Frame(cv, bg=CLR_CARD)
+            _win = cv.create_window(pad, pad, window=c, anchor="nw")
+            _rim = {"ids": []}
+
+            def _fit_width():
+                cw = cv.winfo_width()
+                if cw > int(8 * s):
+                    cv.itemconfig(_win, width=cw - 2 * pad)
+
+            def _paint(_e=None):
+                w = c.winfo_width()
+                h = c.winfo_height()
+                if w < int(8 * s) or h < int(8 * s):
+                    return
+                cv.configure(height=h + 2 * pad)
+                cv.delete("cardrim")
+                _rim["ids"] = _roundrect(
+                    cv, 0, 0, w + 2 * pad - 1, h + 2 * pad - 1,
+                    int(11 * s), CLR_CARD, CLR_BORDER, "cardrim")
+                cv.tag_lower("cardrim")
+
+            cv.bind("<Configure>", lambda e: (_fit_width(), _paint()))
+            c.bind("<Configure>", _paint)
+            # 内容 frame 别名（后续代码仍用 c 装配内容）
             head = tk.Frame(c, bg=CLR_CARD)
             head.pack(fill="x", padx=int(18 * s), pady=(int(15 * s),
                                                        int(12 * s)))
