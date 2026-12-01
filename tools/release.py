@@ -177,10 +177,12 @@ def main():
                            "md5": md5_of(path),
                            "notes": args.notes}
         else:
-            # v1.47.7 起手机包下载走 gh-proxy.com 国内镜像（实测 634KB/s vs 直连 269KB/s，
-            # 完整包 md5 已验证一致）；镜像失效时改回直链即可
+            # 注意：云端 apk.url 必须保持 github.com 直链！存量旧版 App 的
+            # openDownloadPage 白名单只认 github.com，镜像链接会被旧 App 自己
+            # 拦截（"不是官方下载地址"）。镜像加速由新版 App 收到直链后内部
+            # 转换（MainActivity.openDownloadPage），云端不放镜像链接。
             info["apk"] = {"versionCode": apk_code, "versionName": apk_name,
-                           "url": "https://gh-proxy.com/%s/releases/download/%s/%s"
+                           "url": "%s/releases/download/%s/%s"
                                   % (base, tag, name),
                            "md5": md5_of(path),
                            "notes": args.notes}

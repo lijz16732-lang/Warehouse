@@ -1172,11 +1172,14 @@ try:
           and "appVersionCode" in _app_html_ph
           and "btnUpdate" in _app_html_ph
           and "UPDATE_URL" in _app_html_ph)
-    check("APK 云更新政策同步：Legal.VERSION 1.2 + privacy.txt 更新日期 2026-11-28",
-          'VERSION = "1.2"' in open(
+    check("APK 云更新政策同步：Legal.VERSION 1.3 + privacy.txt 更新日期 2026-12-01",
+          'VERSION = "1.3"' in open(
               os.path.join(ROOT, "android", "src", "com", "cangguanjia",
                            "app", "Legal.java"), encoding="utf-8").read()
-          and "版本号：1.2" in open(
+          and "版本号：1.3" in open(
+              os.path.join(ROOT, "android", "assets", "legal", "privacy.txt"),
+              encoding="utf-8").read()
+          and "gh-proxy.com" in open(
               os.path.join(ROOT, "android", "assets", "legal", "privacy.txt"),
               encoding="utf-8").read())
     # ---- v1.45.8 安装向导守卫（tools/installer.py + build_installer.py） ----

@@ -436,7 +436,10 @@ public class MainActivity extends Activity {
             }
         }
 
-        /** 只允许跳系统浏览器打开官方发布地址（GitHub Release），防注入。 */
+        /** 只允许跳系统浏览器打开官方发布地址（GitHub Release），防注入。
+         *  v1.49.20：GitHub 直链自动加公共加速镜像前缀（gh-proxy.com，国内实测
+         *  634KB/s vs 直连 269KB/s）；也接受镜像前缀链接，但内层必须仍是 GitHub
+         *  资产地址。云端 apk.url 保持直链（旧版 App 白名单不认镜像域名）。 */
         @JavascriptInterface
         public void openDownloadPage(final String url) {
             if (url == null) {
@@ -451,11 +454,19 @@ public class MainActivity extends Activity {
             if (cut >= 0) {
                 host = host.substring(0, cut);
             }
-            boolean ok = host.equals("github.com")
+            boolean gh = host.equals("github.com")
                     || host.endsWith(".github.com")
                     || host.equals("raw.githubusercontent.com")
                     || host.endsWith(".githubusercontent.com");
-            if (!ok) {
+            // 镜像前缀代理：域名是镜像、且内层 URL 必须指向 GitHub 才放行
+            boolean mirror = false;
+            if (!gh && (host.equals("gh-proxy.com") || host.equals("ghfast.top"))) {
+                String inner = u.substring(u.indexOf('/', 8) + 1);
+                mirror = inner.startsWith("https://github.com/")
+                        || inner.startsWith("https://objects.githubusercontent.com/")
+                        || inner.startsWith("https://raw.githubusercontent.com/");
+            }
+            if (!gh && !mirror) {
                 ui(new Runnable() {
                     @Override
                     public void run() {
@@ -464,7 +475,10 @@ public class MainActivity extends Activity {
                 });
                 return;
             }
-            final String furl = u;
+            // GitHub 直链转镜像加速；镜像链接原样打开。镜像挂了可在浏览器
+            // 地址栏删掉前缀回直链（同一路径，不丢失）。
+            final String furl = gh
+                    ? ("https://gh-proxy.com/" + u) : u;
             ui(new Runnable() {
                 @Override
                 public void run() {
