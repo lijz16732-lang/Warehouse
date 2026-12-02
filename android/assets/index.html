@@ -1191,11 +1191,8 @@ function renderAddPh() {
   addPhBuf.forEach(function (ph, i) {
     var im = document.createElement('img');
     im.className = 'phthumb'; im.src = ph.d;
-    im.onclick = function () {
-      askConfirm('删除这张照片？', '删除', function () {
-        addPhBuf.splice(i, 1); renderAddPh();
-      });
-    };
+    /* 点缩略图先看大图（拍糊了当场重拍），删除挪到查看器里 */
+    im.onclick = function () { phViewerBuf(i); };
     c.appendChild(im);
   });
   if (addPhBuf.length < PH_MAX) {
@@ -1222,7 +1219,42 @@ function renderAddPh() {
     c.appendChild(b);
   }
   var tip = $('addPhCnt');
-  if (tip) tip.textContent = addPhBuf.length + '/' + PH_MAX + ' 张';
+  if (tip) tip.textContent = addPhBuf.length + '/' + PH_MAX + ' 张（点照片放大看）';
+}
+/* 录入页暂存照片预览（v1.47.17）：保存前点缩略图看大图，拍糊当场重拍。
+   结构与 phViewerLocal 一致，但操作 addPhBuf（还没编号、没落库）。 */
+function phViewerBuf(idx) {
+  var arr = addPhBuf;
+  if (!arr.length) return;
+  $('shTitle').textContent = '照片预览';
+  var b = $('shBody'); b.innerHTML = '';
+  var cur = idx;
+  var im = document.createElement('img'); im.className = 'phbig';
+  enablePinch(im);
+  var cnt = document.createElement('div'); cnt.className = 'phcnt';
+  var row = document.createElement('div'); row.className = 'btnrow';
+  var bPrev = document.createElement('button'); bPrev.className = 'gray'; bPrev.textContent = '‹';
+  var bDel = document.createElement('button'); bDel.className = 'danger'; bDel.textContent = '删除这张';
+  var bNext = document.createElement('button'); bNext.className = 'gray'; bNext.textContent = '›';
+  row.appendChild(bPrev); row.appendChild(bDel); row.appendChild(bNext);
+  b.appendChild(im); b.appendChild(cnt); b.appendChild(row);
+  function show() {
+    im.src = arr[cur].d;
+    cnt.textContent = (cur + 1) + ' / ' + arr.length;
+    bPrev.disabled = cur <= 0; bNext.disabled = cur >= arr.length - 1;
+  }
+  bPrev.onclick = function () { if (cur > 0) { cur -= 1; show(); } };
+  bNext.onclick = function () { if (cur < arr.length - 1) { cur += 1; show(); } };
+  bDel.onclick = function () {
+    askConfirm('删除这张照片？', '删除', function () {
+      arr.splice(cur, 1);
+      renderAddPh();
+      if (!arr.length) { $('mask').classList.add('hide'); }
+      else { cur = Math.min(cur, arr.length - 1); show(); }
+    });
+  };
+  show();
+  $('mask').classList.remove('hide');
 }
 function itemByLid(lid) {
   for (var i = 0; i < DB.items.length; i += 1)
