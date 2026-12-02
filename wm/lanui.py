@@ -467,6 +467,13 @@ class LanPanel(tk.Frame):
         self.canvas.bind("<MouseWheel>", self._on_wheel)
         self.body.bind("<MouseWheel>", self._on_wheel)
         self._bind_wheel(self.body)
+        # Treeview 被 _bind_wheel 跳过（默认自带滚动），但这里的表格高度固定
+        # 3 行且多为空表——自己滚不动也不转发，指针停在上面整页就滚不动了。
+        # 行数超出可视高度才让表格自己滚，其余情况转发给页面画布。
+        self.tree.bind("<MouseWheel>",
+                       lambda e: self._tree_wheel(e, self.tree), add="+")
+        self.ptree.bind("<MouseWheel>",
+                        lambda e: self._tree_wheel(e, self.ptree), add="+")
 
         # ---- 底部（仅独立窗口形态）----
         if not self.standalone:
@@ -513,6 +520,15 @@ class LanPanel(tk.Frame):
         except Exception:
             pass
         return None
+
+    def _tree_wheel(self, event, tree):
+        """表格滚轮：行数超可视高度才自己滚，否则转发整页（空表不卡滚轮）。"""
+        try:
+            if len(tree.get_children()) > int(tree.cget("height")):
+                return None          # 放行给 Treeview 类绑定（表格内部滚动）
+        except Exception:
+            pass
+        return self._on_wheel(event)
 
     # ------------------------------------------------------------ 刷新
     @staticmethod
