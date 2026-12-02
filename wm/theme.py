@@ -347,12 +347,14 @@ def _apply_round_style(root, style, scale):
         style.element_create("RndCombo.arrow", "image", _arrow_img("normal"),
                              ("active", _arrow_img("active")),
                              ("pressed", _arrow_img("pressed")), sticky="")
-        # 箭头挪进 field 右缘：clam 原布局把 Combobox.downarrow 放在
-        # field 外面（side=right 的独立元素），自带一块底色，看起来
-        # 像框外挂了个箭头。保持 field/textarea 元素不变（readonly
-        # 值变空白的坑只在换 field 元素时触发），只重排箭头位置。
+        # 设计稿 sel-ct：白底 1px 浅边 7px 圆角、聚焦不变色。field 换成
+        # 圆角贴图（readonly+focus 下值显示正常，探针 tools/_probe_combo_field.py
+        # 实测——旧「readonly 空白」实为 fg 映射问题，已由 foreground map 修复）。
+        # 箭头同时挪进 field 右缘（clam 原布局箭头是框外独立元素）。
+        elem("RndCombo.fld", CLR_INPUT, disabled=CLR_BORDER_LT,
+             outline=CLR_BORDER)
         style.layout("TCombobox", [
-            ("Combobox.field", {"sticky": "nswe", "children": [
+            ("RndCombo.fld", {"sticky": "nswe", "children": [
                 ("Combobox.padding", {"sticky": "nswe", "children": [
                     ("RndCombo.arrow", {"side": "right", "sticky": ""}),
                     ("Combobox.textarea", {"sticky": "nswe"}),
@@ -486,12 +488,11 @@ def apply_theme(root, scale=1.0):
     style.map("TEntry", bordercolor=[("focus", CLR_ACCENT)])
     cfg("Ph.TEntry", foreground=CLR_MUTED)
 
-    cfg("TCombobox", padding=s(4), fieldbackground=CLR_INPUT, background=CLR_INPUT,
+    cfg("TCombobox", padding=(s(6), s(1)), fieldbackground=CLR_INPUT, background=CLR_INPUT,
         foreground=CLR_TEXT, arrowcolor=CLR_MUTED, bordercolor=CLR_BORDER,
         lightcolor=CLR_BORDER, darkcolor=CLR_BORDER)
     style.map("TCombobox",
               fieldbackground=[("readonly", CLR_INPUT), ("disabled", CLR_BORDER_LT)],
-              bordercolor=[("focus", CLR_ACCENT), ("hover", CLR_SB)],
               # clam 主题默认给 readonly+focus 状态的 fg 是白色：弹层关闭
               # 不选择时焦点留在下拉框上，就会「白字白底变空白」——
               # 显式映射回正常文字色
