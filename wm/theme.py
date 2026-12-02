@@ -228,6 +228,15 @@ def _apply_round_style(root, style, scale):
             ]})
         ]})
     ])
+    # 地址展示框（设计稿 .addr：浅灰底圆角，只读展示本机地址 / 手机地址）
+    elem("RndAddr.field", CLR_BG, outline=CLR_BORDER, thin=True)
+    style.layout("Addr.TEntry", [
+        ("RndAddr.field", {"sticky": "nsew", "children": [
+            ("Entry.padding", {"sticky": "nsew", "children": [
+                ("Entry.textarea", {"sticky": "nsew"})
+            ]})
+        ]})
+    ])
     # 占位符输入框：与 TEntry 同布局，仅文字变灰（ttk 样式名层级继承，
     # "Ph.TEntry" 自动继承 "TEntry" 的配置，这里只显式拷贝布局兜底）
     try:

@@ -3499,8 +3499,8 @@ try:
     check("客户端时 ① 提示引导「先断开 / 回到本机」",
           "断开 / 回到本机" in dlg.lbl_host_msg.cget("text")
           and "客户端" in dlg.lbl_host_msg.cget("text"), dlg.lbl_host_msg.cget("text"))
-    check("「当前角色」标签在 ② 上（客户端）",
-          dlg.cli_badge.cget("text") == "当前角色"
+    check("角色角标在 ② 上（客户端，v1.47.15 改为角色文案）",
+          str(dlg.cli_badge.cget("text")).startswith("● 已连接主机")
           and bool(dlg.cli_badge.winfo_ismapped()))
     dlg.var_port.set("8766")
     dlg.var_code.set("4321")
@@ -3513,8 +3513,8 @@ try:
     dlg.refresh()
     check("主机模式按钮恢复可点",
           str(dlg.btn_host.cget("state")) == "normal", dlg.btn_host.cget("state"))
-    check("切主机后「当前角色」标签移到 ①",
-          dlg.host_badge.cget("text") == "当前角色"
+    check("切主机后角色角标移到 ①（正在共享）",
+          dlg.host_badge.cget("text") == "● 正在共享（主机）"
           and not bool(dlg.cli_badge.winfo_ismapped()))
     # 主机状态去连别人：也要先问
     _orig_conn = app.connect_lan
@@ -3615,7 +3615,7 @@ try:
           hasattr(dlg2, "canvas") and hasattr(dlg2, "vsb") and hasattr(dlg2, "body"))
     check("局域网窗口有「手机访问」区块",
           all(hasattr(dlg2, x) for x in
-              ("lbl_phone_url", "lbl_qr", "lbl_phone_sessions", "lbl_phone_msg")))
+              ("var_phone_url", "lbl_qr", "lbl_phone_sessions", "lbl_phone_msg")))
     check("手机访问地址格式正确（http://IP:端口/m）",
           dlg2._phone_url().startswith("http://") and dlg2._phone_url().endswith("/m"),
           dlg2._phone_url())

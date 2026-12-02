@@ -5853,7 +5853,8 @@ class App(object):
         # ================================================== 局域网共享
         # 原独立「局域网共享」窗口整体并入（主机 / 连接主机 / 手机访问三卡片，
         # 自带滚动；app.lan_dlg 指向面板，轮询刷新通道照旧）
-        pf = _page("lan")
+        pf = _page("lan", "局域网共享",
+                   "多台电脑共用同一份数据 · 适合同一局域网内的仓库")
         from .lanui import LanPanel
         lan_panel = LanPanel(pf, self, standalone=False)
         lan_panel.pack(fill="both", expand=True)
