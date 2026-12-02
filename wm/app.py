@@ -5097,6 +5097,53 @@ class App(object):
                           else int(4 * s)), int(2 * s)))
             return f
 
+        def ph_entry(parent, textvariable, placeholder="", width=None,
+                     font_size=9):
+            """圆角 ttk.Entry + 灰色占位文字（设计稿的扁平输入框）。
+
+            占位文字真实插入在输入框里（灰字 Ph.TEntry），聚焦时清掉。
+            """
+            ent = ttk.Entry(parent, textvariable=textvariable, width=width,
+                            font=(fam, font_size))
+
+            def show_ph():
+                ent._showing_ph = True      # 挡住 trace 回环
+                ent.configure(style="Ph.TEntry")
+                ent.delete(0, "end")
+                ent.insert(0, placeholder)
+
+            def upd(*_a):
+                if getattr(ent, "_showing_ph", False):
+                    return          # 正在显示占位（含 show_ph 触发的 trace）
+                if ent is ent.focus_get():
+                    return          # 聚焦状态交给 FocusIn/FocusOut 处理
+                if textvariable.get():
+                    ent.configure(style="TEntry")
+                else:
+                    show_ph()
+
+            def on_focus_in(_e=None):
+                if getattr(ent, "_showing_ph", False):
+                    ent._showing_ph = False
+                    ent.delete(0, "end")
+                    ent.configure(style="TEntry")
+
+            def on_focus_out(_e=None):
+                if not textvariable.get():
+                    ent._showing_ph = True
+                    show_ph()
+                    ent._showing_ph = True
+
+            ent.bind("<FocusIn>", on_focus_in)
+            ent.bind("<FocusOut>", on_focus_out)
+            # 占位期间用户键盘输入：先清占位再让字符进来（Key 先于插入）
+            ent.bind("<Key>", on_focus_in, add="+")
+            textvariable.trace_add("write", upd)
+            if not textvariable.get():
+                ent._showing_ph = True
+                show_ph()
+            return ent
+
         def kbd_chip(parent, text):
             """键帽（设计稿 .kbd2）：浅底 + 描边 + 底边加粗 + 等宽字体。"""
             f = tk.Frame(parent, bg=CLR_BG,
@@ -5115,19 +5162,17 @@ class App(object):
                                            or UI_THEME))
         ctl = srow(inner, "主题", "浅色适合白天，深色适合夜间或弱光环境")
         for val, txt in (("light", "浅色"), ("dark", "深色")):
-            tk.Radiobutton(ctl, text=txt, value=val, variable=var_theme,
-                           bg=CLR_CARD, fg=CLR_TEXT, selectcolor=CLR_INPUT,
-                           activebackground=CLR_CARD, highlightthickness=0,
-                           font=(fam, 9)).pack(side="left", padx=(0, int(14 * s)))
+            ttk.Radiobutton(ctl, text=txt, value=val, variable=var_theme,
+                            style="Card.TRadiobutton").pack(
+                side="left", padx=(0, int(14 * s)))
         hline(inner)
         var_font = tk.StringVar(
             value=str(float(self.settings.get("font_scale", 1.0) or 1.0)))
         ctl = srow(inner, "字体大小", "按屏幕分辨率选择合适的字号")
         for txt, val in FONT_SCALES:
-            tk.Radiobutton(ctl, text=txt, value=str(val), variable=var_font,
-                           bg=CLR_CARD, fg=CLR_TEXT, selectcolor=CLR_INPUT,
-                           activebackground=CLR_CARD, highlightthickness=0,
-                           font=(fam, 9)).pack(side="left", padx=(0, int(14 * s)))
+            ttk.Radiobutton(ctl, text=txt, value=str(val), variable=var_font,
+                            style="Card.TRadiobutton").pack(
+                side="left", padx=(0, int(14 * s)))
         hline(inner)
 
         def apply_look():
@@ -5153,9 +5198,8 @@ class App(object):
 
         var_colren.trace_add("write", save_colren)
         ctl = srow(inner, "允许手动更改列标题", "右键点表头改名，留空恢复默认")
-        tk.Checkbutton(ctl, variable=var_colren, bg=CLR_CARD, fg=CLR_TEXT,
-                       selectcolor=CLR_INPUT, activebackground=CLR_CARD,
-                       highlightthickness=0, font=(fam, 9)).pack(side="left")
+        ttk.Checkbutton(ctl, variable=var_colren,
+                        style="Card.TCheckbutton").pack(side="left")
         hline(inner)
         hint(inner, "改过的标题按仓库保存：新建仓库也可以按自己的记录习惯改名。")
 
@@ -5167,19 +5211,16 @@ class App(object):
         except Exception:
             pass
         ctl = srow(inner, "显示详情面板", "表格下方，选中行即可看完整信息")
-        tk.Checkbutton(ctl, variable=self.var_show_detail, bg=CLR_CARD,
-                       fg=CLR_TEXT, selectcolor=CLR_INPUT,
-                       activebackground=CLR_CARD, highlightthickness=0,
-                       font=(fam, 9),
-                       command=self._toggle_detail).pack(side="left")
+        ttk.Checkbutton(ctl, variable=self.var_show_detail,
+                        style="Card.TCheckbutton",
+                        command=self._toggle_detail).pack(side="left")
         hline(inner)
         var_zebra = tk.BooleanVar(value=self._zebra_on())
         ctl = srow(inner, "斑马纹", "隔行浅色底，长列表更容易对齐行")
-        tk.Checkbutton(ctl, variable=var_zebra, bg=CLR_CARD, fg=CLR_TEXT,
-                       selectcolor=CLR_INPUT, activebackground=CLR_CARD,
-                       highlightthickness=0, font=(fam, 9),
-                       command=lambda: self.set_zebra(var_zebra.get())
-                       ).pack(side="left")
+        ttk.Checkbutton(ctl, variable=var_zebra,
+                        style="Card.TCheckbutton",
+                        command=lambda: self.set_zebra(var_zebra.get())
+                        ).pack(side="left")
         hline(inner)
         var_anim = tk.BooleanVar(
             value=bool(self.settings.get("toggle_anim", True)))
@@ -5192,9 +5233,8 @@ class App(object):
 
         var_anim.trace_add("write", save_anim)
         ctl = srow(inner, "开关动效", "编辑弹窗里的上架开关滑动动画")
-        tk.Checkbutton(ctl, variable=var_anim, bg=CLR_CARD, fg=CLR_TEXT,
-                       selectcolor=CLR_INPUT, activebackground=CLR_CARD,
-                       highlightthickness=0, font=(fam, 9)).pack(side="left")
+        ttk.Checkbutton(ctl, variable=var_anim,
+                        style="Card.TCheckbutton").pack(side="left")
         hline(inner)
         hint(inner, "关掉后拨动开关瞬间切换，低配电脑上更跟手。")
 
@@ -5211,14 +5251,11 @@ class App(object):
         for i, k in enumerate(FIELD_KEYS):
             cv_ = tk.BooleanVar(value=k in self.visible_cols)
             col_vars[k] = cv_
-            tk.Checkbutton(grid, text=FIELD_LABEL[k], variable=cv_,
-                           bg=CLR_CARD, fg=CLR_TEXT, selectcolor=CLR_INPUT,
-                           activebackground=CLR_CARD, highlightthickness=0,
-                           font=(fam, 9),
-                           anchor="w",
-                           command=lambda kk=k, vv=cv_: on_col(kk, vv)
-                           ).grid(row=i // 5, column=i % 5, sticky="w",
-                                  padx=(0, int(18 * s)), pady=int(3 * s))
+            ttk.Checkbutton(grid, text=FIELD_LABEL[k], variable=cv_,
+                            style="Card.TCheckbutton",
+                            command=lambda kk=k, vv=cv_: on_col(kk, vv)
+                            ).grid(row=i // 5, column=i % 5, sticky="w",
+                                   padx=(0, int(18 * s)), pady=int(3 * s))
 
         def all_cols():
             self.visible_cols = list(FIELD_KEYS)
@@ -5411,17 +5448,15 @@ class App(object):
                                           or "last"))
         ctl = srow(inner, "启动时打开")
         for val, txt in (("last", "记住上次的页面"), ("home", "库存列表")):
-            tk.Radiobutton(ctl, text=txt, value=val, variable=var_page,
-                           bg=CLR_CARD, fg=CLR_TEXT, selectcolor=CLR_INPUT,
-                           activebackground=CLR_CARD, highlightthickness=0,
-                           font=(fam, 9)).pack(side="left", padx=(0, int(14 * s)))
+            ttk.Radiobutton(ctl, text=txt, value=val, variable=var_page,
+                            style="Card.TRadiobutton").pack(
+                side="left", padx=(0, int(14 * s)))
         hline(inner)
         var_maxed = tk.BooleanVar(
             value=bool(self.settings.get("start_maximized", False)))
         ctl = srow(inner, "启动时窗口最大化")
-        tk.Checkbutton(ctl, variable=var_maxed, bg=CLR_CARD, fg=CLR_TEXT,
-                       selectcolor=CLR_INPUT, activebackground=CLR_CARD,
-                       highlightthickness=0, font=(fam, 9)).pack(side="left")
+        ttk.Checkbutton(ctl, variable=var_maxed,
+                        style="Card.TCheckbutton").pack(side="left")
         hline(inner)
         hint(inner, "启动行为在下次打开程序时生效")
 
@@ -5448,15 +5483,16 @@ class App(object):
             value=str(self.settings.get("default_dir") or ""))
 
         def save_dir():
-            self.settings["default_dir"] = var_dir.get().strip()
+            val = var_dir.get().strip()
+            if getattr(ent, "_showing_ph", False):
+                val = ""            # 占位文字不算真实目录
+            self.settings["default_dir"] = val
             self.settings["remember_dir"] = bool(var_remember.get())
             self._save_settings()
 
         ctl = srow(inner, "固定目录", "留空则使用上次使用的文件夹")
-        ent = tk.Entry(ctl, textvariable=var_dir, width=26, font=(fam, 9),
-                       bg=CLR_INPUT, fg=CLR_TEXT,
-                       relief="solid", bd=1, highlightthickness=0)
-        ent.pack(side="left", ipady=int(3 * s))
+        ent = ph_entry(ctl, var_dir, "选择文件夹…", width=26)
+        ent.pack(side="left")
 
         def pick_default():
             d = filedialog.askdirectory(parent=win, title="选择默认文件夹",
@@ -5478,10 +5514,9 @@ class App(object):
                    command=clear_default).pack(side="left", padx=(int(8 * s), 0))
         hline(inner)
         ctl = srow(inner, "记住上次使用的文件夹", "优先于固定目录")
-        tk.Checkbutton(ctl, variable=var_remember, bg=CLR_CARD, fg=CLR_TEXT,
-                       selectcolor=CLR_INPUT, activebackground=CLR_CARD,
-                       highlightthickness=0, font=(fam, 9),
-                       command=save_dir).pack(side="left")
+        ttk.Checkbutton(ctl, variable=var_remember,
+                        style="Card.TCheckbutton",
+                        command=save_dir).pack(side="left")
         ent.bind("<FocusOut>", lambda e=None: save_dir())
 
         # ================================================== 编号规则
@@ -5510,10 +5545,8 @@ class App(object):
             lbl_sample.configure(text=sample())
 
         ctl = srow(inner, "前缀与位数", "例如 WL-00001")
-        ent_pf = tk.Entry(ctl, textvariable=var_pf, width=8, font=(fam, 10),
-                          bg=CLR_INPUT, fg=CLR_TEXT, relief="solid", bd=1,
-                          highlightthickness=0)
-        ent_pf.pack(side="left", ipady=int(3 * s), padx=(0, int(10 * s)))
+        ent_pf = ttk.Entry(ctl, textvariable=var_pf, width=8, font=(fam, 9))
+        ent_pf.pack(side="left", padx=(0, int(10 * s)))
         tk.Label(ctl, text="位数", bg=CLR_CARD, fg=CLR_MUTED,
                  font=(fam, 9)).pack(side="left", padx=(0, int(6 * s)))
         ttk.Spinbox(ctl, from_=3, to=8, width=4, textvariable=var_dg,
@@ -5588,16 +5621,14 @@ class App(object):
 
         inner = card(pf, "自动备份", "每次打开程序时检查：到了备份周期就静默备份一份，无需手动操作", icon="✦")
         ctl = srow(inner, "开启自动备份", "备份到数据文件夹的 backups 目录")
-        tk.Checkbutton(ctl, variable=var_ab, bg=CLR_CARD, fg=CLR_TEXT,
-                       selectcolor=CLR_INPUT, activebackground=CLR_CARD,
-                       highlightthickness=0, font=(fam, 9)).pack(side="left")
+        ttk.Checkbutton(ctl, variable=var_ab,
+                        style="Card.TCheckbutton").pack(side="left")
         hline(inner)
         ctl = srow(inner, "备份频率与保留份数")
         for val, txt in (("daily", "每天"), ("weekly", "每周")):
-            tk.Radiobutton(ctl, text=txt, value=val, variable=var_abf,
-                           bg=CLR_CARD, fg=CLR_TEXT, selectcolor=CLR_INPUT,
-                           activebackground=CLR_CARD, highlightthickness=0,
-                           font=(fam, 9)).pack(side="left", padx=(0, int(10 * s)))
+            ttk.Radiobutton(ctl, text=txt, value=val, variable=var_abf,
+                            style="Card.TRadiobutton").pack(
+                side="left", padx=(0, int(10 * s)))
         tk.Label(ctl, text="保留最近", bg=CLR_CARD, fg=CLR_MUTED,
                  font=(fam, 9)).pack(side="left", padx=(int(6 * s), int(4 * s)))
         ttk.Spinbox(ctl, from_=1, to=50, width=4, textvariable=var_abk,
@@ -5709,9 +5740,8 @@ class App(object):
 
         var_boot.trace_add("write", save_boot)
         ctl = srow(inner, "开机时自动启动", "登录 Windows 后自动打开仓管家")
-        tk.Checkbutton(ctl, variable=var_boot, bg=CLR_CARD, fg=CLR_TEXT,
-                       selectcolor=CLR_INPUT, activebackground=CLR_CARD,
-                       highlightthickness=0, font=(fam, 9)).pack(side="left")
+        ttk.Checkbutton(ctl, variable=var_boot,
+                        style="Card.TCheckbutton").pack(side="left")
         hline(inner)
         var_tray_min = tk.BooleanVar(
             value=bool(self.settings.get("min_to_tray", False)))
@@ -5723,9 +5753,8 @@ class App(object):
 
         var_tray_min.trace_add("write", save_tray_min)
         ctl = srow(inner, "最小化时隐藏到托盘", "不在任务栏占位置")
-        tk.Checkbutton(ctl, variable=var_tray_min, bg=CLR_CARD, fg=CLR_TEXT,
-                       selectcolor=CLR_INPUT, activebackground=CLR_CARD,
-                       highlightthickness=0, font=(fam, 9)).pack(side="left")
+        ttk.Checkbutton(ctl, variable=var_tray_min,
+                        style="Card.TCheckbutton").pack(side="left")
         hline(inner)
         var_tray_close = tk.BooleanVar(
             value=bool(self.settings.get("close_to_tray", False)))
@@ -5737,9 +5766,8 @@ class App(object):
 
         var_tray_close.trace_add("write", save_tray_close)
         ctl = srow(inner, "点关闭按钮时最小化到托盘", "共享服务继续运行")
-        tk.Checkbutton(ctl, variable=var_tray_close, bg=CLR_CARD, fg=CLR_TEXT,
-                       selectcolor=CLR_INPUT, activebackground=CLR_CARD,
-                       highlightthickness=0, font=(fam, 9)).pack(side="left")
+        ttk.Checkbutton(ctl, variable=var_tray_close,
+                        style="Card.TCheckbutton").pack(side="left")
         hline(inner)
         hint(inner, "开启后右下角托盘会出现图标：左键单击显示窗口，右键可打开设置或真正退出。"
                     "局域网共享、手机访问在托盘状态下照常工作。")
@@ -5792,9 +5820,8 @@ class App(object):
                      "共享服务用的端口；被别的软件占用导致开不了共享时改这里", icon="⚙")
         ctl = srow(inner, "端口", "默认 %d，范围 1024–65535" % DEFAULT_PORT)
         var_port = tk.StringVar(value=str(self.lan_cfg.get("port") or DEFAULT_PORT))
-        tk.Entry(ctl, textvariable=var_port, width=8, font=(fam, 10),
-                 bg=CLR_INPUT, fg=CLR_TEXT, relief="solid", bd=1,
-                 highlightthickness=0).pack(side="left", ipady=int(3 * s))
+        ttk.Entry(ctl, textvariable=var_port, width=8,
+                  font=(fam, 9)).pack(side="left")
 
         def save_port():
             try:

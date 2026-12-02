@@ -228,8 +228,128 @@ def _apply_round_style(root, style, scale):
             ]})
         ]})
     ])
-    # 下拉框保持系统原生：clam 下 readonly Combobox 换 layout 元素会导致
-    # 值文字不绘制（实测空白），圆角收益不抵功能回归，故不改造下拉。
+    # 占位符输入框：与 TEntry 同布局，仅文字变灰（ttk 样式名层级继承，
+    # "Ph.TEntry" 自动继承 "TEntry" 的配置，这里只显式拷贝布局兜底）
+    try:
+        style.layout("Ph.TEntry", style.layout("TEntry"))
+    except tk.TclError:
+        pass
+
+    # ---- 单选/复选指示器：设计稿样式（蓝色圆点 / 蓝底白勾） ----
+    # 同按钮贴图的道理：不依赖 PNG alpha，四角直接填父容器底色。
+    def _mk_photo(im):
+        buf = io.BytesIO()
+        im.save(buf, "PNG")
+        ph = tk.PhotoImage(data=base64.b64encode(buf.getvalue()).decode(
+            "ascii"), master=root)
+        _ROUND_IMAGES.append(ph)
+        return ph
+
+    isz = max(13, int(round(15 * f)))
+    iss = 4
+    IW = isz * iss
+
+    def _ind_img(kind, state, parent_bg):
+        im = Image.new("RGB", (IW, IW), parent_bg)
+        d = ImageDraw.Draw(im)
+        if kind == "radio":
+            if state == "on":
+                d.ellipse([1, 1, IW - 2, IW - 2], fill=CLR_ACCENT)
+                c = IW / 2.0
+                r = IW * 0.17
+                d.ellipse([c - r, c - r, c + r, c + r], fill="#FFFFFF")
+            else:
+                oc = CLR_SB if state == "hover" else CLR_BORDER
+                d.ellipse([1, 1, IW - 2, IW - 2], fill=CLR_INPUT,
+                          outline=oc, width=iss)
+        else:
+            rr = IW * 0.26
+            if state == "on":
+                d.rounded_rectangle([1, 1, IW - 2, IW - 2], radius=rr,
+                                    fill=CLR_ACCENT)
+                lw = max(2, int(IW * 0.11))
+                d.line([(IW * 0.24, IW * 0.52), (IW * 0.42, IW * 0.70),
+                        (IW * 0.77, IW * 0.30)],
+                       fill="#FFFFFF", width=lw, joint="curve")
+            else:
+                oc = CLR_SB if state == "hover" else CLR_BORDER
+                d.rounded_rectangle([1, 1, IW - 2, IW - 2], radius=rr,
+                                    fill=CLR_INPUT, outline=oc, width=iss)
+        return _mk_photo(im.resize((isz, isz), Image.LANCZOS))
+
+    def ind_elem(name, kind, parent_bg):
+        try:
+            style.element_create(
+                name, "image",
+                _ind_img(kind, "off", parent_bg),
+                ("hover", _ind_img(kind, "hover", parent_bg)),
+                ("selected", _ind_img(kind, "on", parent_bg)),
+                ("disabled", _ind_img(kind, "off", parent_bg)),
+                sticky="")
+        except tk.TclError:
+            pass
+
+    def swap_indicator(style_name, ename, suffix=".indicator"):
+        """把 clam 布局里的 *.indicator 换成自定义图片元素，其余结构不动。
+
+        layout 节点形如 (元素名, opts)，opts["children"] 是下层节点列表。
+        """
+        try:
+            lay = style.layout(style_name)
+        except tk.TclError:
+            return
+
+        def fix(node):
+            # 单个节点：(元素名, opts)
+            if (isinstance(node, (list, tuple)) and len(node) == 2
+                    and isinstance(node[0], str)):
+                name, opts = node
+                if name.endswith(suffix):
+                    name = ename
+                if isinstance(opts, dict) and opts.get("children"):
+                    opts = dict(opts)
+                    opts["children"] = [fix(c) for c in opts["children"]]
+                return (name, opts)
+            # 节点列表
+            if isinstance(node, (list, tuple)):
+                return [fix(x) for x in node]
+            return node
+
+        style.layout(style_name, fix(lay))
+
+    ind_elem("RndRadioC.ind", "radio", CLR_CARD)
+    ind_elem("RndCheckC.ind", "check", CLR_CARD)
+    ind_elem("RndRadioB.ind", "radio", CLR_BG)
+    ind_elem("RndCheckB.ind", "check", CLR_BG)
+    swap_indicator("Card.TRadiobutton", "RndRadioC.ind")
+    swap_indicator("Card.TCheckbutton", "RndCheckC.ind")
+    swap_indicator("TRadiobutton", "RndRadioB.ind")
+    swap_indicator("TCheckbutton", "RndCheckB.ind")
+
+    # ---- 下拉箭头：小灰色尖角（设计稿样式） ----
+    # 只换 downarrow 箭头元素、不动 field 布局——之前实测整换 field 会让
+    # readonly Combobox 值文字变空白，箭头替换没有这个坑。
+    asz = max(11, int(round(13 * f)))
+    aW = asz * iss
+
+    def _arrow_img(state):
+        im = Image.new("RGB", (aW, aW), CLR_INPUT)
+        d = ImageDraw.Draw(im)
+        col = CLR_TEXT if state in ("pressed", "active") else CLR_MUTED
+        ym = aW * 0.47
+        d.line([(aW * 0.22, ym - aW * 0.10),
+                (aW / 2.0, ym + aW * 0.10),
+                (aW * 0.78, ym - aW * 0.10)],
+               fill=col, width=max(2, int(aW * 0.10)), joint="curve")
+        return _mk_photo(im.resize((asz, asz), Image.LANCZOS))
+
+    try:
+        style.element_create("RndCombo.arrow", "image", _arrow_img("normal"),
+                             ("active", _arrow_img("active")),
+                             ("pressed", _arrow_img("pressed")), sticky="")
+        swap_indicator("TCombobox", "RndCombo.arrow", suffix="Combobox.downarrow")
+    except tk.TclError:
+        pass
 
 
 def apply_theme(root, scale=1.0):
@@ -323,6 +443,7 @@ def apply_theme(root, scale=1.0):
         bordercolor=CLR_BORDER, lightcolor=CLR_BORDER, darkcolor=CLR_BORDER,
         insertcolor=CLR_ACCENT)
     style.map("TEntry", bordercolor=[("focus", CLR_ACCENT)])
+    cfg("Ph.TEntry", foreground=CLR_MUTED)
 
     cfg("TCombobox", padding=s(4), fieldbackground=CLR_INPUT, background=CLR_INPUT,
         foreground=CLR_TEXT, arrowcolor=CLR_MUTED, bordercolor=CLR_BORDER,
