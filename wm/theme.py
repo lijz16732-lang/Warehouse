@@ -259,7 +259,7 @@ def _apply_round_style(root, style, scale):
                 r = IW * 0.17
                 d.ellipse([c - r, c - r, c + r, c + r], fill="#FFFFFF")
             else:
-                oc = CLR_SB if state == "hover" else CLR_BORDER
+                oc = CLR_MUTED if state == "hover" else CLR_BORDER
                 d.ellipse([1, 1, IW - 2, IW - 2], fill=CLR_INPUT,
                           outline=oc, width=iss)
         else:
@@ -272,19 +272,29 @@ def _apply_round_style(root, style, scale):
                         (IW * 0.77, IW * 0.30)],
                        fill="#FFFFFF", width=lw, joint="curve")
             else:
-                oc = CLR_SB if state == "hover" else CLR_BORDER
+                oc = CLR_MUTED if state == "hover" else CLR_BORDER
                 d.rounded_rectangle([1, 1, IW - 2, IW - 2], radius=rr,
                                     fill=CLR_INPUT, outline=oc, width=iss)
         return _mk_photo(im.resize((isz, isz), Image.LANCZOS))
 
     def ind_elem(name, kind, parent_bg):
+        on = _ind_img(kind, "on", parent_bg)
+        hv = _ind_img(kind, "hover", parent_bg)
+        off = _ind_img(kind, "off", parent_bg)
         try:
+            # 注意：ttk image 元素的 stateSpec 按“最具体匹配”取图，
+            # hover+selected 同时成立时 ("hover",) 与 ("selected",) 权重
+            # 相同会平局误选，必须显式给出组合态且放在前面。
             style.element_create(
                 name, "image",
-                _ind_img(kind, "off", parent_bg),
-                ("hover", _ind_img(kind, "hover", parent_bg)),
-                ("selected", _ind_img(kind, "on", parent_bg)),
-                ("disabled", _ind_img(kind, "off", parent_bg)),
+                off,
+                ("hover selected", on),
+                ("pressed selected", on),
+                ("disabled selected", on),
+                ("selected", on),
+                ("hover", hv),
+                ("pressed", hv),
+                ("disabled", off),
                 sticky="")
         except tk.TclError:
             pass
