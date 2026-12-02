@@ -13,13 +13,42 @@ try:
 except ImportError:          # 二维码库缺失时只显示文字地址，不影响其他功能
     segno = None
 
-from .constants import (CLR_ACCENT, guard_combobox, CLR_BG, CLR_BORDER, CLR_CARD, CLR_DANGER,
+from .constants import (CLR_ACCENT, guard_combobox, CLR_BG, CLR_BORDER,
+                        CLR_BORDER_LT, CLR_CARD, CLR_DANGER, CLR_HEAD_FG,
                         CLR_INPUT, CLR_MUTED, CLR_OK, CLR_TEXT, CLR_WARN,
-                        apply_window_icon, center_window)
+                        CLR_ACCENT_LT, apply_window_icon, center_window)
 from .lan import DEFAULT_PORT, local_ips
 
 ROTATE_LABEL = {"off": "不自动更换", "daily": "每天换一次", "weekly": "每周换一次"}
 ROTATE_KEY = {v: k for k, v in ROTATE_LABEL.items()}
+
+
+def _roundrect(cv, x0, y0, x1, y1, r, fill, outline, tag):
+    """在 Canvas 上画圆角矩形（填充+描边），返回 item id 列表。"""
+    it = []
+    it.append(cv.create_rectangle(x0 + r, y0, x1 - r, y1,
+                                  fill=fill, outline="", tags=tag))
+    it.append(cv.create_rectangle(x0, y0 + r, x1, y1 - r,
+                                  fill=fill, outline="", tags=tag))
+    for ox, oy in ((x0, y0), (x1 - 2 * r, y0),
+                   (x0, y1 - 2 * r), (x1 - 2 * r, y1 - 2 * r)):
+        it.append(cv.create_oval(ox, oy, ox + 2 * r, oy + 2 * r,
+                                 fill=fill, outline="", tags=tag))
+    it.append(cv.create_line(x0 + r, y0, x1 - r, y0,
+                             fill=outline, tags=tag))
+    it.append(cv.create_line(x0 + r, y1, x1 - r, y1,
+                             fill=outline, tags=tag))
+    it.append(cv.create_line(x0, y0 + r, x0, y1 - r,
+                             fill=outline, tags=tag))
+    it.append(cv.create_line(x1, y0 + r, x1, y1 - r,
+                             fill=outline, tags=tag))
+    for ox, oy, st in ((x0, y0, 90), (x1 - 2 * r, y0, 0),
+                       (x0, y1 - 2 * r, 180),
+                       (x1 - 2 * r, y1 - 2 * r, 270)):
+        it.append(cv.create_arc(ox, oy, ox + 2 * r, oy + 2 * r,
+                                start=st, extent=90, style="arc",
+                                outline=outline, tags=tag))
+    return it
 
 
 class LanPanel(tk.Frame):
@@ -55,35 +84,133 @@ class LanPanel(tk.Frame):
         self.refresh()
 
     # ------------------------------------------------------------ UI
-    def _card(self, title, subtitle="", parent=None):
-        card = tk.Frame(parent if parent is not None else self, bg=CLR_CARD,
-                        highlightbackground=CLR_BORDER, highlightthickness=1)
-        card.pack(fill="x", padx=12, pady=(8, 0))
-        head = tk.Frame(card, bg=CLR_CARD)
-        head.pack(fill="x", padx=14, pady=(10, 0))
-        tk.Label(head, text=title, bg=CLR_CARD, fg=CLR_TEXT,
-                 font=(self.fam, 11, "bold")).pack(side="left")
-        # 当前正在使用的那一区，右上角挂一个高亮小标签
-        card.badge = tk.Label(head, text="", bg=CLR_OK, fg="#FFFFFF",
-                              font=(self.fam, 8))
+    def _s(self):
+        return getattr(self.app, "ui_scale", 1.0)
+
+    def _card2(self, title, subtitle=None, icon=None, parent=None):
+        """设计稿圆角卡片：Canvas 圆角 + 图标 + 标题 + 灰色说明 + 内容区。
+
+        返回 wrap；wrap.inner 内容区、wrap.badge 右上角角色角标。
+        """
+        s = self._s()
+        fam = self.fam
+        wrap = tk.Frame(parent if parent is not None else self.body, bg=CLR_BG)
+        wrap.pack(fill="x", padx=int(22 * s), pady=(0, int(15 * s)))
+        # pad 必须等于圆角半径：白色内容 Frame 是方角的，贴边会盖住圆弧
+        pad = int(11 * s)
+        # 初始高度必须 > 2*pad，否则嵌入窗口不映射 → 布局死锁（老坑）
+        cv = tk.Canvas(wrap, bg=CLR_BG, highlightthickness=0, bd=0,
+                       height=2 * pad + int(20 * s))
+        cv.pack(fill="x")
+        c = tk.Frame(cv, bg=CLR_CARD)
+        _win = cv.create_window(pad, pad, window=c, anchor="nw")
+
+        def _fit_width():
+            cw = cv.winfo_width()
+            if cw > int(8 * s):
+                cv.itemconfig(_win, width=cw - 2 * pad)
+
+        def _paint(_e=None):
+            w = c.winfo_width()
+            h = c.winfo_height()
+            if w < int(8 * s) or h < int(8 * s):
+                return
+            cv.configure(height=h + 2 * pad)
+            cv.delete("cardrim")
+            _roundrect(cv, 0, 0, w + 2 * pad - 1, h + 2 * pad - 1,
+                       pad, CLR_CARD, CLR_BORDER, "cardrim")
+            cv.tag_lower("cardrim")
+
+        cv.bind("<Configure>", lambda e: (_fit_width(), _paint()))
+        c.bind("<Configure>", _paint)
+
+        head = tk.Frame(c, bg=CLR_CARD)
+        head.pack(fill="x", padx=int(8 * s), pady=(int(9 * s), int(6 * s)))
+        badge = tk.Label(head, text="", bg=CLR_OK, fg="#FFFFFF",
+                         font=(fam, 8))
+        if icon:
+            tk.Label(head, text=icon, bg=CLR_ACCENT_LT, fg=CLR_ACCENT,
+                     font=(fam, 10, "bold"), width=2).pack(
+                side="left", padx=(0, int(10 * s)))
+        ht = tk.Frame(head, bg=CLR_CARD)
+        ht.pack(side="left", fill="x", expand=True)
+        tk.Label(ht, text=title, bg=CLR_CARD, fg=CLR_HEAD_FG,
+                 font=(fam, 11, "bold")).pack(anchor="w")
         if subtitle:
-            tk.Label(card, text=subtitle, bg=CLR_CARD, fg=CLR_MUTED,
-                     font=(self.fam, 8), justify="left").pack(anchor="w", padx=14,
-                                                              pady=(2, 6))
-        return card
+            tk.Label(ht, text=subtitle, bg=CLR_CARD, fg=CLR_MUTED,
+                     font=(fam, 8), justify="left", anchor="w",
+                     wraplength=int(560 * s)).pack(anchor="w",
+                                                   pady=(int(4 * s), 0))
+        tk.Frame(c, bg=CLR_BORDER, height=1).pack(fill="x")
+        inner = tk.Frame(c, bg=CLR_CARD)
+        inner.pack(fill="x", padx=int(16 * s), pady=(int(8 * s), int(14 * s)))
+        wrap.inner = inner
+        wrap.badge = badge
+        return wrap
+
+    def _srow(self, parent, title, desc=None, st=False, dyn=False):
+        """设计稿的设置行：左「标题 + 灰色说明」，右控件区。
+
+        st=True 时控件整行放标题下方（设计稿 .row.st）；
+        dyn=True 时说明文字常驻（可为空），挂到返回值的 desc_lbl 供刷新更新。
+        """
+        s = self._s()
+        fam = self.fam
+        row = tk.Frame(parent, bg=CLR_CARD)
+        row.pack(fill="x", pady=(int(10 * s), int(10 * s)))
+        ctl = tk.Frame(row, bg=CLR_CARD)
+        if st:
+            tk.Label(row, text=title, bg=CLR_CARD, fg=CLR_TEXT,
+                     font=(fam, 10)).pack(anchor="w")
+            ctl.pack(fill="x", pady=(int(6 * s), 0))
+            return ctl
+        lab = tk.Frame(row, bg=CLR_CARD)
+        lab.pack(side="left", fill="both", expand=True)
+        tk.Label(lab, text=title, bg=CLR_CARD, fg=CLR_TEXT,
+                 font=(fam, 10)).pack(anchor="w")
+        d = tk.Label(lab, text=desc or "", bg=CLR_CARD, fg=CLR_MUTED,
+                     font=(fam, 8), justify="left", anchor="w",
+                     wraplength=int(380 * s))
+        if desc or dyn:
+            d.pack(anchor="w", pady=(int(3 * s), 0))
+        ctl.pack(side="right", padx=(int(12 * s), 0))
+        ctl.desc_lbl = d
+        return ctl
+
+    def _hline(self, parent):
+        """设计稿行间的细分隔线。"""
+        tk.Frame(parent, bg=CLR_BORDER_LT, height=1).pack(fill="x")
+
+    def _addrbox(self, parent, var, width=18):
+        """设计稿 .addr：浅灰底圆角地址框（readonly ttk.Entry，可选中复制）。"""
+        s = self._s()
+        return ttk.Entry(parent, textvariable=var, state="readonly",
+                         style="Addr.TEntry", width=width,
+                         font=(self.fam, 9))
 
     def _build(self):
-        self._head = head = tk.Frame(self, bg=CLR_CARD, highlightbackground=CLR_BORDER,
-                                     highlightthickness=1)
-        head.pack(fill="x")
-        tk.Label(head, text="局域网共享", bg=CLR_CARD, fg=CLR_TEXT,
-                 font=(self.fam, 13, "bold")).pack(side="left", padx=(16, 8), pady=10)
-        self.lbl_state = tk.Label(head, text="", bg=CLR_ACCENT, fg="#FFFFFF",
-                                  font=(self.fam, 8))
-        self.lbl_state.pack(side="left", pady=12)
-        tk.Label(head, text="多台电脑共用同一份数据 · 适合同一局域网内的仓库",
-                 bg=CLR_CARD, fg=CLR_MUTED, font=(self.fam, 8)).pack(
-            side="right", padx=16)
+        s = self._s()
+        fam = self.fam
+        # 页头仅独立窗口形态需要；嵌入设置页时页面标题由设置窗口渲染
+        if self.standalone:
+            self._head = head = tk.Frame(self, bg=CLR_CARD,
+                                         highlightbackground=CLR_BORDER,
+                                         highlightthickness=1)
+            head.pack(fill="x")
+            tk.Label(head, text="局域网共享", bg=CLR_CARD, fg=CLR_TEXT,
+                     font=(fam, 13, "bold")).pack(side="left", padx=(16, 8),
+                                                  pady=10)
+            self.lbl_state = tk.Label(head, text="", bg=CLR_ACCENT,
+                                      fg="#FFFFFF", font=(fam, 8))
+            self.lbl_state.pack(side="left", pady=12)
+            tk.Label(head, text="多台电脑共用同一份数据 · 适合同一局域网内的仓库",
+                     bg=CLR_CARD, fg=CLR_MUTED, font=(fam, 8)).pack(
+                side="right", padx=16)
+        else:
+            # 嵌入模式：状态徽标不布局（角色由各卡片右上角角标表达），
+            # 保留属性以兼容既有刷新 / 测试引用
+            self.lbl_state = tk.Label(self, text="", bg=CLR_ACCENT,
+                                      fg="#FFFFFF", font=(fam, 8))
 
         # ---- 可滚动内容区（小屏时自动出滚动条，底部按钮永远可见）----
         area = tk.Frame(self, bg=CLR_BG)
@@ -99,77 +226,68 @@ class LanPanel(tk.Frame):
         self.canvas.bind("<Configure>", self._sync_scroll)
 
         # ---- ① 主机 ----
-        host = self._card(
-            "① 本机作为主机（数据放在这台电脑）",
-            "主机随时可以录入。其他电脑连上后默认只能查看 / 导出，\n"
-            "勾选「允许录入」后才可以新增、修改、出入库。", parent=self.body)
+        host = self._card2(
+            "本机作为主机（数据放在这台电脑）",
+            "主机随时可以录入。其他电脑连上后默认只能查看 / 导出，"
+            "勾选「允许录入」后才可以新增、修改、出入库。", icon="①")
         self.host_badge = host.badge
-        row = tk.Frame(host, bg=CLR_CARD)
-        row.pack(fill="x", padx=14, pady=(0, 6))
-        self.lbl_ips = tk.Label(row, text="", bg=CLR_CARD, fg=CLR_TEXT,
-                                font=(self.fam, 10, "bold"), anchor="w")
-        self.lbl_ips.pack(side="left")
-        self.btn_copy = ttk.Button(row, text="复制地址", style="Ghost.TButton", width=9,
-                                   command=self.copy_addr)
-        self.btn_copy.pack(side="right")
+        inner = host.inner
 
-        row2 = tk.Frame(host, bg=CLR_CARD)
-        row2.pack(fill="x", padx=14, pady=(0, 6))
-        tk.Label(row2, text="端口", bg=CLR_CARD, fg=CLR_MUTED,
-                 font=(self.fam, 9)).pack(side="left")
+        ctl = self._srow(inner, "本机地址", "其他电脑用这个地址连接")
+        self.var_ips = tk.StringVar()
+        self._addrbox(ctl, self.var_ips, width=16).pack(side="left")
+        self.btn_copy = ttk.Button(ctl, text="复制地址", style="Ghost.TButton",
+                                   width=9, command=self.copy_addr)
+        self.btn_copy.pack(side="left", padx=(int(8 * s), 0))
+        self._hline(inner)
+
+        ctl = self._srow(inner, "端口 / 连接码")
         self.var_port = tk.StringVar(value=str(DEFAULT_PORT))
-        tk.Entry(row2, textvariable=self.var_port, width=7, font=(self.fam, 9),
-                 bg=CLR_INPUT, fg=CLR_TEXT, insertbackground=CLR_ACCENT,
-                 relief="flat", highlightbackground=CLR_BORDER,
-                 highlightthickness=1).pack(side="left", padx=(4, 12), ipady=2)
-        tk.Label(row2, text="连接码", bg=CLR_CARD, fg=CLR_MUTED,
-                 font=(self.fam, 9)).pack(side="left")
+        ttk.Entry(ctl, textvariable=self.var_port, width=8,
+                  font=(fam, 9)).pack(side="left", ipady=int(2 * s))
         self.var_code = tk.StringVar()
-        tk.Entry(row2, textvariable=self.var_code, width=9, font=(self.fam, 9),
-                 bg=CLR_INPUT, fg=CLR_TEXT, insertbackground=CLR_ACCENT,
-                 relief="flat", highlightbackground=CLR_BORDER,
-                 highlightthickness=1).pack(side="left", padx=(4, 6), ipady=2)
-        self.btn_newcode = ttk.Button(row2, text="换一个", style="Ghost.TButton", width=7,
-                                      command=self.new_code)
-        self.btn_newcode.pack(side="left")
+        ttk.Entry(ctl, textvariable=self.var_code, width=12,
+                  font=(fam, 9)).pack(side="left", padx=(int(8 * s), 0),
+                                      ipady=int(2 * s))
+        self.btn_newcode = ttk.Button(ctl, text="换一个", style="Ghost.TButton",
+                                      width=7, command=self.new_code)
+        self.btn_newcode.pack(side="left", padx=(int(8 * s), 0))
+        self._hline(inner)
 
-        # 连接码定期自动更换（防止码长期不变）
-        row_rot = tk.Frame(host, bg=CLR_CARD)
-        row_rot.pack(fill="x", padx=14, pady=(0, 6))
-        tk.Label(row_rot, text="自动更换连接码", bg=CLR_CARD, fg=CLR_MUTED,
-                 font=(self.fam, 9)).pack(side="left")
+        ctl = self._srow(inner, "自动更换连接码", dyn=True)
+        self.lbl_rotate = ctl.desc_lbl
         self.var_rotate = tk.StringVar(value="不自动更换")
         self.cb_rotate = guard_combobox(ttk.Combobox(
-            row_rot, textvariable=self.var_rotate,
-            state="readonly", width=10,
+            ctl, textvariable=self.var_rotate,
+            state="readonly", width=12,
             values=("不自动更换", "每天换一次", "每周换一次")))
-        self.cb_rotate.pack(side="left", padx=(4, 8))
+        self.cb_rotate.pack(side="left")
         self.cb_rotate.bind("<<ComboboxSelected>>", self.on_rotate_change)
-        self.lbl_rotate = tk.Label(row_rot, text="", bg=CLR_CARD, fg=CLR_MUTED,
-                                   font=(self.fam, 8))
-        self.lbl_rotate.pack(side="left")
+        self._hline(inner)
 
-        row3 = tk.Frame(host, bg=CLR_CARD)
-        row3.pack(fill="x", padx=14, pady=(0, 6))
-        self.btn_host = ttk.Button(row3, text="开启共享", style="Accent.TButton",
+        ctl = self._srow(inner, "新连接的电脑直接允许录入",
+                         "关闭时新连接默认只读，需要主机授权")
+        self.var_allow_new = tk.BooleanVar(value=False)
+        self.cb_allow = ttk.Checkbutton(ctl, text="",
+                                        variable=self.var_allow_new,
+                                        style="Card.TCheckbutton",
+                                        command=self.toggle_default_allow)
+        self.cb_allow.pack(side="left")
+        self._hline(inner)
+
+        ctl = self._srow(inner, "共享状态", dyn=True)
+        self.lbl_host_msg = ctl.desc_lbl
+        self.btn_host = ttk.Button(ctl, text="开启共享", style="Accent.TButton",
                                    width=11, command=self.toggle_host)
         self.btn_host.pack(side="left")
-        self.var_allow_new = tk.BooleanVar(value=False)
-        self.cb_allow = ttk.Checkbutton(row3, text="新连接的电脑直接允许录入",
-                                        variable=self.var_allow_new, style="TCheckbutton",
-                                        command=self.toggle_default_allow)
-        self.cb_allow.pack(side="left", padx=(12, 0))
-        self.lbl_host_msg = tk.Label(host, text="", bg=CLR_CARD, fg=CLR_MUTED,
-                                     font=(self.fam, 8), anchor="w", justify="left")
-        self.lbl_host_msg.pack(fill="x", padx=14, pady=(0, 8))
 
-        # 已连接电脑
-        tk.Label(host, text="已连接的电脑（双击一行切换「允许录入」）",
-                 bg=CLR_CARD, fg=CLR_MUTED, font=(self.fam, 8)).pack(
-            anchor="w", padx=14)
-        wrap = tk.Frame(host, bg=CLR_CARD, highlightbackground=CLR_BORDER,
+        # 已连接电脑（保持原样：表格 + 行内操作按钮）
+        tk.Label(inner, text="已连接的电脑（双击一行切换「允许录入」）",
+                 bg=CLR_CARD, fg=CLR_MUTED, font=(fam, 8)).pack(
+            anchor="w", pady=(int(2 * s), 0))
+        wrap = tk.Frame(inner, bg=CLR_CARD, highlightbackground=CLR_BORDER,
                         highlightthickness=1)
-        wrap.pack(fill="x", padx=14, pady=(2, 4))
+        wrap.pack(fill="x", pady=(2, 4))
         cols = ("name", "ip", "last", "perm", "stage")
         self.tree = ttk.Treeview(wrap, columns=cols, show="headings", height=3)
         for key, title, w in (("name", "电脑", 130), ("ip", "地址", 108),
@@ -180,11 +298,11 @@ class LanPanel(tk.Frame):
         self.tree.pack(fill="x")
         self.tree.bind("<Double-1>", lambda e: self.toggle_client())
         self.tree.bind("<<TreeviewSelect>>", lambda e: self._sel_changed())
-        self.lbl_clients = tk.Label(host, text="", bg=CLR_CARD, fg=CLR_MUTED,
-                                    font=(self.fam, 8))
-        self.lbl_clients.pack(anchor="w", padx=14, pady=(0, 6))
-        rowt = tk.Frame(host, bg=CLR_CARD)
-        rowt.pack(fill="x", padx=14, pady=(0, 12))
+        self.lbl_clients = tk.Label(inner, text="", bg=CLR_CARD, fg=CLR_MUTED,
+                                    font=(fam, 8))
+        self.lbl_clients.pack(anchor="w")
+        rowt = tk.Frame(inner, bg=CLR_CARD)
+        rowt.pack(fill="x", pady=(0, int(2 * s)))
         self.btn_kick = ttk.Button(rowt, text="移除连接", style="Ghost.TButton",
                                    width=9, state="disabled",
                                    command=self.kick_client)
@@ -207,125 +325,122 @@ class LanPanel(tk.Frame):
         self.btn_sales.pack(side="left", padx=(6, 0))
 
         # ---- ② 客户端 ----
-        cli = self._card(
-            "② 连接主机（本机作为客户端）",
-            "填主机上显示的地址和连接码；本机不存副本，看到的就是主机当前数据。\n"
-            "① 和 ② 选一个用即可：同一台电脑同时只能当其中一种。", parent=self.body)
-        self._cli_card = cli          # 主机模式下整卡收起（给③手机列表腾地方）
+        cli = self._card2(
+            "连接主机（本机作为客户端）",
+            "填主机上显示的地址和连接码；本机不存副本，看到的就是主机当前数据。"
+            "① 和 ② 选一个用即可。", icon="②")
+        self._cli_card = cli
         self.cli_badge = cli.badge
-        rowc = tk.Frame(cli, bg=CLR_CARD)
-        rowc.pack(fill="x", padx=14, pady=(0, 6))
-        tk.Label(rowc, text="主机地址", bg=CLR_CARD, fg=CLR_MUTED,
-                 font=(self.fam, 9)).pack(side="left")
+        inner = cli.inner
+
+        ctl = self._srow(inner, "主机地址 / 端口 / 连接码", st=True)
         self.var_host = tk.StringVar()
-        tk.Entry(rowc, textvariable=self.var_host, width=16, font=(self.fam, 9),
-                 bg=CLR_INPUT, fg=CLR_TEXT, insertbackground=CLR_ACCENT,
-                 relief="flat", highlightbackground=CLR_BORDER,
-                 highlightthickness=1).pack(side="left", padx=(4, 10), ipady=2)
-        tk.Label(rowc, text="端口", bg=CLR_CARD, fg=CLR_MUTED,
-                 font=(self.fam, 9)).pack(side="left")
+        ttk.Entry(ctl, textvariable=self.var_host, width=17,
+                  font=(fam, 9)).pack(side="left", ipady=int(2 * s))
         self.var_cport = tk.StringVar(value=str(DEFAULT_PORT))
-        tk.Entry(rowc, textvariable=self.var_cport, width=6, font=(self.fam, 9),
-                 bg=CLR_INPUT, fg=CLR_TEXT, insertbackground=CLR_ACCENT,
-                 relief="flat", highlightbackground=CLR_BORDER,
-                 highlightthickness=1).pack(side="left", padx=(4, 10), ipady=2)
-        tk.Label(rowc, text="连接码", bg=CLR_CARD, fg=CLR_MUTED,
-                 font=(self.fam, 9)).pack(side="left")
+        ttk.Entry(ctl, textvariable=self.var_cport, width=8,
+                  font=(fam, 9)).pack(side="left", padx=(int(8 * s), 0),
+                                      ipady=int(2 * s))
         self.var_ccode = tk.StringVar()
-        tk.Entry(rowc, textvariable=self.var_ccode, width=9, font=(self.fam, 9),
-                 bg=CLR_INPUT, fg=CLR_TEXT, insertbackground=CLR_ACCENT,
-                 relief="flat", highlightbackground=CLR_BORDER,
-                 highlightthickness=1).pack(side="left", padx=(4, 0), ipady=2)
+        ttk.Entry(ctl, textvariable=self.var_ccode, width=12,
+                  font=(fam, 9)).pack(side="left", padx=(int(8 * s), 0),
+                                      ipady=int(2 * s))
+        self._hline(inner)
 
         # 历史连接：连接成功过的主机会自动记录，下拉选中即一键填入
-        rowch = tk.Frame(cli, bg=CLR_CARD)
-        rowch.pack(fill="x", padx=14, pady=(0, 6))
-        tk.Label(rowch, text="历史连接", bg=CLR_CARD, fg=CLR_MUTED,
-                 font=(self.fam, 9)).pack(side="left")
-        self.cb_hist = guard_combobox(ttk.Combobox(rowch, state="readonly",
-                                                   width=30,
-                                                   font=(self.fam, 9)))
-        self.cb_hist.pack(side="left", padx=(6, 6))
+        ctl = self._srow(inner, "历史连接")
+        self.cb_hist = guard_combobox(ttk.Combobox(ctl, state="readonly",
+                                                   width=26,
+                                                   font=(fam, 9)))
+        self.cb_hist.pack(side="left")
         self.cb_hist.bind("<<ComboboxSelected>>", self._pick_history)
-        ttk.Button(rowch, text="清空", style="Ghost.TButton", width=6,
-                   command=self.clear_history).pack(side="left")
+        ttk.Button(ctl, text="清空", style="Ghost.TButton", width=6,
+                   command=self.clear_history).pack(side="left",
+                                                    padx=(int(8 * s), 0))
+        self._hline(inner)
 
-        rowc2 = tk.Frame(cli, bg=CLR_CARD)
-        rowc2.pack(fill="x", padx=14, pady=(0, 4))
-        self.btn_test = ttk.Button(rowc2, text="测试连接", style="Ghost.TButton",
-                                   width=9, command=self.test_conn)
-        self.btn_test.pack(side="left")
-        self.btn_conn = ttk.Button(rowc2, text="连接", style="Accent.TButton",
-                                   width=9, command=self.connect)
-        self.btn_conn.pack(side="left", padx=(6, 0))
-        self.btn_disconn = ttk.Button(rowc2, text="断开 / 回到本机", width=14,
-                                      command=self.disconnect)
-        self.btn_disconn.pack(side="left", padx=(6, 0))
-        self.btn_ask = ttk.Button(rowc2, text="请求录入", style="Ghost.TButton",
-                                  width=9, command=self.ask_write)
-        self.btn_ask.pack(side="left", padx=(6, 0))
-        # 开机自动连回上次主机：客户端电脑第二天开机不用再填地址和连接码
+        ctl = self._srow(inner, "开机自动连回上次主机",
+                         "开机后只要主机在线就自动连上，不用再填地址和连接码")
         self.var_auto = tk.BooleanVar(
             value=bool(self.app.lan_cfg.get("auto_reconnect", True)))
-        self.cb_auto = ttk.Checkbutton(rowc2, text="开机自动连回上次主机",
-                                       variable=self.var_auto,
-                                       style="TCheckbutton",
+        self.cb_auto = ttk.Checkbutton(ctl, text="", variable=self.var_auto,
+                                       style="Card.TCheckbutton",
                                        command=self.toggle_auto_reconnect)
-        self.cb_auto.pack(side="left", padx=(10, 0))
-        self.lbl_cli_msg = tk.Label(cli, text="", bg=CLR_CARD, fg=CLR_MUTED,
-                                    font=(self.fam, 8), anchor="w", justify="left",
-                                    wraplength=600)
-        self.lbl_cli_msg.pack(fill="x", padx=14, pady=(0, 10))
-        # 连接进度条：连接/测试期间显示流动条（连接在后台线程做，界面不卡）
-        self.pb = ttk.Progressbar(cli, mode="indeterminate", maximum=100)
+        self.cb_auto.pack(side="left")
+
+        # 状态行 + 连接进度条（连接/测试期间显示流动条，后台线程不卡界面）
+        self.lbl_cli_msg = tk.Label(inner, text="", bg=CLR_CARD, fg=CLR_MUTED,
+                                    font=(fam, 8), anchor="w", justify="left",
+                                    wraplength=int(560 * s))
+        self.lbl_cli_msg.pack(fill="x", pady=(int(8 * s), 0))
+        self.pb = ttk.Progressbar(inner, mode="indeterminate", maximum=100)
         self._conn_busy = False
 
+        # 按钮行（右对齐，设计稿顺序：测试连接 · 断开 · 连接）
+        rowb = tk.Frame(inner, bg=CLR_CARD)
+        rowb.pack(fill="x", pady=(int(6 * s), int(2 * s)))
+        self.btn_conn = ttk.Button(rowb, text="连接", style="Accent.TButton",
+                                   width=9, command=self.connect)
+        self.btn_conn.pack(side="right")
+        self.btn_disconn = ttk.Button(rowb, text="断开 / 回到本机",
+                                      style="Ghost.TButton", width=14,
+                                      command=self.disconnect)
+        self.btn_disconn.pack(side="right", padx=(0, int(6 * s)))
+        self.btn_ask = ttk.Button(rowb, text="请求录入", style="Ghost.TButton",
+                                  width=9, command=self.ask_write)
+        self.btn_ask.pack(side="right", padx=(0, int(6 * s)))
+        self.btn_test = ttk.Button(rowb, text="测试连接", style="Ghost.TButton",
+                                   width=9, command=self.test_conn)
+        self.btn_test.pack(side="right", padx=(0, int(6 * s)))
+
         # ---- ③ 手机访问 ----
-        ph = self._card(
-            "③ 手机访问（手机 App 数据互通）",
-            "手机安装《仓管家》App 后，首次打开把下面的地址填进去即可；\n"
-            "手机和电脑要连同一个 WiFi，App 里输入连接码登录。", parent=self.body)
+        ph = self._card2(
+            "手机访问（手机 App 数据互通）",
+            "手机安装《仓管家》App 后，首次打开把下面的地址填进去即可；"
+            "手机和电脑要连同一个 WiFi。", icon="③")
         self._ph_card = ph
         self.ph_badge = ph.badge
-        rowp = tk.Frame(ph, bg=CLR_CARD)
-        rowp.pack(fill="x", padx=14, pady=(0, 6))
-        self.lbl_phone_url = tk.Label(rowp, text="", bg=CLR_CARD, fg=CLR_TEXT,
-                                      font=(self.fam, 11, "bold"), anchor="w")
-        self.lbl_phone_url.pack(side="left")
-        ttk.Button(rowp, text="复制地址", style="Ghost.TButton", width=9,
-                   command=self.copy_phone_url).pack(side="right")
-        rowq = tk.Frame(ph, bg=CLR_CARD)
-        rowq.pack(fill="x", padx=14, pady=(0, 8))
-        # 右侧二维码必须先 pack：左侧文字先 pack 且不折行时会把它挤到窗口外（老坑）
-        self.lbl_qr = tk.Label(rowq, text="", bg=CLR_CARD)
-        self.lbl_qr.pack(side="right", padx=(6, 0))
-        self.lbl_phone_msg = tk.Label(rowq, text="", bg=CLR_CARD, fg=CLR_MUTED,
-                                      font=(self.fam, 8), anchor="w", justify="left",
-                                      wraplength=520)
-        self.lbl_phone_msg.pack(side="left", fill="x", expand=True)
-        self._qr_img = None
-        self._qr_path = None
+        inner = ph.inner
+
+        ctl = self._srow(inner, "手机访问地址", "App 里输入连接码登录")
+        self.var_phone_url = tk.StringVar()
+        self._addrbox(ctl, self.var_phone_url, width=24).pack(side="left")
+        ttk.Button(ctl, text="复制地址", style="Ghost.TButton", width=9,
+                   command=self.copy_phone_url).pack(side="left",
+                                                     padx=(int(8 * s), 0))
         # 手机访问总开关：关后手机网页 / App 全部 403（共享仍开着，电脑不受影响）
         self.var_phone_access = tk.BooleanVar(value=True)
         self.cb_phone_access = ttk.Checkbutton(
-            rowp, text="允许手机访问", style="TCheckbutton",
+            ctl, text="允许手机访问", style="Card.TCheckbutton",
             variable=self.var_phone_access, command=self.toggle_phone_access)
-        self.cb_phone_access.pack(side="right", padx=(0, 10))
+        self.cb_phone_access.pack(side="left", padx=(int(10 * s), 0))
         self.var_phone_access.trace_add(
             "write", lambda *_a: self.cb_phone_access.configure(
                 state="disabled" if self.app.lan_mode == "client" else "normal"))
-        rowps = tk.Frame(ph, bg=CLR_CARD)
-        rowps.pack(fill="x", padx=14, pady=(0, 8))
-        self.lbl_phone_sessions = tk.Label(rowps, text="", bg=CLR_CARD, fg=CLR_MUTED,
-                                           font=(self.fam, 8))
-        self.lbl_phone_sessions.pack(side="left")
-        ttk.Button(rowps, text="手机全部下线", style="Ghost.TButton", width=12,
-                   command=self.phones_offline).pack(side="right")
+        self._hline(inner)
 
-        # 在线手机列表：选中一行可单独下线或拉黑
-        pwrap = tk.Frame(ph, bg=CLR_CARD, highlightbackground=CLR_BORDER,
+        # 右侧二维码必须先 pack：左侧文字先 pack 且不折行时会把它挤到窗口外（老坑）
+        rowq = tk.Frame(inner, bg=CLR_CARD)
+        rowq.pack(fill="x", pady=(int(2 * s), int(4 * s)))
+        self.lbl_qr = tk.Label(rowq, text="", bg=CLR_CARD)
+        self.lbl_qr.pack(side="right", padx=(int(6 * s), 0))
+        self.lbl_phone_msg = tk.Label(rowq, text="", bg=CLR_CARD, fg=CLR_MUTED,
+                                      font=(fam, 8), anchor="w", justify="left",
+                                      wraplength=int(420 * s))
+        self.lbl_phone_msg.pack(side="left", fill="x", expand=True)
+        self._qr_img = None
+        self._qr_path = None
+        self._hline(inner)
+
+        ctl = self._srow(inner, "在线手机", dyn=True)
+        self.lbl_phone_sessions = ctl.desc_lbl
+        ttk.Button(ctl, text="手机全部下线", style="Ghost.TButton", width=12,
+                   command=self.phones_offline).pack(side="left")
+
+        # 在线手机列表：选中一行可单独下线或拉黑（保持原样）
+        pwrap = tk.Frame(inner, bg=CLR_CARD, highlightbackground=CLR_BORDER,
                          highlightthickness=1)
-        pwrap.pack(fill="x", padx=14, pady=(2, 4))
+        pwrap.pack(fill="x", pady=(2, 4))
         pcols = ("dev", "ip", "last", "left")
         self.ptree = ttk.Treeview(pwrap, columns=pcols, show="headings", height=3)
         for key, title, w in (("dev", "设备", 150), ("ip", "地址", 130),
@@ -334,8 +449,8 @@ class LanPanel(tk.Frame):
             self.ptree.column(key, width=w, anchor="center")
         self.ptree.pack(fill="x")
         self.ptree.bind("<<TreeviewSelect>>", self._psel_changed)
-        rowpb = tk.Frame(ph, bg=CLR_CARD)
-        rowpb.pack(fill="x", padx=14, pady=(0, 10))
+        rowpb = tk.Frame(inner, bg=CLR_CARD)
+        rowpb.pack(fill="x", pady=(0, int(2 * s)))
         self.btn_pkick = ttk.Button(rowpb, text="手机下线", style="Ghost.TButton",
                                     width=9, state="disabled",
                                     command=self.kick_phone)
@@ -352,6 +467,13 @@ class LanPanel(tk.Frame):
         self.canvas.bind("<MouseWheel>", self._on_wheel)
         self.body.bind("<MouseWheel>", self._on_wheel)
         self._bind_wheel(self.body)
+        # Treeview 被 _bind_wheel 跳过（默认自带滚动），但这里的表格高度固定
+        # 3 行且多为空表——自己滚不动也不转发，指针停在上面整页就滚不动了。
+        # 行数超出可视高度才让表格自己滚，其余情况转发给页面画布。
+        self.tree.bind("<MouseWheel>",
+                       lambda e: self._tree_wheel(e, self.tree), add="+")
+        self.ptree.bind("<MouseWheel>",
+                        lambda e: self._tree_wheel(e, self.ptree), add="+")
 
         # ---- 底部（仅独立窗口形态）----
         if not self.standalone:
@@ -399,6 +521,15 @@ class LanPanel(tk.Frame):
             pass
         return None
 
+    def _tree_wheel(self, event, tree):
+        """表格滚轮：行数超可视高度才自己滚，否则转发整页（空表不卡滚轮）。"""
+        try:
+            if len(tree.get_children()) > int(tree.cget("height")):
+                return None          # 放行给 Treeview 类绑定（表格内部滚动）
+        except Exception:
+            pass
+        return self._on_wheel(event)
+
     # ------------------------------------------------------------ 刷新
     @staticmethod
     def _badge(lbl, text, color):
@@ -407,7 +538,7 @@ class LanPanel(tk.Frame):
             if text:
                 lbl.configure(text=text, bg=color)
                 if not lbl.winfo_manager():
-                    lbl.pack(side="right")
+                    lbl.pack(side="right", ipadx=6, ipady=1)
             else:
                 lbl.pack_forget()
         except Exception:
@@ -434,7 +565,7 @@ class LanPanel(tk.Frame):
             text = "已连接主机 · 只读"
             color = CLR_WARN
         self.lbl_state.configure(text=text, bg=color)
-        self.lbl_ips.configure(text="本机地址：%s" % "、".join(st["ips"]))
+        self.var_ips.set("、".join(st["ips"]))
         if not self.var_port.get().strip():
             self.var_port.set(str(st["port"]))
         if not self.var_code.get().strip():
@@ -464,9 +595,9 @@ class LanPanel(tk.Frame):
         self.btn_copy.configure(state="disabled" if in_client else "normal")
         self.btn_newcode.configure(state="disabled" if in_client else "normal")
         if mode == "host":
-            self._badge(self.host_badge, "当前角色", CLR_OK)
+            self._badge(self.host_badge, "● 正在共享（主机）", CLR_OK)
         else:
-            self._badge(self.host_badge, "", CLR_OK)
+            self._badge(self.host_badge, "● 本机独立使用", CLR_MUTED)
         if in_client:
             # 引导正确路径：先断开回本机，按钮才会亮起来
             self.lbl_host_msg.configure(
@@ -485,7 +616,8 @@ class LanPanel(tk.Frame):
         if mode == "host":
             self._cli_card.pack_forget()
         else:
-            self._cli_card.pack(fill="x", padx=12, pady=(8, 0),
+            s = self._s()
+            self._cli_card.pack(fill="x", padx=int(22 * s), pady=(0, int(15 * s)),
                                 before=self._ph_card)
 
         # 客户端区回填
@@ -501,7 +633,9 @@ class LanPanel(tk.Frame):
                                else "disabled")
         self.btn_disconn.configure(state="normal" if mode != "off" else "disabled")
         if mode == "client":
-            self._badge(self.cli_badge, "当前角色", CLR_ACCENT)
+            self._badge(self.cli_badge,
+                        "● 已连接主机" + ("" if st["can_write"] else " · 只读"),
+                        CLR_OK if st["can_write"] else CLR_WARN)
             self.lbl_cli_msg.configure(
                 text="当前：客户端，连接 %s:%s · %s" % (
                     st["host"], st["port"], "可录入" if st["can_write"] else "只读（未授权）"),
@@ -582,7 +716,7 @@ class LanPanel(tk.Frame):
     def _refresh_phone(self, st):
         """③ 手机访问区：地址、二维码、会话数、在线手机列表。"""
         url = self._phone_url()
-        self.lbl_phone_url.configure(text=url)
+        self.var_phone_url.set(url)
         srv = self.app.lan_server
         hosting = st["mode"] == "host" and st["running"]
         try:

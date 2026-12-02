@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>仓管家 · 设置页设计稿</title>
+<style>
+:root{
+  --bg:#EFF3F9; --card:#FFFFFF; --border:#DCE3ED; --text:#1F2A37;
+  --muted:#6B7A8F; --head:#41506B; --accent:#2563EB; --accent-lt:#E8F0FE;
+  --input:#FFFFFF; --hover:#EDF1F8; --ok:#0E9F6E; --warn:#F59E0B;
+  --danger:#E02424; --line:#E9EEF5;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Microsoft YaHei UI","Microsoft YaHei","Segoe UI",sans-serif;
+  background:#c9d2e0;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px}
+.win{width:1040px;height:700px;background:var(--bg);border-radius:10px;overflow:hidden;
+  display:flex;box-shadow:0 24px 70px rgba(24,39,75,.28);border:1px solid #b9c4d4}
+
+/* ===== 左侧导航 ===== */
+.side{width:196px;flex:none;background:var(--card);border-right:1px solid var(--border);
+  display:flex;flex-direction:column}
+.side-top{padding:20px 18px 14px;border-bottom:1px solid var(--line)}
+.side-top .logo{display:flex;align-items:center;gap:9px}
+.side-top .logo .mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#3b82f6,#1d4ed8);
+  display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:700}
+.side-top .logo .nm{font-size:14px;font-weight:700;color:var(--text)}
+.side-top .sb{font-size:10px;color:var(--muted);margin-top:7px;letter-spacing:.05em}
+.nav{flex:1;overflow:auto;padding:12px 10px}
+.nav::-webkit-scrollbar{width:5px}
+.nav::-webkit-scrollbar-thumb{background:#d7dfea;border-radius:4px}
+.grp{font-size:9.5px;color:var(--muted);font-weight:700;letter-spacing:.12em;
+  padding:14px 12px 7px;text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:11px;height:36px;padding:0 12px;border-radius:9px;
+  color:var(--head);font-size:12px;cursor:pointer;user-select:none;margin:2px 0;transition:background .12s}
+.nav-item .ic{width:17px;text-align:center;font-size:13px;color:#8493a8;flex:none}
+.nav-item:hover{background:var(--hover)}
+.nav-item.on{background:var(--accent-lt);color:var(--accent);font-weight:700}
+.nav-item.on .ic{color:var(--accent)}
+.side-foot{padding:12px 18px;border-top:1px solid var(--line);font-size:9.5px;color:var(--muted)}
+
+/* ===== 右侧内容 ===== */
+.content{flex:1;display:flex;flex-direction:column;min-width:0}
+.topbar{height:60px;flex:none;display:flex;align-items:center;gap:14px;padding:0 26px;
+  background:var(--card);border-bottom:1px solid var(--border)}
+.crumb{font-size:10px;color:var(--muted)}
+.crumb b{color:var(--head);font-weight:600}
+.search{margin-left:auto;width:290px;height:32px;background:var(--bg);border:1px solid var(--border);
+  border-radius:8px;display:flex;align-items:center;gap:8px;padding:0 11px;color:var(--muted);font-size:11px}
+.search .kbd{margin-left:auto;font-size:9px;background:var(--card);border:1px solid var(--border);
+  border-radius:4px;padding:1px 5px;color:#93a1b5}
+.body{flex:1;overflow:auto;padding:22px 26px 30px}
+.body::-webkit-scrollbar{width:7px}
+.body::-webkit-scrollbar-thumb{background:#cfd9e6;border-radius:5px}
+.page-h{display:flex;align-items:baseline;gap:12px;margin:2px 2px 18px}
+.page-h h1{font-size:20px;color:var(--text);font-weight:700}
+.page-h p{font-size:11px;color:var(--muted)}
+.page{display:none}
+.page.on{display:block}
+
+/* ===== 卡片 ===== */
+.card{background:var(--card);border:1px solid var(--border);border-radius:11px;margin-bottom:15px;
+  box-shadow:0 1px 2px rgba(30,45,75,.03)}
+.card-h{display:flex;gap:11px;padding:15px 18px 12px;border-bottom:1px solid var(--line)}
+.card-h .ci{width:26px;height:26px;flex:none;border-radius:7px;background:var(--accent-lt);
+  color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:13px}
+.card-h .ct h2{font-size:12.5px;color:var(--head);font-weight:700;line-height:1.3}
+.card-h .ct p{font-size:10px;color:var(--muted);margin-top:4px;line-height:1.5}
+.card-b{padding:6px 18px 14px}
+
+/* 设置行 */
+.row{display:flex;align-items:center;gap:18px;padding:12px 2px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .lab{flex:1;min-width:170px}
+.row .lab .t{font-size:11.5px;color:var(--text);line-height:1.4}
+.row .lab .d{font-size:9.5px;color:var(--muted);margin-top:4px;line-height:1.5}
+.row .ctl{flex:none;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+/* 多控件行：标签在上、控件整行在下，避免左右互挤 */
+.row.st{flex-direction:column;align-items:stretch;gap:9px}
+.row.st .ctl{justify-content:flex-start}
+.hint{font-size:9.5px;color:var(--muted);line-height:1.65;padding:9px 2px 2px}
+
+/* 控件 */
+.radio,.check{display:inline-flex;align-items:center;gap:7px;font-size:11px;color:var(--text);
+  cursor:pointer;user-select:none;white-space:nowrap}
+.dot{width:15px;height:15px;border-radius:50%;border:1.5px solid #b6c2d2;display:inline-flex;
+  align-items:center;justify-content:center;flex:none;background:#fff}
+.dot.sel{border-color:var(--accent)}
+.dot.sel::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.box{width:15px;height:15px;border-radius:4px;border:1.5px solid #b6c2d2;background:#fff;
+  display:inline-flex;align-items:center;justify-content:center;flex:none;color:#fff;font-size:10px}
+.box.sel{background:var(--accent);border-color:var(--accent)}
+.ipt{height:30px;padding:0 10px;border:1px solid var(--border);border-radius:7px;background:var(--input);
+  font-size:11px;color:var(--text);font-family:inherit;outline:none}
+.ipt:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-lt)}
+.ipt::placeholder{color:#a6b2c3}
+.sel-ct{height:30px;padding:0 30px 0 10px;border:1px solid var(--border);border-radius:7px;
+  background:var(--input) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%236B7A8F' stroke-width='3'><path d='M6 9l6 6 6-6'/></svg>") no-repeat right 9px center;
+  font-size:11px;color:var(--text);font-family:inherit;appearance:none;outline:none;cursor:pointer}
+.btn{height:30px;padding:0 15px;border-radius:7px;border:1px solid transparent;font-size:11px;
+  font-family:inherit;cursor:pointer;font-weight:600;white-space:nowrap}
+.btn.pri{background:var(--accent);color:#fff}
+.btn.pri:hover{background:#1d4ed8}
+.btn.gho{background:var(--card);color:var(--accent);border-color:#c9d8f5}
+.btn.gho:hover{background:var(--accent-lt)}
+.btn.def{background:var(--card);color:var(--head);border-color:var(--border)}
+.btn.def:hover{background:var(--hover)}
+.grid-cols{display:grid;grid-template-columns:repeat(5,1fr);gap:10px 8px;padding:4px 2px 2px}
+.grid-cols .check{font-size:11px}
+
+/* 快捷键表格 */
+table{width:100%;border-collapse:collapse;font-size:11px}
+th{text-align:left;color:var(--muted);font-weight:600;font-size:9.5px;padding:7px 10px;
+  background:var(--bg);border-bottom:1px solid var(--border)}
+th:first-child{border-radius:6px 0 0 0}th:last-child{border-radius:0 6px 0 0;text-align:right}
+td{padding:8px 10px;border-bottom:1px solid var(--line);color:var(--text)}
+tr:last-child td{border-bottom:0}
+.kbd2{display:inline-block;background:var(--bg);border:1px solid var(--border);border-bottom-width:2px;
+  border-radius:5px;padding:2px 8px;font-size:10px;color:var(--head);font-family:Consolas,monospace}
+
+/* 局域网/关于的特殊行 */
+.info{font-size:11px;color:var(--text);line-height:1.7}
+.info b{color:var(--head)}
+.addr{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:7px 10px;
+  font-size:10.5px;color:var(--accent);font-family:Consolas,monospace;word-break:break-all;flex:none}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:9.5px;color:var(--ok);
+  background:#e7f7f0;border-radius:20px;padding:3px 9px;font-weight:600}
+.stat{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;padding:6px 2px}
+.stat .s{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:11px 10px}
+.stat .s .k{font-size:9.5px;color:var(--muted)}
+.stat .s .v{font-size:14px;color:var(--text);font-weight:700;margin-top:5px}
+.stat .s:last-child .v{color:var(--accent)}
+.health{font-size:11px;padding:8px 0;display:flex;align-items:center;gap:9px;border-bottom:1px solid var(--line)}
+.health:last-child{border-bottom:0}
+.ok{color:var(--ok)}.wn{color:var(--warn)}.er{color:var(--danger)}
+.tag2{font-size:9px;padding:2px 7px;border-radius:5px;background:var(--accent-lt);color:var(--accent)}
+.note{position:fixed;bottom:16px;right:18px;background:rgba(31,42,55,.9);color:#fff;font-size:10px;
+  padding:8px 13px;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+</style>
+</head>
+<body>
+<div class="win">
+  <!-- ============ 侧栏 ============ -->
+  <aside class="side">
+    <div class="side-top">
+      <div class="logo"><div class="mark">仓</div><div class="nm">仓管家</div></div>
+      <div class="sb">SETTINGS · 偏好与系统</div>
+    </div>
+    <nav class="nav" id="nav">
+      <div class="nav-item on" data-p="look"><span class="ic">◐</span>外观</div>
+      <div class="nav-item" data-p="keys"><span class="ic">⌨</span>快捷键</div>
+      <div class="nav-item" data-p="lan"><span class="ic">⇄</span>局域网共享</div>
+      <div class="grp">通用</div>
+      <div class="nav-item" data-p="start"><span class="ic">⌂</span>启动行为</div>
+      <div class="nav-item" data-p="paths"><span class="ic">⚙</span>默认路径</div>
+      <div class="nav-item" data-p="code"><span class="ic">#</span>编号规则</div>
+      <div class="nav-item" data-p="backup"><span class="ic">✦</span>数据安全</div>
+      <div class="nav-item" data-p="format"><span class="ic">⧉</span>文件格式与兼容性</div>
+      <div class="nav-item" data-p="system"><span class="ic">⚡</span>系统与后台</div>
+      <div class="nav-item" data-p="about"><span class="ic">ⓘ</span>关于与维护</div>
+    </nav>
+    <div class="side-foot">v1.47.7</div>
+  </aside>
+
+  <!-- ============ 内容 ============ -->
+  <div class="content">
+    <div class="topbar">
+      <div class="crumb">设置 / <b id="crumb">外观</b></div>
+      <div class="search">🔍 搜索设置项… <span class="kbd">Ctrl F</span></div>
+    </div>
+    <div class="body" id="body">
+
+      <!-- ---------- 外观 ---------- -->
+      <section class="page on" data-p="look">
+        <div class="page-h"><h1>外观</h1><p>主题、字体与表格的显示偏好</p></div>
+
+        <div class="card">
+          <div class="card-h"><div class="ci">◐</div><div class="ct"><h2>外观</h2>
+            <p>选择后点「应用外观」，界面原地刷新（无需重启）</p></div></div>
+          <div class="card-b">
+            <div class="row"><div class="lab"><div class="t">主题</div><div class="d">浅色适合白天，深色适合夜间或弱光环境</div></div>
+              <div class="ctl"><span class="radio"><span class="dot sel"></span>浅色</span><span class="radio"><span class="dot"></span>深色</span></div></div>
+            <div class="row"><div class="lab"><div class="t">字体大小</div><div class="d">按屏幕分辨率选择合适的字号</div></div>
+              <div class="ctl">
+                <span class="radio"><span class="dot"></span>小</span><span class="radio"><span class="dot sel"></span>标准</span>
+                <span class="radio"><span class="dot"></span>大</span><span class="radio"><span class="dot"></span>特大</span>
+              </div></div>
+            <div class="row" style="justify-content:flex-end;border-bottom:0"><button class="btn pri">应用外观</button></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><div class="ci">▤</div><div class="ct"><h2>表格</h2>
+            <p>每个仓库的列标题各自独立（手机端同步生效）</p></div></div>
+          <div class="card-b">
+            <div class="row"><div class="lab"><div class="t">允许手动更改列标题</div>
+              <div class="d">右键点表头改名，留空恢复默认</div></div>
+              <div class="ctl"><span class="check"><span class="box"></span></span></div></div>
+            <div class="hint">改过的标题按仓库保存：新建仓库也可以按自己的记录习惯改名。</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><div class="ci">◫</div><div class="ct"><h2>表格显示</h2>
+            <p>这几项只影响本机界面显示，不改变任何数据</p></div></div>
+          <div class="card-b">
+            <div class="row"><div class="lab"><div class="t">显示详情面板</div><div class="d">表格下方，选中行即可看完整信息</div></div>
+              <div class="ctl"><span class="check"><span class="box sel">✓</span></span></div></div>
+            <div class="row"><div class="lab"><div class="t">斑马纹</div><div class="d">隔行浅色底，长列表更容易对齐行</div></div>
+              <div class="ctl"><span class="check"><span class="box"></span></span></div></div>
+            <div class="row"><div class="lab"><div class="t">开关动效</div><div class="d">编辑弹窗里的上架开关滑动动画</div></div>
+              <div class="ctl"><span class="check"><span class="box sel">✓</span></span></div></div>
+            <div class="hint">关掉后拨动开关瞬间切换，低配电脑上更跟手。</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><div class="ci">▦</div><div class="ct"><h2>显示的列</h2>
+            <p>只留常用的列，一行能多显示几列（右键点表头也能改）</p></div></div>
+          <div class="card-b">
+            <div class="grid-cols">
+              <span class="check"><span class="box sel">✓</span>编号</span>
+              <span class="check"><span class="box sel">✓</span>品牌</span>
+              <span class="check"><span class="box sel">✓</span>品类</span>
+              <span class="check"><span class="box sel">✓</span>型号</span>
+              <span class="check"><span class="box sel">✓</span>成色</span>
+              <span class="check"><span class="box sel">✓</span>价格</span>
+              <span class="check"><span class="box sel">✓</span>数量</span>
+              <span class="check"><span class="box sel">✓</span>货架</span>
+              <span class="check"><span class="box sel">✓</span>上架状态</span>
+              <span class="check"><span class="box sel">✓</span>备注</span>
+            </div>
+            <div class="row" style="justify-content:flex-end"><button class="btn gho">显示全部列</button></div>
+            <div class="hint">至少保留一列；隐藏只影响本机显示，导出的表格仍是全部字段。</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><div class="ci">⌕</div><div class="ct"><h2>列表与搜索</h2>
+            <p>只影响本机的查看习惯，不改动任何数据</p></div></div>
+          <div class="card-b">
+            <div class="row"><div class="lab"><div class="t">默认排序</div></div>
+              <div class="ctl"><select class="sel-ct"><option>保持录入顺序</option></select></div></div>
+            <div class="row"><div class="lab"><div class="t">搜索范围</div></div>
+              <div class="ctl"><select class="sel-ct"><option>全部字段</option></select></div></div>
+            <div class="hint">「仅编号和型号」搜得更快，也不会被备注里的字误命中；「全部字段」还能搜品牌、品类、成色、货架。</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- 快捷键 ---------- -->
+      <section class="page" data-p="keys">
+        <div class="page-h"><h1>快捷键</h1><p>即时生效，输入框里打字不受影响</p></div>
+        <div class="card">
+          <div class="card-h"><div class="ci">⌨</div><div class="ct"><h2>快捷键</h2><p>双击一行修改，改完立即生效</p></div></div>
+          <div class="card-b">
+            <table>
+              <thead><tr><th>功能</th><th>快捷键</th></tr></thead>
+              <tbody id="keyRows"></tbody>
+            </table>
+            <div class="row" style="justify-content:flex-end;border-bottom:0;padding-top:14px">
+              <button class="btn def">恢复默认</button><button class="btn pri">修改选中项的快捷键</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- 局域网共享 ---------- -->
+      <section class="page" data-p="lan">
+        <div class="page-h"><h1>局域网共享</h1><p>多台电脑共用同一份数据 · 适合同一局域网内的仓库</p></div>
+        <div class="card">
+          <div class="card-h"><div class="ci">①</div><div class="ct"><h2>本机作为主机（数据放在这台电脑）</h2>
+            <p>主机随时可以录入。其他电脑连上后默认只能查看 / 导出，勾选「允许录入」后才可以新增、修改、出入库。</p></div>
+            <span class="badge" style="margin-left:auto;align-self:flex-start">● 本机独立使用</span></div>
+          <div class="card-b">
+            <div class="row"><div class="lab"><div class="t">本机地址</div><div class="d">其他电脑用这个地址连接</div></div>
+              <div class="ctl"><div class="addr">192.168.1.100</div><button class="btn gho">复制地址</button></div></div>
+            <div class="row st"><div class="lab"><div class="t">端口 / 连接码</div></div>
+              <div class="ctl"><input class="ipt" style="width:80px" value="8765"><input class="ipt" style="width:110px" value="A7K9MX">
+                <button class="btn gho">换一个</button></div></div>
+            <div class="row"><div class="lab"><div class="t">自动更换连接码</div></div>
+              <div class="ctl"><select class="sel-ct"><option>不自动更换</option></select></div></div>
+            <div class="row"><div class="lab"><div class="t">新连接的电脑直接允许录入</div>
+              <div class="d">关闭时新连接默认只读，需要主机授权</div></div>
+              <div class="ctl"><span class="check"><span class="box"></span></span></div></div>
+            <div class="row"><div class="lab"><div class="t">已连接的电脑</div><div class="d">双击一行切换「允许录入」</div></div>
+              <div class="ctl"><button class="btn gho">黑名单管理</button><button class="btn gho">开启共享</button></div></div>
+            <div class="hint">表格列：电脑 / 地址 / 最近活动 / 录入权限 / 制作工位</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><div class="ci">②</div><div class="ct"><h2>连接主机（本机作为客户端）</h2>
+            <p>填主机上显示的地址和连接码；本机不存副本，看到的就是主机当前数据。① 和 ② 选一个用即可。</p></div></div>
+          <div class="card-b">
+            <div class="row st"><div class="lab"><div class="t">主机地址 / 端口 / 连接码</div></div>
+              <div class="ctl"><input class="ipt" style="width:170px" placeholder="192.168.1.100">
+                <input class="ipt" style="width:80px" value="8765"><input class="ipt" style="width:110px" placeholder="连接码"></div></div>
+            <div class="row"><div class="lab"><div class="t">历史连接</div></div>
+              <div class="ctl"><select class="sel-ct" style="width:200px"><option>暂无</option></select><button class="btn gho">清空</button></div></div>
+            <div class="row"><div class="lab"><div class="t">开机自动连回上次主机</div></div>
+              <div class="ctl"><span class="check"><span class="box sel">✓</span></span></div></div>
+            <div class="row" style="justify-content:flex-end"><button class="btn gho">测试连接</button>
+              <button class="btn def">断开 / 回到本机</button><button class="btn pri">连接</button></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><div class="ci">③</div><div class="ct"><h2>手机访问（手机 App 数据互通）</h2>
+            <p>手机安装《仓管家》App 后，首次打开把下面的地址填进去即可；手机和电脑要连同一个 WiFi。</p></div></div>
+          <div class="card-b">
+            <div class="row"><div class="lab"><div class="t">手机访问地址</div><div class="d">App 里输入连接码登录</div></div>
+              <div class="ctl"><div class="addr">http://192.168.1.100:8765/m</div><button class="btn gho">复制地址</button>
+                <span class="check"><span class="box sel">✓</span>允许手机访问</span></div></div>
+            <div class="hint">扫码或在 App 中手动输入地址 · 在线会话、访问日志与黑名单在下方表格管理</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- 启动行为 ---------- -->
+      <section class="page" data-p="start">
+        <div class="page-h"><h1>启动行为</h1><p>程序打开时的初始状态</p></div>
+        <div class="card">
+          <div class="card-h"><div class="ci">⌂</div><div class="ct"><h2>启动行为</h2></div></div>
+          <div class="card-b">
+            <div class="row"><div class="lab"><div class="t">启动时打开</div></div>
+              <div class="ctl"><span class="radio"><span class="dot sel"></span>记住上次的页面</span>
+                <span class="radio"><span class="dot"></span>库存列表</span></div></div>
+            <div class="row"><div class="lab"><div class="t">启动时窗口最大化</div></div>
+              <div class="ctl"><span class="check"><span class="box"></span></span></div></div>
+            <div class="hint">启动行为在下次打开程序时生效</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- 默认路径 ---------- -->
+      <section class="page" data-p="paths">
+        <div class="page-h"><h1>默认路径</h1><p>导入导出与照片对话框的初始目录</p></div>
+        <div class="card">
+          <div class="card-h"><div class="ci">⚙</div><div class="ct"><h2>默认路径</h2>
+            <p>对导入 XLSX、导出文件、生成模板、添加照片等对话框生效</p></div></div>
+          <div class="card-b">
+            <div class="row"><div class="lab"><div class="t">固定目录</div><div class="d">留空则使用上次使用的文件夹</div></div>
+              <div class="ctl"><input class="ipt" style="width:260px" placeholder="选择文件夹…">
+                <button class="btn def">浏览…</button><button class="btn gho">清除</button></div></div>
+            <div class="row"><div class="lab"><div class="t">记住上次使用的文件夹</div><div class="d">优先于固定目录</div></div>
+              <div class="ctl"><span class="check"><span class="box sel">✓</span></span></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- 编号规则 ---------- -->
+      <section class="page" data-p="code">
+        <div class="page-h"><h1>编号规则</h1><p>新记录的自动编号方式</p></div>
+        <div class="card">
+          <div class="card-h"><div class="ci">#</div><div class="ct"><h2>自动编号</h2>
+            <p>只影响之后新生成的编号；已有编号一律原样保留</p></div></div>
+          <div class="card-b">
+            <div class="row"><div class="lab"><div class="t">前缀与位数</div><div class="d">例如 WL-00001</div></div>
+              <div class="ctl"><input class="ipt" style="width:80px" value="WL">
+                <span style="font-size:11px;color:var(--muted)">位数</span>
+                <select class="sel-ct" style="width:60px"><option>5</option></select></div></div>
+            <div class="row"><div class="lab"><div class="t">新编号示例</div></div>
+              <div class="ctl" style="color:var(--accent);font-weight:700;font-size:12px">WL-00001</div></div>
+            <div class="row" style="justify-content:flex-end"><button class="btn gho">恢复 WL-00001</button>
+              <button class="btn pri">保存规则</button></div>
+            <div class="hint">库里已有编号时，新编号接着「最大尾号」往下排，不会重号；改了前缀同理（旧的 WL-00012 之后是新的 SP-00013）。<br>
+              「覆盖全部」或清空数据后，计数器归零，从 1 号重新开始。</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- 数据安全 ---------- -->
+      <section class="page" data-p="backup">
+        <div class="page-h"><h1>数据安全</h1><p>自动备份与数据文件位置</p></div>
+        <div class="card">
+          <div class="card-h"><div class="ci">✦</div><div class="ct"><h2>自动备份</h2>
+            <p>每次打开程序时检查：到了备份周期就静默备份一份，无需手动操作</p></div></div>
+          <div class="card-b">
+            <div class="row"><div class="lab"><div class="t">开启自动备份</div><div class="d">备份到数据文件夹的 backups 目录</div></div>
+              <div class="ctl"><span class="check"><span class="box sel">✓</span></span></div></div>
+            <div class="row"><div class="lab"><div class="t">备份频率与保留份数</div></div>
+              <div class="ctl"><span class="radio"><span class="dot sel"></span>每天</span>
+                <span class="radio"><span class="dot"></span>每周</span>
+                <span style="font-size:11px;color:var(--muted);margin-left:6px">保留最近</span>
+                <select class="sel-ct" style="width:52px"><option>7</option></select><span style="font-size:11px">份</span></div></div>
+            <div class="hint">上次自动备份：2026-12-01 09:00</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><div class="ci">📁</div><div class="ct"><h2>数据文件夹</h2>
+            <p>备份、照片、日志都存在数据文件夹里</p></div></div>
+          <div class="card-b">
+            <div class="row"><div class="lab"><div class="t">位置</div>
+              <div class="d info">D:\仓库管理工具\data</div></div>
+              <div class="ctl"><button class="btn def">打开数据文件夹</button>
+                <button class="btn gho">打开备份文件夹</button></div></div>
+            <div class="hint">移动或拷贝整套数据到别的电脑：把数据文件夹整个复制过去即可。</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- 文件格式 ---------- -->
+      <section class="page" data-p="format">
+        <div class="page-h"><h1>文件格式与兼容性</h1><p>CSV 编码与导出格式</p></div>
+        <div class="card">
+          <div class="card-h"><div class="ci">⧉</div><div class="ct"><h2>文件格式与兼容性</h2></div></div>
+          <div class="card-b">
+            <div class="row"><div class="lab"><div class="t">CSV 导出编码</div></div>
+              <div class="ctl"><select class="sel-ct" style="width:220px"><option>Excel 兼容（推荐）</option></select></div></div>
+            <div class="hint">影响操作日志、销售利润表的 CSV 导出；XLSX 导出不受影响。用 Excel 打开乱码时选「Excel 兼容」。</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><div class="ci">⇩</div><div class="ct"><h2>默认导出格式</h2>
+            <p>「导出库存」和「出售 / 出库记录」默认用这种格式，统计报表与采购记录仍是 XLSX</p></div></div>
+          <div class="card-b">
+            <div class="row"><div class="lab"><div class="t">默认格式</div></div>
+              <div class="ctl"><select class="sel-ct" style="width:200px"><option>Excel 工作簿（.xlsx）</option></select></div></div>
+            <div class="hint">XLSX 带样式和汇总表；CSV 用 Excel / WPS 都能直接打开，适合给别的软件导入。</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- 系统与后台 ---------- -->
+      <section class="page" data-p="system">
+        <div class="page-h"><h1>系统与后台</h1><p>开机启动、托盘、回收站与端口</p></div>
+        <div class="card">
+          <div class="card-h"><div class="ci">⚡</div><div class="ct"><h2>开机与托盘</h2>
+            <p>托盘功能只在本机生效，可随时关掉</p></div></div>
+          <div class="card-b">
+            <div class="row"><div class="lab"><div class="t">开机时自动启动</div><div class="d">登录 Windows 后自动打开仓管家</div></div>
+              <div class="ctl"><span class="check"><span class="box"></span></span></div></div>
+            <div class="row"><div class="lab"><div class="t">最小化时隐藏到托盘</div><div class="d">不在任务栏占位置</div></div>
+              <div class="ctl"><span class="check"><span class="box sel">✓</span></span></div></div>
+            <div class="row"><div class="lab"><div class="t">点关闭按钮时最小化到托盘</div><div class="d">共享服务继续运行</div></div>
+              <div class="ctl"><span class="check"><span class="box sel">✓</span></span></div></div>
+            <div class="hint">开启后右下角托盘会出现图标：左键单击显示窗口，右键可打开设置或真正退出。局域网共享、手机访问在托盘状态下照常工作。</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><div class="ci">♻</div><div class="ct"><h2>回收站</h2>
+            <p>删除的记录先进回收站，超过保留天数的会在启动时自动彻底删除</p></div></div>
+          <div class="card-b">
+            <div class="row"><div class="lab"><div class="t">保留时间</div></div>
+              <div class="ctl"><select class="sel-ct" style="width:110px"><option>90 天</option></select>
+                <button class="btn gho">立即清理</button></div></div>
+            <div class="hint">回收站里的记录在保留期内随时可以恢复；改成「永久保留」则永不自动删除。</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><div class="ci">⚙</div><div class="ct"><h2>局域网端口</h2>
+            <p>共享服务用的端口；被别的软件占用导致开不了共享时改这里</p></div></div>
+          <div class="card-b">
+            <div class="row"><div class="lab"><div class="t">端口</div><div class="d">默认 8765，范围 1024–65535</div></div>
+              <div class="ctl"><input class="ipt" style="width:80px" value="8765"><button class="btn def">保存</button></div></div>
+            <div class="hint">改完如果共享正在运行，需要先停止再开启共享才生效；连接主机那一端要填同样的端口。</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- 关于与维护 ---------- -->
+      <section class="page" data-p="about">
+        <div class="page-h"><h1>关于与维护</h1><p>版本、存储占用与数据体检</p></div>
+        <div class="card">
+          <div class="card-h"><div class="ci">ⓘ</div><div class="ct"><h2>关于 <span class="tag2">v1.47.7</span></h2>
+            <p>所有数据都保存在本机，不上传任何服务器</p></div></div>
+          <div class="card-b">
+            <div class="row"><div class="lab"><div class="t">当前仓库</div><div class="d">默认仓库 · warehouse.db</div></div>
+              <div class="ctl info">D:\仓库管理工具\data</div></div>
+            <div class="hint">整个数据文件夹复制到别的电脑，就是一套完整的数据（含照片与备份）。</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><div class="ci">⇧</div><div class="ct"><h2>版本更新</h2>
+            <p>启动约 9 秒后会自动检查一次，发现新版会弹窗询问；这里可随时手动检查</p></div></div>
+          <div class="card-b">
+            <div class="row"><div class="lab"><div class="t">当前版本</div><div class="d">v1.47.7</div></div>
+              <div class="ctl"><button class="btn pri">检查更新</button></div></div>
+            <div class="hint">更新包来自 GitHub，下载完成后自动替换重启，无需手动安装。</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><div class="ci">▣</div><div class="ct"><h2>存储占用</h2>
+            <p>只统计不清理，数字随正常使用增长</p></div></div>
+          <div class="card-b">
+            <div class="stat">
+              <div class="s"><div class="k">数据库</div><div class="v">18.4 MB</div></div>
+              <div class="s"><div class="k">记录</div><div class="v">2,042</div></div>
+              <div class="s"><div class="k">照片</div><div class="v">326 张</div></div>
+              <div class="s"><div class="k">备份</div><div class="v">7 份</div></div>
+              <div class="s"><div class="k">合计</div><div class="v">96.2 MB</div></div>
+            </div>
+            <div class="row" style="justify-content:flex-end;border-bottom:0"><button class="btn gho">重新统计</button></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><div class="ci">✓</div><div class="ct"><h2>数据体检</h2>
+            <p>检查导入、出售留下的常见问题；只读，不改动任何数据</p></div></div>
+          <div class="card-b">
+            <div class="health"><span class="ok">✓</span>价格异常<span class="tag2">正常</span></div>
+            <div class="health"><span class="ok">✓</span>数量异常<span class="tag2">正常</span></div>
+            <div class="health"><span class="wn">!</span>重复型号<span class="tag2">3 条</span><button class="btn gho" style="height:22px;padding:0 9px;margin-left:auto">查看</button></div>
+            <div class="row" style="justify-content:flex-end;border-bottom:0;padding-top:12px">
+              <button class="btn gho">清理多余照片</button><button class="btn def">导出报告</button><button class="btn pri">开始体检</button></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><div class="ci">🗄</div><div class="ct"><h2>数据库维护</h2>
+            <p>偶尔做一次即可，压缩期间请勿关闭程序</p></div></div>
+          <div class="card-b">
+            <div class="row"><div class="lab"><div class="t">数据库文件</div>
+              <div class="d">压缩只能回收「删除记录」留下的空洞，不会动任何现有数据。</div></div>
+              <div class="ctl"><button class="btn gho">检查数据库完整性</button><button class="btn def">压缩数据库</button></div></div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+<div class="note">设计稿 · 点击左侧分类可切换页面</div>
+<script>
+var TITLES={look:"外观",keys:"快捷键",lan:"局域网共享",start:"启动行为",paths:"默认路径",
+  code:"编号规则",backup:"数据安全",format:"文件格式与兼容性",system:"系统与后台",about:"关于与维护"};
+document.querySelectorAll('#nav .nav-item').forEach(function(it){
+  it.addEventListener('click',function(){
+    var p=it.dataset.p;
+    document.querySelectorAll('#nav .nav-item').forEach(function(x){x.classList.remove('on')});
+    it.classList.add('on');
+    document.querySelectorAll('.page').forEach(function(x){x.classList.toggle('on',x.dataset.p===p)});
+    document.getElementById('crumb').textContent=TITLES[p]||p;
+    document.getElementById('body').scrollTop=0;
+  });
+});
+var defs=[["导入 XLSX","Ctrl+I"],["导出 XLSX","Ctrl+S"],["新增记录","Ctrl+N"],["编辑选中","Ctrl+E"],
+  ["登记出售","Ctrl+D"],["登记出库","Ctrl+U"],["采购入库","Ctrl+P"],["批量修改字段","Ctrl+B"],
+  ["搜索框聚焦","Ctrl+F"],["刷新数据","F5"],["复制选中行","Ctrl+C"],["切到库存管理","Ctrl+1"],
+  ["切到出售记录","Ctrl+2"],["切到出库记录","Ctrl+3"],["切到数据分析","Ctrl+4"],
+  ["切到手机数据","Ctrl+5"],["切到操作日志","Ctrl+6"]];
+document.getElementById('keyRows').innerHTML=defs.map(function(d){
+  return '<tr><td>'+d[0]+'</td><td style="text-align:right"><span class="kbd2">'+d[1]+'</span></td></tr>';
+}).join('');
+/* 支持 #lan 直达某页（截图/分享用） */
+var h=(location.hash||'').slice(1);
+if(TITLES[h]){document.querySelector('#nav .nav-item[data-p="'+h+'"]').click();}
+</script>
+</body>
+</html>

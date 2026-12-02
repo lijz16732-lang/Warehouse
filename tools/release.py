@@ -177,19 +177,23 @@ def main():
                            "md5": md5_of(path),
                            "notes": args.notes}
         else:
+            # 注意：云端 apk.url 必须保持 github.com 直链！存量旧版 App 的
+            # openDownloadPage 白名单只认 github.com，镜像链接会被旧 App 自己
+            # 拦截（"不是官方下载地址"）。镜像加速由新版 App 收到直链后内部
+            # 转换（MainActivity.openDownloadPage），云端不放镜像链接。
             info["apk"] = {"versionCode": apk_code, "versionName": apk_name,
                            "url": "%s/releases/download/%s/%s"
                                   % (base, tag, name),
                            "md5": md5_of(path),
                            "notes": args.notes}
-    if send_exe and "exe" not in info:
-        info["exe"] = json.loads(
-            open(os.path.join(ROOT, "deploy", "version.json"),
-                 encoding="utf-8").read())["exe"]
-    if send_apk and "apk" not in info:
-        info["apk"] = json.loads(
-            open(os.path.join(ROOT, "deploy", "version.json"),
-                 encoding="utf-8").read())["apk"]
+    try:
+        old_info = json.loads(open(os.path.join(ROOT, "deploy", "version.json"),
+                                   encoding="utf-8").read())
+    except Exception:
+        old_info = {}
+    for _k in ("exe", "apk"):
+        if _k not in info and _k in old_info:
+            info[_k] = old_info[_k]
 
     vdir = os.path.join(ROOT, "deploy")
     os.makedirs(vdir, exist_ok=True)

@@ -232,6 +232,8 @@ class BatchEditDialog(object):
                                  state="disabled", width=24, font=(fam, 9))
             w.grid(row=r, column=1, sticky="w", padx=(10, 0), ipady=2)
             self.widgets[k] = w
+            # 点灰色输入框即自动勾选并激活，免去「先点圆点」的反直觉操作
+            w.bind("<Button-1>", lambda e, kk=k: self._activate(kk), add="+")
             r += 1
 
         self.lbl_msg = tk.Label(body, text="", bg=CLR_BG, fg=CLR_DANGER,
@@ -257,6 +259,16 @@ class BatchEditDialog(object):
                          else ("readonly" if on else "disabled"))
         else:
             w.configure(state="normal" if on else "disabled")
+
+    def _activate(self, key):
+        """点灰色输入框即勾选该字段并激活，省去先点圆点的步骤。"""
+        if not self.use[key].get():
+            self.use[key].set(True)   # 圆点同步变实心（trace 自动刷新）
+            self._toggle(key)         # 输入框由 disabled 变可编辑/只读
+            try:
+                self.widgets[key].focus_set()
+            except Exception:
+                pass
 
     def _ok(self):
         out = {}

@@ -656,6 +656,34 @@ class PhotoStrip(tk.Frame):
                 cv.bind("<MouseWheel>", _wheel)
                 cv.bind("<Double-Button-1>", _reset)
                 cv.bind("<Configure>", _render)
+
+                # 鼠标拖动平移大图（按位移差直接挪视图，确定性最好）
+                def _drag_start(e):
+                    st["drag"] = (e.x, e.y, cv.xview()[0], cv.yview()[0])
+                    cv.configure(cursor="fleur")
+
+                def _drag_move(e):
+                    d = st.get("drag")
+                    if not d:
+                        return
+                    vw = max(1, cv.winfo_width())
+                    vh = max(1, cv.winfo_height())
+                    dx = d[0] - e.x
+                    dy = d[1] - e.y
+                    if st["w"] > vw:
+                        cv.xview_moveto(min(1.0, max(0.0,
+                            d[2] + dx / float(st["w"]))))
+                    if st["h"] > vh:
+                        cv.yview_moveto(min(1.0, max(0.0,
+                            d[3] + dy / float(st["h"]))))
+
+                def _drag_end(_e=None):
+                    st["drag"] = None
+                    cv.configure(cursor="")
+
+                cv.bind("<Button-1>", _drag_start)
+                cv.bind("<B1-Motion>", _drag_move)
+                cv.bind("<ButtonRelease-1>", _drag_end)
                 pv.bind("<Escape>", lambda e: pv.destroy())
                 pv.bind("<Left>", lambda e: pstep(-1))
                 pv.bind("<Right>", lambda e: pstep(1))
