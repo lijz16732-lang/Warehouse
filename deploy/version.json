@@ -1,17 +1,17 @@
 {
-  "check": "2026-12-01T09:29:30",
+  "check": "2026-12-02T14:27:52",
   "repo": "lijz16732-lang/Warehouse",
   "apk": {
-    "versionCode": 95,
-    "versionName": "1.49.21",
-    "url": "https://github.com/lijz16732-lang/Warehouse/releases/download/v1.47.7/cangguanjia-mobile-1.49.21.apk",
-    "md5": "c80ec2063c9ff127bc060c2629cc4a02",
-    "notes": "新增：型号输入时自动提示历史型号，点选快速填入（新增入库和修改商品都支持）；型号过长时自动换行显示"
+    "versionCode": 96,
+    "versionName": "1.49.22",
+    "url": "https://github.com/lijz16732-lang/Warehouse/releases/download/v1.47.16/cangguanjia-mobile-1.49.22.apk",
+    "md5": "68c497e74ca15125f56e49ccee33b520",
+    "notes": "新增：录入页拍照后点缩略图即可放大预览（支持双指缩放、左右翻页），拍糊了当场删除重拍，不用先保存"
   },
   "exe": {
-    "version": "1.47.7",
-    "url": "https://github.com/lijz16732-lang/Warehouse/releases/download/v1.47.7/WarehouseManager-1.47.7.exe",
-    "md5": "a7f80409b6901727b6a1c76f3e4fd67c",
-    "notes": "批量修改：点灰框即可勾选字段（无需先点圆点），修复看似修改不了的问题"
+    "version": "1.47.16",
+    "url": "https://github.com/lijz16732-lang/Warehouse/releases/download/v1.47.16/WarehouseManager-1.47.16.exe",
+    "md5": "64e69aa134fef6dbd84e4dc2d16a4e55",
+    "notes": "设置页局域网共享按设计稿重排（圆角卡片+行式布局+圆角输入框）；修复悬停时单选/复选框变空白；修复鼠标停在表格上整页无法滚动"
   }
 }
