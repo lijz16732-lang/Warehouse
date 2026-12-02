@@ -2,7 +2,22 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta id="vp" name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<script>
+/* 手机屏幕自适应：以 390px 逻辑宽为设计基准，窄于基准的小屏整机等比缩小
+   （字、按钮、间距一起缩，一屏能看到的内容更多；≥390 的屏幕保持原样不放大） */
+(function () {
+  try {
+    var w = window.innerWidth, BASE = 390;
+    if (w > 200 && w < BASE) {
+      var s = (w / BASE).toFixed(4);
+      document.getElementById('vp').content =
+        'width=' + BASE + ', initial-scale=' + s +
+        ', maximum-scale=' + s + ', user-scalable=no';
+    }
+  } catch (e) {}
+})();
+</script>
 <title>仓管家</title>
 <style>
 /* ============================================================

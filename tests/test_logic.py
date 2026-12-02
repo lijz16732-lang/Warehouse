@@ -998,7 +998,9 @@ try:
     import esprima  # noqa: E402
     with open(_app_path, encoding="utf-8") as _f:
         _app_html = _f.read()
-    _ajs = _app_html.split("<script>")[1].split("</" + "script>")[0]
+    # 拼接全部 <script> 块（头部有屏幕自适应小脚本，主 JS 不是第一个块）
+    _ajs = "".join(_b.split("</" + "script>")[0]
+                   for _b in _app_html.split("<script>")[1:])
     esprima.parseScript(_ajs)
     check("App 自带页面 JS 语法可解析（esprima）", True)
     check("App 自带页面调用列题/库存/手机同步接口",
