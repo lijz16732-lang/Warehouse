@@ -67,7 +67,8 @@ def git_token():
     return m.group(1).strip()
 
 
-def api(method, url, token, data=None, raw=None, ctype=None, ok404=False):
+def api(method, url, token, data=None, raw=None, ctype=None, ok404=False,
+        direct=False, timeout=60):
     if data is not None:
         body = json.dumps(data).encode("utf-8")
         ctype = "application/json"
@@ -82,7 +83,8 @@ def api(method, url, token, data=None, raw=None, ctype=None, ok404=False):
     if body is not None:
         req.add_header("Content-Type", ctype)
     handlers = []
-    if "--no-proxy" not in sys.argv:
+    if "--no-proxy" not in sys.argv and not direct:
+        # direct=True：绕过代理直连（上传大文件专用，见 upload_asset 注释）
         handlers.append(urllib.request.ProxyHandler(
             {"http": PROXY, "https": PROXY}))
     else:
@@ -90,24 +92,49 @@ def api(method, url, token, data=None, raw=None, ctype=None, ok404=False):
         handlers.append(urllib.request.ProxyHandler({}))
     opener = urllib.request.build_opener(*handlers)
     try:
-        with opener.open(req, timeout=60) as r:
-            raw = r.read().decode("utf-8")
-            if not raw.strip():
-                return None          # 204 等空响应（DELETE 资产）
-            return json.loads(raw)
+        return _read_resp(opener, req, timeout)
     except urllib.error.HTTPError as e:
         if ok404 and e.code == 404:
             return None
         detail = e.read().decode("utf-8", "replace")[:500]
         raise SystemExit("GitHub API %s %s 失败：HTTP %d\n%s"
                          % (method, url, e.code, detail))
+    except urllib.error.URLError:
+        # 代理偶发掐连接（SSL EOF / write timeout 等）：自动回退直连重试一次
+        if direct or "--no-proxy" in sys.argv:
+            raise
+        opener = urllib.request.build_opener(
+            urllib.request.ProxyHandler({}))
+        try:
+            return _read_resp(opener, req, timeout)
+        except urllib.error.HTTPError as e:
+            if ok404 and e.code == 404:
+                return None
+            detail = e.read().decode("utf-8", "replace")[:500]
+            raise SystemExit("GitHub API %s %s 失败：HTTP %d\n%s"
+                             % (method, url, e.code, detail))
+
+
+def _read_resp(opener, req, timeout):
+    with opener.open(req, timeout=timeout) as r:
+        raw = r.read().decode("utf-8")
+        if not raw.strip():
+            return None              # 204 等空响应（DELETE 资产）
+        return json.loads(raw)
 
 
 def upload_asset(token, repo, rel_id, path, name):
+    """上传 Release 资产，强制直连不走代理。
+
+    2026-12-02 实测：本机代理对 uploads.github.com 的大 POST 完全堵死
+    （56MB 两次 write timeout、curl 走代理 540s 发出 0 字节），直连反而
+    约 1MB/s、57 秒传完。API 小请求走代理没问题，所以只把上传改直连。
+    """
     url = ("https://uploads.github.com/repos/%s/releases/%d/assets?name=%s"
            % (repo, rel_id, urllib.parse.quote(name)))
     raw = open(path, "rb").read()
-    api("POST", url, token, raw=raw, ctype="application/octet-stream")
+    api("POST", url, token, raw=raw, ctype="application/octet-stream",
+        direct=True, timeout=900)
 
 
 def main():
