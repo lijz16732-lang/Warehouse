@@ -136,34 +136,59 @@ _ROUND_IMAGES = []
 
 
 def _apply_round_style(root, style, scale):
-    """给 ttk 按钮/输入框/下拉套圆角九宫格贴片（clam 主题）。
+    """给 ttk 按钮/输入框套圆角贴片（clam 主题）。
 
-    clam 原生控件全是直角；这里用 pillimg 生成的抗锯齿圆角 PNG 替换
-    Button.field / Entry.field 等元素。九宫格 border 保证任意尺寸圆角半径恒定。
+    重要实测（tools/_probe_corner_fill.py）：ttk 的 image element 会忽略
+    PNG 的 alpha 通道，把四角透明区填成实色 → 纯透明圆角贴图失效。
+    因此贴图改为「不透明」：四角直接填父容器背景色（CLR_CARD），圆角
+    效果由颜色拼接形成，不依赖 alpha。控件必须放在 CLR_CARD 底色的容器
+    上（卡片/弹窗/工具栏均是）。
     每次 apply_theme（含主题热切换重建 root）都会创建全新 Style，element 不冲突。
     """
-    from . import pillimg
+    import base64
+    import io
+    from PIL import Image, ImageDraw
     f = float(scale or 1.0)
-    rad = max(4, int(round(9 * f)))        # 圆角半径随缩放
-    sz = rad * 3 + 6                        # 贴图正方形边长
+    rad = max(4, int(round(6 * f)))        # 圆角半径随缩放
+    sz = rad * 2 + 4                        # 贴图正方形边长
     bd = rad                                # 九宫格不拉伸边距
+    parent = CLR_CARD                       # 四角填充＝父容器底色
 
-    def img(fill):
-        ph = tk.PhotoImage(data=pillimg.roundrect_b64(sz, sz, fill, rad),
-                           master=root)
-        _ROUND_IMAGES.append(ph)
-        return ph
+    def elem(name, normal, active=None, pressed=None, disabled=None,
+             outline=None, focus_outline=None, thin=False):
+        # thin：输入框专用小贴图——ttk image element 的请求高度 = 贴图边长
+        # + 2×border，同一套贴图会把输入框撑得比按钮还高，故单独缩小
+        sz2, bd2 = (sz - 2, bd - 1) if thin else (sz, bd)
 
-    def elem(name, normal, active=None, pressed=None, disabled=None):
-        spec = [name, "image", img(normal)]
+        def mk(fill, outline_):
+            ss = 4                          # 超采样抗锯齿
+            W, H = sz2 * ss, sz2 * ss
+            im = Image.new("RGB", (W, H), parent)
+            d = ImageDraw.Draw(im)
+            d.rounded_rectangle([0, 0, W - 1, H - 1],
+                                radius=(rad - 1 if thin else rad) * ss,
+                                fill=fill,
+                                outline=outline_, width=ss if outline_ else 0)
+            im = im.resize((sz2, sz2), Image.LANCZOS)   # 必须缩回 sz2：否则
+            # 圆角半径是 rad*ss，九宫格 border 只切到弧线一小段，弧线被拉伸
+            buf = io.BytesIO()
+            im.save(buf, "PNG")
+            ph = tk.PhotoImage(data=base64.b64encode(buf.getvalue()).decode(
+                "ascii"), master=root)
+            _ROUND_IMAGES.append(ph)        # 持有引用防 GC
+            return ph
+
+        spec = [name, "image", mk(normal, outline)]
         if active is not None:
-            spec += [("active", img(active))]
+            spec += [("active", mk(active, outline))]
         if pressed is not None:
-            spec += [("pressed", img(pressed))]
+            spec += [("pressed", mk(pressed, outline))]
         if disabled is not None:
-            spec += [("disabled", img(disabled))]
+            spec += [("disabled", mk(disabled, outline))]
+        if focus_outline is not None:
+            spec += [("focus", mk(normal, focus_outline))]
         try:
-            style.element_create(*spec, border=bd, sticky="nsew")
+            style.element_create(*spec, border=bd2, sticky="nsew")
         except tk.TclError:
             pass
 
@@ -176,24 +201,28 @@ def _apply_round_style(root, style, scale):
             ]})
         ])
 
-    # ---- 按钮：保留原配色的圆角版 ----
+    # ---- 按钮：保留原配色的圆角版（描边画进贴图） ----
     elem("RndAccent.button", CLR_ACCENT, "#3B76F0", CLR_ACCENT_DK, "#A9C1F2")
     btn_layout("Accent.TButton", "RndAccent.button")
-    elem("RndDefault.button", CLR_CARD, CLR_TAB_HV, CLR_HEADER_HV, CLR_BORDER_LT)
+    elem("RndDefault.button", CLR_CARD, CLR_TAB_HV, CLR_HEADER_HV, CLR_CARD,
+         outline=CLR_BORDER)
     btn_layout("TButton", "RndDefault.button")
     elem("RndGhost.button", CLR_CARD, CLR_ACCENT_LT, CLR_ACCENT_LT, CLR_CARD)
     btn_layout("Ghost.TButton", "RndGhost.button")
-    elem("RndDanger.button", CLR_CARD, CLR_HOVER_BG, CLR_ROW_ALT, CLR_BORDER_LT)
+    elem("RndDanger.button", CLR_CARD, CLR_HOVER_BG, CLR_ROW_ALT, CLR_CARD,
+         outline=CLR_DANGER)
     btn_layout("Danger.TButton", "RndDanger.button")
-    elem("RndOk.button", CLR_CARD, CLR_HOVER_BG, CLR_ROW_ALT, CLR_BORDER_LT)
+    elem("RndOk.button", CLR_CARD, CLR_HOVER_BG, CLR_ROW_ALT, CLR_CARD,
+         outline=CLR_OK)
     btn_layout("Ok.TButton", "RndOk.button")
     elem("RndLink.button", CLR_CARD, CLR_ACCENT_LT, CLR_ACCENT_LT, CLR_CARD)
     btn_layout("Link.TButton", "RndLink.button")
 
-    # ---- 输入框 ----
-    elem("RndEntry.field", CLR_INPUT, CLR_INPUT, CLR_INPUT, CLR_BORDER_LT)
+    # ---- 输入框：描边 1px，聚焦变品牌蓝 ----
+    elem("RndEntry.field", CLR_INPUT, outline=CLR_BORDER,
+         focus_outline=CLR_ACCENT, thin=True)
     style.layout("TEntry", [
-        ("RndEntry.field", {"sticky": "nsew", "border": "3", "children": [
+        ("RndEntry.field", {"sticky": "nsew", "children": [
             ("Entry.padding", {"sticky": "nsew", "children": [
                 ("Entry.textarea", {"sticky": "nsew"})
             ]})
@@ -254,32 +283,32 @@ def apply_theme(root, scale=1.0):
     cfg("KpiSub.TLabel", background=CLR_CARD, foreground=CLR_MUTED, font=(fam, 8))
 
     # ---- 按钮 ----
-    cfg("TButton", padding=(s(12), s(6)), font=(fam, 10), relief="flat",
+    cfg("TButton", padding=(s(9), s(3)), font=(fam, 9), relief="flat",
         background=CLR_CARD, foreground=CLR_TEXT, borderwidth=1)
     style.map("TButton",
               background=[("pressed", CLR_HEADER_HV), ("active", CLR_TAB_HV)],
               bordercolor=[("!disabled", CLR_BORDER)])
 
-    cfg("Accent.TButton", padding=(s(14), s(6)), font=(fam, 10, "bold"),
+    cfg("Accent.TButton", padding=(s(11), s(3)), font=(fam, 9, "bold"),
         background=CLR_ACCENT, foreground="#FFFFFF", borderwidth=0)
     style.map("Accent.TButton",
               background=[("pressed", CLR_ACCENT_DK), ("active", "#3B76F0"),
                           ("disabled", "#A9C1F2")],
               foreground=[("disabled", "#F3F6FF")])
 
-    cfg("Ghost.TButton", padding=(s(10), s(6)), font=(fam, 10),
+    cfg("Ghost.TButton", padding=(s(8), s(3)), font=(fam, 9),
         background=CLR_CARD, foreground=CLR_ACCENT, borderwidth=0)
     style.map("Ghost.TButton",
               background=[("pressed", CLR_ACCENT_LT), ("active", CLR_ACCENT_LT)],
               foreground=[("disabled", "#9DB5E8")])
 
-    cfg("Danger.TButton", padding=(s(12), s(6)), font=(fam, 10),
+    cfg("Danger.TButton", padding=(s(9), s(3)), font=(fam, 9),
         background=CLR_CARD, foreground=CLR_DANGER, borderwidth=1)
     style.map("Danger.TButton",
               background=[("pressed", CLR_HOVER_BG), ("active", CLR_ROW_ALT)],
               bordercolor=[("!disabled", CLR_DANGER)])
 
-    cfg("Ok.TButton", padding=(s(12), s(6)), font=(fam, 10),
+    cfg("Ok.TButton", padding=(s(9), s(3)), font=(fam, 9),
         background=CLR_CARD, foreground=CLR_OK, borderwidth=1)
     style.map("Ok.TButton",
               background=[("pressed", CLR_HOVER_BG), ("active", CLR_ROW_ALT)],
@@ -290,7 +319,7 @@ def apply_theme(root, scale=1.0):
     style.map("Link.TButton", background=[("active", CLR_ACCENT_LT)])
 
     # ---- 输入控件 ----
-    cfg("TEntry", padding=s(5), fieldbackground=CLR_INPUT, foreground=CLR_TEXT,
+    cfg("TEntry", padding=(s(5), s(1)), fieldbackground=CLR_INPUT, foreground=CLR_TEXT,
         bordercolor=CLR_BORDER, lightcolor=CLR_BORDER, darkcolor=CLR_BORDER,
         insertcolor=CLR_ACCENT)
     style.map("TEntry", bordercolor=[("focus", CLR_ACCENT)])

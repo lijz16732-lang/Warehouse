@@ -4693,13 +4693,13 @@ class App(object):
         srch_bar = tk.Frame(topbar, bg=CLR_CARD)
         srch_bar.pack(side="right", padx=int(22 * s), pady=int(11 * s))
         var_srch = tk.StringVar()
-        srch_ent = ttk.Entry(srch_bar, textvariable=var_srch, width=30,
+        srch_ent = ttk.Entry(srch_bar, textvariable=var_srch, width=22,
                              font=(fam, 9))
         try:
             srch_ent.configure(foreground=CLR_MUTED)
         except Exception:
             pass
-        srch_ent.pack(fill="x", ipady=int(5 * s))
+        srch_ent.pack(fill="x", ipady=int(2 * s))
         srch_ent.insert(0, PLACEHOLDER)
         srch_lb = tk.Listbox(srch_bar, font=(fam, 9), bg=CLR_CARD, fg=CLR_TEXT,
                         relief="flat", highlightthickness=1,
@@ -4983,9 +4983,14 @@ class App(object):
             """一张设置卡片：圆角边框 + 图标方块 + 标题 + 灰色说明 + 内容区。"""
             wrap = tk.Frame(parent, bg=CLR_BG)
             wrap.pack(fill="x", padx=int(22 * s), pady=(0, int(15 * s)))
-            pad = 1
+            # pad 必须等于圆角半径：白色内容 Frame 是方角的，若贴着 Canvas
+            # 边缘（旧版 pad=1）会把四角的圆弧整个盖住，卡片看起来仍是直角。
+            # 退到弧线内侧后，四角露出 Canvas 画的圆角底。
+            pad = int(11 * s)
+            # 初始高度必须 > 2*pad：嵌入窗口从 (pad,pad) 起，若 Canvas 太矮
+            # 窗口完全落在视口外，Tk 不映射它 → c 拿不到尺寸 → 高度永远撑不开
             cv = tk.Canvas(wrap, bg=CLR_BG, highlightthickness=0, bd=0,
-                           height=int(4 * s))
+                           height=2 * pad + int(20 * s))
             cv.pack(fill="x")
             c = tk.Frame(cv, bg=CLR_CARD)
             _win = cv.create_window(pad, pad, window=c, anchor="nw")
@@ -5005,15 +5010,16 @@ class App(object):
                 cv.delete("cardrim")
                 _rim["ids"] = _roundrect(
                     cv, 0, 0, w + 2 * pad - 1, h + 2 * pad - 1,
-                    int(11 * s), CLR_CARD, CLR_BORDER, "cardrim")
+                    pad, CLR_CARD, CLR_BORDER, "cardrim")
                 cv.tag_lower("cardrim")
 
             cv.bind("<Configure>", lambda e: (_fit_width(), _paint()))
             c.bind("<Configure>", _paint)
             # 内容 frame 别名（后续代码仍用 c 装配内容）
+            # 内边距减掉 pad 的量，内容到卡片边缘的视觉距离与旧版一致
             head = tk.Frame(c, bg=CLR_CARD)
-            head.pack(fill="x", padx=int(18 * s), pady=(int(15 * s),
-                                                       int(12 * s)))
+            head.pack(fill="x", padx=int(8 * s), pady=(int(9 * s),
+                                                       int(6 * s)))
             if icon:
                 ib = tk.Label(head, text=icon, bg=CLR_ACCENT_LT,
                               fg=CLR_ACCENT, font=(fam, 11, "bold"),
@@ -5029,7 +5035,7 @@ class App(object):
                          anchor="w").pack(anchor="w", pady=(int(4 * s), 0))
             tk.Frame(c, bg=CLR_BORDER, height=1).pack(fill="x")
             inner = tk.Frame(c, bg=CLR_CARD)
-            inner.pack(fill="x", padx=int(26 * s), pady=(int(8 * s),
+            inner.pack(fill="x", padx=int(16 * s), pady=(int(8 * s),
                                                          int(14 * s)))
             return inner
 

@@ -41,6 +41,9 @@ for w in root.winfo_children():
         dlg = w
 assert dlg is not None, "设置窗口未打开"
 dlg.title("W M 设置探针 %d" % os.getpid())
+dlg.attributes("-topmost", True)
+dlg.lift()
+root.update()
 root.update()
 screenshot.capture_window("W M 设置探针", os.path.join(OUT, "settings_new.png"))
 root.destroy()
