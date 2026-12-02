@@ -4903,14 +4903,21 @@ class App(object):
             cv.bind("<Leave>", lambda e, k=key: (
                 state.__setitem__("hover", None), _draw_item(k)))
 
-        def _page(key, title=None):
+        def _page(key, title=None, desc=None):
             pf = tk.Frame(content, bg=CLR_BG)
             pages[key] = pf
             page_titles[key] = title or key
             if title:
-                tk.Label(pf, text=title, bg=CLR_BG, fg=CLR_TEXT,
-                         font=(fam, 13, "bold")).pack(anchor="w", padx=22,
-                                                      pady=(16, 8))
+                hd = tk.Frame(pf, bg=CLR_BG)
+                hd.pack(fill="x", padx=int(22 * s),
+                        pady=(int(16 * s), int(10 * s)))
+                tk.Label(hd, text=title, bg=CLR_BG, fg=CLR_TEXT,
+                         font=(fam, 13, "bold")).pack(side="left")
+                if desc:
+                    tk.Label(hd, text=desc, bg=CLR_BG, fg=CLR_MUTED,
+                             font=(fam, 9)).pack(side="left",
+                                                 padx=(int(10 * s), 0),
+                                                 pady=(int(5 * s), 0))
             if key == "lan":
                 return pf        # 局域网面板自带滚动体系
             # 其余页包一层可滚动容器：Canvas + 纵向滚动条 + 滚轮
@@ -4979,7 +4986,7 @@ class App(object):
                                         outline=outline, tags=tag))
             return it
 
-        def card(parent, title, subtitle=None, icon=None):
+        def card(parent, title, subtitle=None, icon=None, tag=None):
             """一张设置卡片：圆角边框 + 图标方块 + 标题 + 灰色说明 + 内容区。"""
             wrap = tk.Frame(parent, bg=CLR_BG)
             wrap.pack(fill="x", padx=int(22 * s), pady=(0, int(15 * s)))
@@ -5027,8 +5034,15 @@ class App(object):
                 ib.pack(side="left", padx=(0, int(11 * s)))
             ht = tk.Frame(head, bg=CLR_CARD)
             ht.pack(side="left", fill="x", expand=True)
-            tk.Label(ht, text=title, bg=CLR_CARD, fg=CLR_HEAD_FG,
-                     font=(fam, 11, "bold")).pack(anchor="w")
+            tl = tk.Frame(ht, bg=CLR_CARD)
+            tl.pack(anchor="w")
+            tk.Label(tl, text=title, bg=CLR_CARD, fg=CLR_HEAD_FG,
+                     font=(fam, 11, "bold")).pack(side="left")
+            if tag:
+                tk.Label(tl, text=tag, bg=CLR_ACCENT_LT, fg=CLR_ACCENT,
+                         font=(fam, 8, "bold"),
+                         padx=int(7 * s), pady=int(1 * s)
+                         ).pack(side="left", padx=(int(8 * s), 0))
             if subtitle:
                 tk.Label(ht, text=subtitle, bg=CLR_CARD, fg=CLR_MUTED,
                          font=(fam, 8), justify="left",
@@ -5041,31 +5055,80 @@ class App(object):
 
         def hint(parent, text):
             tk.Label(parent, text=text, bg=CLR_CARD, fg=CLR_MUTED,
-                     font=(fam, 8)).pack(anchor="w", pady=(2, 0))
+                     font=(fam, 8), justify="left", anchor="w",
+                     wraplength=int(680 * s)).pack(fill="x", anchor="w",
+                                                   pady=(int(8 * s), int(2 * s)))
+
+        def hline(parent):
+            """设计稿行间的细分隔线（--line 色）。"""
+            tk.Frame(parent, bg=CLR_BORDER_LT, height=1).pack(fill="x")
+
+        def srow(parent, title, desc=None, st=False):
+            """设计稿的设置行：左「标题 + 灰色说明」，右控件区。
+
+            st=True 时控件整行放标题下方（设计稿 .row.st）。
+            """
+            row = tk.Frame(parent, bg=CLR_CARD)
+            row.pack(fill="x", pady=(int(10 * s), int(10 * s)))
+            if st:
+                tk.Label(row, text=title, bg=CLR_CARD, fg=CLR_TEXT,
+                         font=(fam, 10)).pack(anchor="w")
+                ctl = tk.Frame(row, bg=CLR_CARD)
+                ctl.pack(fill="x", pady=(int(6 * s), 0))
+            else:
+                lab = tk.Frame(row, bg=CLR_CARD)
+                lab.pack(side="left", fill="both", expand=True)
+                tk.Label(lab, text=title, bg=CLR_CARD, fg=CLR_TEXT,
+                         font=(fam, 10)).pack(anchor="w")
+                if desc:
+                    tk.Label(lab, text=desc, bg=CLR_CARD, fg=CLR_MUTED,
+                             font=(fam, 8), justify="left",
+                             anchor="w").pack(anchor="w",
+                                              pady=(int(3 * s), 0))
+                ctl = tk.Frame(row, bg=CLR_CARD)
+                ctl.pack(side="right", padx=(int(12 * s), 0))
+            return ctl
+
+        def brow(parent, pady_top=None):
+            """右对齐的按钮行（设计稿 justify-content:flex-end 的 .row）。"""
+            f = tk.Frame(parent, bg=CLR_CARD)
+            f.pack(fill="x",
+                   pady=((pady_top if pady_top is not None
+                          else int(4 * s)), int(2 * s)))
+            return f
+
+        def kbd_chip(parent, text):
+            """键帽（设计稿 .kbd2）：浅底 + 描边 + 底边加粗 + 等宽字体。"""
+            f = tk.Frame(parent, bg=CLR_BG,
+                         highlightbackground=CLR_BORDER, highlightthickness=1)
+            f.pack(side="right")
+            tk.Label(f, text=text, bg=CLR_BG, fg=CLR_HEAD_FG,
+                     font=("Consolas", 9)).pack(ipadx=int(7 * s),
+                                                ipady=int(1 * s))
+            tk.Frame(f, bg=CLR_BORDER, height=1).pack(side="bottom", fill="x")
+            return f
 
         # ================================================== 外观
-        pf = _page("look", "外观")
+        pf = _page("look", "外观", "主题、字体与表格的显示偏好")
         inner = card(pf, "外观", "选择后点「应用外观」，界面原地刷新（无需重启）", icon="◐")
         var_theme = tk.StringVar(value=str(self.settings.get("ui_theme")
                                            or UI_THEME))
-        rowt = tk.Frame(inner, bg=CLR_CARD)
-        rowt.pack(anchor="w")
+        ctl = srow(inner, "主题", "浅色适合白天，深色适合夜间或弱光环境")
         for val, txt in (("light", "浅色"), ("dark", "深色")):
-            tk.Radiobutton(rowt, text=txt, value=val, variable=var_theme,
+            tk.Radiobutton(ctl, text=txt, value=val, variable=var_theme,
                            bg=CLR_CARD, fg=CLR_TEXT, selectcolor=CLR_INPUT,
-                           activebackground=CLR_CARD,
-                           font=(fam, 10)).pack(side="left", padx=(0, 16))
+                           activebackground=CLR_CARD, highlightthickness=0,
+                           font=(fam, 9)).pack(side="left", padx=(0, int(14 * s)))
+        hline(inner)
         var_font = tk.StringVar(
             value=str(float(self.settings.get("font_scale", 1.0) or 1.0)))
-        rowf = tk.Frame(inner, bg=CLR_CARD)
-        rowf.pack(anchor="w", pady=(8, 0))
-        tk.Label(rowf, text="字体大小", bg=CLR_CARD, fg=CLR_TEXT,
-                 font=(fam, 10)).pack(side="left", padx=(0, 10))
+        ctl = srow(inner, "字体大小", "按屏幕分辨率选择合适的字号")
         for txt, val in FONT_SCALES:
-            tk.Radiobutton(rowf, text=txt, value=str(val), variable=var_font,
+            tk.Radiobutton(ctl, text=txt, value=str(val), variable=var_font,
                            bg=CLR_CARD, fg=CLR_TEXT, selectcolor=CLR_INPUT,
-                           activebackground=CLR_CARD,
-                           font=(fam, 10)).pack(side="left", padx=(0, 16))
+                           activebackground=CLR_CARD, highlightthickness=0,
+                           font=(fam, 9)).pack(side="left", padx=(0, int(14 * s)))
+        hline(inner)
 
         def apply_look():
             self.settings["ui_theme"] = var_theme.get()
@@ -5076,8 +5139,9 @@ class App(object):
             self._save_settings()
             self._soft_reboot()      # 原地重建界面，主题/字体立即生效
 
-        ttk.Button(inner, text="应用外观", style="Accent.TButton",
-                   command=apply_look).pack(anchor="w", pady=(10, 0))
+        rb = brow(inner)
+        ttk.Button(rb, text="应用外观", style="Accent.TButton",
+                   command=apply_look).pack(side="right")
 
         inner = card(pf, "表格", "每个仓库的列标题各自独立（手机端同步生效）", icon="▤")
         var_colren = tk.BooleanVar(value=bool(self.settings.get("col_rename",
@@ -5088,10 +5152,11 @@ class App(object):
             self._save_settings()
 
         var_colren.trace_add("write", save_colren)
-        tk.Checkbutton(inner, text="允许手动更改列标题（右键点表头改名，留空恢复默认）",
-                       variable=var_colren, bg=CLR_CARD, fg=CLR_TEXT,
+        ctl = srow(inner, "允许手动更改列标题", "右键点表头改名，留空恢复默认")
+        tk.Checkbutton(ctl, variable=var_colren, bg=CLR_CARD, fg=CLR_TEXT,
                        selectcolor=CLR_INPUT, activebackground=CLR_CARD,
-                       font=(fam, 10)).pack(anchor="w")
+                       highlightthickness=0, font=(fam, 9)).pack(side="left")
+        hline(inner)
         hint(inner, "改过的标题按仓库保存：新建仓库也可以按自己的记录习惯改名。")
 
         inner = card(pf, "表格显示", "这几项只影响本机界面显示，不改变任何数据", icon="◫")
@@ -5101,20 +5166,21 @@ class App(object):
                     value=bool(self.settings.get("show_detail", True)))
         except Exception:
             pass
-        tk.Checkbutton(inner, text="显示详情面板（表格下方，选中行即可看完整信息）",
-                       variable=self.var_show_detail, bg=CLR_CARD, fg=CLR_TEXT,
-                       selectcolor=CLR_INPUT, activebackground=CLR_CARD,
-                       font=(fam, 10),
-                       command=self._toggle_detail).pack(anchor="w")
-
+        ctl = srow(inner, "显示详情面板", "表格下方，选中行即可看完整信息")
+        tk.Checkbutton(ctl, variable=self.var_show_detail, bg=CLR_CARD,
+                       fg=CLR_TEXT, selectcolor=CLR_INPUT,
+                       activebackground=CLR_CARD, highlightthickness=0,
+                       font=(fam, 9),
+                       command=self._toggle_detail).pack(side="left")
+        hline(inner)
         var_zebra = tk.BooleanVar(value=self._zebra_on())
-        tk.Checkbutton(inner, text="斑马纹（隔行浅色底，长列表更容易对齐行）",
-                       variable=var_zebra, bg=CLR_CARD, fg=CLR_TEXT,
+        ctl = srow(inner, "斑马纹", "隔行浅色底，长列表更容易对齐行")
+        tk.Checkbutton(ctl, variable=var_zebra, bg=CLR_CARD, fg=CLR_TEXT,
                        selectcolor=CLR_INPUT, activebackground=CLR_CARD,
-                       font=(fam, 10),
+                       highlightthickness=0, font=(fam, 9),
                        command=lambda: self.set_zebra(var_zebra.get())
-                       ).pack(anchor="w")
-
+                       ).pack(side="left")
+        hline(inner)
         var_anim = tk.BooleanVar(
             value=bool(self.settings.get("toggle_anim", True)))
 
@@ -5125,15 +5191,16 @@ class App(object):
                 self._toggle_anim(bool(var_anim.get()))
 
         var_anim.trace_add("write", save_anim)
-        tk.Checkbutton(inner, text="开关动效（编辑弹窗里的上架开关滑动动画）",
-                       variable=var_anim, bg=CLR_CARD, fg=CLR_TEXT,
+        ctl = srow(inner, "开关动效", "编辑弹窗里的上架开关滑动动画")
+        tk.Checkbutton(ctl, variable=var_anim, bg=CLR_CARD, fg=CLR_TEXT,
                        selectcolor=CLR_INPUT, activebackground=CLR_CARD,
-                       font=(fam, 10)).pack(anchor="w")
+                       highlightthickness=0, font=(fam, 9)).pack(side="left")
+        hline(inner)
         hint(inner, "关掉后拨动开关瞬间切换，低配电脑上更跟手。")
 
         inner = card(pf, "显示的列", "只留常用的列，一行能多显示几列（右键点表头也能改）", icon="▦")
         grid = tk.Frame(inner, bg=CLR_CARD)
-        grid.pack(fill="x")
+        grid.pack(fill="x", pady=(int(4 * s), int(4 * s)))
         col_vars = {}
 
         def on_col(k, v):
@@ -5146,11 +5213,12 @@ class App(object):
             col_vars[k] = cv_
             tk.Checkbutton(grid, text=FIELD_LABEL[k], variable=cv_,
                            bg=CLR_CARD, fg=CLR_TEXT, selectcolor=CLR_INPUT,
-                           activebackground=CLR_CARD, font=(fam, 10),
-                           anchor="w", width=8,
+                           activebackground=CLR_CARD, highlightthickness=0,
+                           font=(fam, 9),
+                           anchor="w",
                            command=lambda kk=k, vv=cv_: on_col(kk, vv)
-                           ).grid(row=i % 5, column=i // 5, sticky="w",
-                                  padx=(0, 10), pady=1)
+                           ).grid(row=i // 5, column=i % 5, sticky="w",
+                                  padx=(0, int(18 * s)), pady=int(3 * s))
 
         def all_cols():
             self.visible_cols = list(FIELD_KEYS)
@@ -5159,21 +5227,19 @@ class App(object):
             self.render_page()
             self._save_settings()
 
-        ttk.Button(inner, text="显示全部列", style="Ghost.TButton", width=10,
-                   command=all_cols).pack(anchor="w", pady=(8, 0))
+        ttk.Button(inner, text="显示全部列", style="Ghost.TButton",
+                   command=all_cols).pack(anchor="e", pady=(int(6 * s), 0))
+        hline(inner)
         hint(inner, "至少保留一列；隐藏只影响本机显示，导出的表格仍是全部字段。")
 
         inner = card(pf, "列表与搜索", "只影响本机的查看习惯，不改动任何数据", icon="⌕")
-        row_s = tk.Frame(inner, bg=CLR_CARD)
-        row_s.pack(fill="x")
-        tk.Label(row_s, text="默认排序", bg=CLR_CARD, fg=CLR_TEXT,
-                 font=(fam, 10)).pack(side="left", padx=(0, 8))
+        ctl = srow(inner, "默认排序")
         var_sort = tk.StringVar(value=SORT_CHOICES.get(self.default_sort,
                                                        SORT_CHOICES["none"]))
-        cb_sort = guard_combobox(ttk.Combobox(row_s, textvariable=var_sort,
+        cb_sort = guard_combobox(ttk.Combobox(ctl, textvariable=var_sort,
                                               state="readonly",
-                               width=18, font=(fam, 9),
-                               values=list(SORT_CHOICES.values())))
+                                              width=18, font=(fam, 9),
+                                              values=list(SORT_CHOICES.values())))
         cb_sort.pack(side="left")
 
         def on_sort(*_a):
@@ -5189,15 +5255,12 @@ class App(object):
             self.apply_filters()
 
         cb_sort.bind("<<ComboboxSelected>>", on_sort)
-
-        row_k = tk.Frame(inner, bg=CLR_CARD)
-        row_k.pack(fill="x", pady=(8, 0))
-        tk.Label(row_k, text="搜索范围", bg=CLR_CARD, fg=CLR_TEXT,
-                 font=(fam, 10)).pack(side="left", padx=(0, 8))
+        hline(inner)
+        ctl = srow(inner, "搜索范围")
         scope_names = ["全部字段", "仅编号和型号"]
         var_scope = tk.StringVar(value=scope_names[0] if self.search_scope == "all"
                                  else scope_names[1])
-        cb_scope = guard_combobox(ttk.Combobox(row_k, textvariable=var_scope,
+        cb_scope = guard_combobox(ttk.Combobox(ctl, textvariable=var_scope,
                                                state="readonly",
                                                width=14, font=(fam, 9),
                                                values=scope_names))
@@ -5210,37 +5273,75 @@ class App(object):
             self.apply_filters()
 
         cb_scope.bind("<<ComboboxSelected>>", on_scope)
+        hline(inner)
         hint(inner, "「仅编号和型号」搜得更快，也不会被备注里的字误命中；"
                     "「全部字段」还能搜品牌、品类、成色、货架。")
 
         # ================================================== 快捷键
-        pf = _page("keys", "快捷键")
-        inner = card(pf, "快捷键", "即时生效，输入框里打字不受影响", icon="⌨")
-        cols = ("act", "key")
-        tv = ttk.Treeview(inner, columns=cols, show="headings", height=8)
-        for key, title, w in (("act", "功能", 160), ("key", "快捷键", 110)):
-            tv.heading(key, text=title)
-            tv.column(key, width=w, anchor="center")
-        tv.pack(fill="x")
-
+        pf = _page("keys", "快捷键", "即时生效，输入框里打字不受影响")
+        inner = card(pf, "快捷键", "双击一行修改，改完立即生效", icon="⌨")
         sc_cfg = dict(self.settings.get("shortcuts") or {})
+        sel_sc = {"sid": None}
+
+        # 设计稿表格：浅底表头（功能左 / 快捷键右）+ 细分隔线行 + 键帽
+        tbl = tk.Frame(inner, bg=CLR_CARD)
+        tbl.pack(fill="x")
+        hd = tk.Frame(tbl, bg=CLR_BG, highlightbackground=CLR_BORDER,
+                      highlightthickness=1)
+        hd.pack(fill="x")
+        tk.Label(hd, text="功能", bg=CLR_BG, fg=CLR_MUTED,
+                 font=(fam, 8)).pack(side="left", padx=(int(10 * s), 0),
+                                     pady=int(5 * s))
+        tk.Label(hd, text="快捷键", bg=CLR_BG, fg=CLR_MUTED,
+                 font=(fam, 8)).pack(side="right", padx=(0, int(10 * s)),
+                                     pady=int(5 * s))
+        rows_box = tk.Frame(tbl, bg=CLR_CARD)
+        rows_box.pack(fill="x")
 
         def fill_sc():
-            tv.delete(*tv.get_children())
-            for sid, label, dflt, _t in self.SC_DEFS:
-                tv.insert("", "end", iid=sid,
-                          values=(label, str(sc_cfg.get(sid, dflt)
-                                             or "（禁用）")))
+            for w in rows_box.winfo_children():
+                w.destroy()
+            n = len(self.SC_DEFS)
+            for i, (sid, label, dflt, _t) in enumerate(self.SC_DEFS):
+                on = sel_sc["sid"] == sid
+                bg = CLR_ACCENT_LT if on else CLR_CARD
+                r = tk.Frame(rows_box, bg=bg)
+                r.pack(fill="x")
+                lab = tk.Label(r, text=label, bg=bg, fg=CLR_TEXT,
+                               font=(fam, 9))
+                lab.pack(side="left", padx=int(10 * s), pady=int(6 * s))
+                key_txt = str(sc_cfg.get(sid, dflt) or "（禁用）")
+                if key_txt == "（禁用）":
+                    tk.Label(r, text=key_txt, bg=bg, fg=CLR_MUTED,
+                             font=(fam, 8)).pack(side="right",
+                                                 padx=int(10 * s))
+                else:
+                    kbd_chip(r, key_txt)
+                    tk.Frame(r, bg=bg, width=int(10 * s)).pack(side="right")
+
+                def _sel(_e=None, s_=sid):
+                    sel_sc["sid"] = s_
+                    fill_sc()
+
+                def _dbl(_e=None, s_=sid):
+                    capture_key(s_)
+
+                for w in (r, lab):
+                    w.bind("<Button-1>", _sel)
+                    w.bind("<Double-Button-1>", _dbl)
+                if i < n - 1:
+                    tk.Frame(rows_box, bg=CLR_BORDER_LT,
+                             height=1).pack(fill="x")
 
         fill_sc()
 
-        def capture_key():
-            sel = tv.selection()
-            if not sel:
+        def capture_key(sid=None):
+            if sid is None:
+                sid = sel_sc["sid"]
+            if not sid:
                 messagebox.showinfo("修改快捷键", "请先在列表里选中一个功能。",
                                     parent=win)
                 return
-            sid = sel[0]
             cw = tk.Toplevel(win)
             cw.title("按下快捷键")
             cw.configure(bg=CLR_CARD)
@@ -5291,38 +5392,37 @@ class App(object):
             if messagebox.askyesno("恢复默认", "把所有快捷键恢复为默认设置？",
                                    parent=win):
                 sc_cfg.clear()
+                sel_sc["sid"] = None
                 self.settings.pop("shortcuts", None)
                 self._save_settings()
                 self._rebind_shortcuts()
                 fill_sc()
 
-        rowb = tk.Frame(inner, bg=CLR_CARD)
-        rowb.pack(fill="x", pady=(8, 0))
-        ttk.Button(rowb, text="修改选中项的快捷键",
-                   command=capture_key).pack(side="left")
-        ttk.Button(rowb, text="恢复默认", style="Ghost.TButton",
-                   command=reset_sc).pack(side="left", padx=(8, 0))
+        rowb = brow(inner, pady_top=int(12 * s))
+        ttk.Button(rowb, text="修改选中项的快捷键", style="Accent.TButton",
+                   command=lambda: capture_key()).pack(side="right")
+        ttk.Button(rowb, text="恢复默认",
+                   command=reset_sc).pack(side="right", padx=(0, int(8 * s)))
 
         # ================================================== 启动行为
-        pf = _page("start", "启动行为")
+        pf = _page("start", "启动行为", "程序打开时的初始状态")
         inner = card(pf, "启动行为", icon="⌂")
         var_page = tk.StringVar(value=str(self.settings.get("startup_page")
                                           or "last"))
-        rowp = tk.Frame(inner, bg=CLR_CARD)
-        rowp.pack(anchor="w")
-        tk.Label(rowp, text="启动时打开", bg=CLR_CARD, fg=CLR_TEXT,
-                 font=(fam, 10)).pack(side="left", padx=(0, 10))
+        ctl = srow(inner, "启动时打开")
         for val, txt in (("last", "记住上次的页面"), ("home", "库存列表")):
-            tk.Radiobutton(rowp, text=txt, value=val, variable=var_page,
+            tk.Radiobutton(ctl, text=txt, value=val, variable=var_page,
                            bg=CLR_CARD, fg=CLR_TEXT, selectcolor=CLR_INPUT,
-                           activebackground=CLR_CARD,
-                           font=(fam, 10)).pack(side="left", padx=(0, 16))
+                           activebackground=CLR_CARD, highlightthickness=0,
+                           font=(fam, 9)).pack(side="left", padx=(0, int(14 * s)))
+        hline(inner)
         var_maxed = tk.BooleanVar(
             value=bool(self.settings.get("start_maximized", False)))
-        tk.Checkbutton(inner, text="启动时窗口最大化", variable=var_maxed,
-                       bg=CLR_CARD, fg=CLR_TEXT, selectcolor=CLR_INPUT,
-                       activebackground=CLR_CARD,
-                       font=(fam, 10)).pack(anchor="w", pady=(8, 0))
+        ctl = srow(inner, "启动时窗口最大化")
+        tk.Checkbutton(ctl, variable=var_maxed, bg=CLR_CARD, fg=CLR_TEXT,
+                       selectcolor=CLR_INPUT, activebackground=CLR_CARD,
+                       highlightthickness=0, font=(fam, 9)).pack(side="left")
+        hline(inner)
         hint(inner, "启动行为在下次打开程序时生效")
 
         def save_page(*_a):
@@ -5338,8 +5438,10 @@ class App(object):
         var_maxed.trace_add("write", lambda *_a: save_maxed())
 
         # ================================================== 默认路径
-        pf = _page("paths", "默认路径")
-        inner = card(pf, "默认路径",                     "对导入 XLSX、导出文件、生成模板、添加照片等对话框生效", icon="⚙")
+        pf = _page("paths", "默认路径", "导入导出与照片对话框的初始目录")
+        inner = card(pf, "默认路径",
+                     "对导入 XLSX、导出文件、生成模板、添加照片等对话框生效",
+                     icon="⚙")
         var_remember = tk.BooleanVar(
             value=bool(self.settings.get("remember_dir", True)))
         var_dir = tk.StringVar(
@@ -5350,14 +5452,11 @@ class App(object):
             self.settings["remember_dir"] = bool(var_remember.get())
             self._save_settings()
 
-        rowd = tk.Frame(inner, bg=CLR_CARD)
-        rowd.pack(fill="x")
-        tk.Label(rowd, text="固定目录", bg=CLR_CARD, fg=CLR_TEXT,
-                 font=(fam, 10)).pack(side="left", padx=(0, 8))
-        ent = tk.Entry(rowd, textvariable=var_dir, font=(fam, 9),
+        ctl = srow(inner, "固定目录", "留空则使用上次使用的文件夹")
+        ent = tk.Entry(ctl, textvariable=var_dir, width=26, font=(fam, 9),
                        bg=CLR_INPUT, fg=CLR_TEXT,
                        relief="solid", bd=1, highlightthickness=0)
-        ent.pack(side="left", fill="x", expand=True, ipady=3)
+        ent.pack(side="left", ipady=int(3 * s))
 
         def pick_default():
             d = filedialog.askdirectory(parent=win, title="选择默认文件夹",
@@ -5368,25 +5467,27 @@ class App(object):
                 var_dir.set(d)
                 save_dir()
 
-        ttk.Button(rowd, text="浏览…", width=6,
-                   command=pick_default).pack(side="left", padx=(6, 0))
+        ttk.Button(ctl, text="浏览…", width=6,
+                   command=pick_default).pack(side="left", padx=(int(8 * s), 0))
 
         def clear_default():
             var_dir.set("")
             save_dir()
 
-        ttk.Button(rowd, text="清除", style="Ghost.TButton", width=5,
-                   command=clear_default).pack(side="left", padx=(6, 0))
-        tk.Checkbutton(inner, text="记住上次使用的文件夹（优先于固定目录）",
-                       variable=var_remember, bg=CLR_CARD, fg=CLR_TEXT,
+        ttk.Button(ctl, text="清除", style="Ghost.TButton", width=5,
+                   command=clear_default).pack(side="left", padx=(int(8 * s), 0))
+        hline(inner)
+        ctl = srow(inner, "记住上次使用的文件夹", "优先于固定目录")
+        tk.Checkbutton(ctl, variable=var_remember, bg=CLR_CARD, fg=CLR_TEXT,
                        selectcolor=CLR_INPUT, activebackground=CLR_CARD,
-                       font=(fam, 10),
-                       command=save_dir).pack(anchor="w", pady=(8, 0))
+                       highlightthickness=0, font=(fam, 9),
+                       command=save_dir).pack(side="left")
         ent.bind("<FocusOut>", lambda e=None: save_dir())
 
         # ================================================== 编号规则
-        pf = _page("code", "编号规则")
-        inner = card(pf, "自动编号",                     "只影响之后新生成的编号；已有编号一律原样保留", icon="#")
+        pf = _page("code", "编号规则", "新记录的自动编号方式")
+        inner = card(pf, "自动编号",
+                     "只影响之后新生成的编号；已有编号一律原样保留", icon="#")
         cur_prefix = str(self.settings.get("code_prefix") or "WL")
         try:
             cur_digits = int(self.settings.get("code_digits") or 5)
@@ -5406,24 +5507,24 @@ class App(object):
             return "%s-%s" % (p, "0" * (d - 1) + "1")
 
         def refresh_sample(*_a):
-            lbl_sample.configure(text="新编号示例：%s" % sample())
+            lbl_sample.configure(text=sample())
 
-        row_c = tk.Frame(inner, bg=CLR_CARD)
-        row_c.pack(fill="x")
-        tk.Label(row_c, text="前缀", bg=CLR_CARD, fg=CLR_TEXT,
-                 font=(fam, 10)).pack(side="left", padx=(0, 8))
-        ent_pf = tk.Entry(row_c, textvariable=var_pf, width=8, font=(fam, 10),
+        ctl = srow(inner, "前缀与位数", "例如 WL-00001")
+        ent_pf = tk.Entry(ctl, textvariable=var_pf, width=8, font=(fam, 10),
                           bg=CLR_INPUT, fg=CLR_TEXT, relief="solid", bd=1,
                           highlightthickness=0)
-        ent_pf.pack(side="left", ipady=3, padx=(0, 16))
-        tk.Label(row_c, text="位数", bg=CLR_CARD, fg=CLR_TEXT,
-                 font=(fam, 10)).pack(side="left", padx=(0, 8))
-        ttk.Spinbox(row_c, from_=3, to=8, width=4, textvariable=var_dg,
+        ent_pf.pack(side="left", ipady=int(3 * s), padx=(0, int(10 * s)))
+        tk.Label(ctl, text="位数", bg=CLR_CARD, fg=CLR_MUTED,
+                 font=(fam, 9)).pack(side="left", padx=(0, int(6 * s)))
+        ttk.Spinbox(ctl, from_=3, to=8, width=4, textvariable=var_dg,
                     font=(fam, 10), command=refresh_sample).pack(side="left")
-        lbl_sample.pack(anchor="w", pady=(8, 0))
         var_pf.trace_add("write", lambda *_a: refresh_sample())
         var_dg.trace_add("write", lambda *_a: refresh_sample())
         refresh_sample()
+        hline(inner)
+        ctl = srow(inner, "新编号示例")
+        lbl_sample.pack(side="left")
+        hline(inner)
 
         def save_code_rule():
             p = (var_pf.get() or "").strip().upper()
@@ -5441,6 +5542,7 @@ class App(object):
             self.settings["code_prefix"] = p
             self.settings["code_digits"] = d
             self._save_settings()
+
             ok = True
             try:
                 self.store.set_code_rule(p, d)      # 立即对下一次新增生效
@@ -5455,18 +5557,19 @@ class App(object):
             var_dg.set("5")
             save_code_rule()
 
-        row_b = tk.Frame(inner, bg=CLR_CARD)
-        row_b.pack(anchor="w", pady=(10, 0))
-        ttk.Button(row_b, text="保存规则", style="Accent.TButton", width=9,
-                   command=save_code_rule).pack(side="left")
-        ttk.Button(row_b, text="恢复 WL-00001", style="Ghost.TButton", width=14,
-                   command=reset_code_rule).pack(side="left", padx=(8, 0))
+        row_b = brow(inner)
+        ttk.Button(row_b, text="保存规则", style="Accent.TButton",
+                   command=save_code_rule).pack(side="right")
+        ttk.Button(row_b, text="恢复 WL-00001", style="Ghost.TButton",
+                   command=reset_code_rule).pack(side="right",
+                                                 padx=(0, int(8 * s)))
+        hline(inner)
         hint(inner, "库里已有编号时，新编号接着「最大尾号」往下排，不会重号；"
                     "改了前缀同理（旧的 WL-00012 之后是新的 SP-00013）。")
         hint(inner, "「覆盖全部」或清空数据后，计数器归零，从 1 号重新开始。")
 
         # ================================================== 数据安全
-        pf = _page("backup", "数据安全")
+        pf = _page("backup", "数据安全", "自动备份与数据文件位置")
         var_ab = tk.BooleanVar(value=bool(self.settings.get("auto_backup",
                                                             True)))
         var_abf = tk.StringVar(value=str(self.settings.get("auto_backup_freq")
@@ -5484,26 +5587,25 @@ class App(object):
             self._save_settings()
 
         inner = card(pf, "自动备份", "每次打开程序时检查：到了备份周期就静默备份一份，无需手动操作", icon="✦")
-        tk.Checkbutton(inner, text="开启自动备份（备份到数据文件夹的 backups 目录）",
-                       variable=var_ab, bg=CLR_CARD, fg=CLR_TEXT,
+        ctl = srow(inner, "开启自动备份", "备份到数据文件夹的 backups 目录")
+        tk.Checkbutton(ctl, variable=var_ab, bg=CLR_CARD, fg=CLR_TEXT,
                        selectcolor=CLR_INPUT, activebackground=CLR_CARD,
-                       font=(fam, 10)).pack(anchor="w")
-        rowab = tk.Frame(inner, bg=CLR_CARD)
-        rowab.pack(anchor="w", pady=(8, 0))
-        tk.Label(rowab, text="备份频率", bg=CLR_CARD, fg=CLR_TEXT,
-                 font=(fam, 10)).pack(side="left", padx=(0, 8))
+                       highlightthickness=0, font=(fam, 9)).pack(side="left")
+        hline(inner)
+        ctl = srow(inner, "备份频率与保留份数")
         for val, txt in (("daily", "每天"), ("weekly", "每周")):
-            tk.Radiobutton(rowab, text=txt, value=val, variable=var_abf,
+            tk.Radiobutton(ctl, text=txt, value=val, variable=var_abf,
                            bg=CLR_CARD, fg=CLR_TEXT, selectcolor=CLR_INPUT,
-                           activebackground=CLR_CARD,
-                           font=(fam, 10)).pack(side="left", padx=(0, 12))
-        tk.Label(rowab, text="    保留最近", bg=CLR_CARD, fg=CLR_TEXT,
-                 font=(fam, 10)).pack(side="left")
-        ttk.Spinbox(rowab, from_=1, to=50, width=4, textvariable=var_abk,
-                    font=(fam, 10)).pack(side="left", padx=(4, 4))
-        tk.Label(rowab, text="份", bg=CLR_CARD, fg=CLR_TEXT,
-                 font=(fam, 10)).pack(side="left")
+                           activebackground=CLR_CARD, highlightthickness=0,
+                           font=(fam, 9)).pack(side="left", padx=(0, int(10 * s)))
+        tk.Label(ctl, text="保留最近", bg=CLR_CARD, fg=CLR_MUTED,
+                 font=(fam, 9)).pack(side="left", padx=(int(6 * s), int(4 * s)))
+        ttk.Spinbox(ctl, from_=1, to=50, width=4, textvariable=var_abk,
+                    font=(fam, 9)).pack(side="left")
+        tk.Label(ctl, text="份", bg=CLR_CARD, fg=CLR_MUTED,
+                 font=(fam, 9)).pack(side="left", padx=(int(4 * s), 0))
         last_ts = float(self.settings.get("last_auto_backup") or 0)
+        hline(inner)
         hint(inner, "上次自动备份：%s"
              % (datetime.fromtimestamp(last_ts).strftime("%Y-%m-%d %H:%M")
                 if last_ts else "还没有（下次打开程序时进行）"))
@@ -5511,12 +5613,8 @@ class App(object):
         var_abf.trace_add("write", save_ab)
         var_abk.trace_add("write", save_ab)
 
-        inner = card(pf, "数据文件夹", "备份、照片、日志都存在数据文件夹里", icon="▣")
-        rowdf = tk.Frame(inner, bg=CLR_CARD)
-        rowdf.pack(fill="x")
-        tk.Label(rowdf, text=self.data_dir, bg=CLR_CARD, fg=CLR_MUTED,
-                 font=(fam, 8), anchor="w").pack(side="left", fill="x",
-                                                 expand=True)
+        inner = card(pf, "数据文件夹", "备份、照片、日志都存在数据文件夹里", icon="📁")
+        ctl = srow(inner, "位置", self.data_dir)
 
         def _open_dir(d):
             try:
@@ -5525,23 +5623,19 @@ class App(object):
             except Exception as e:
                 messagebox.showerror("打开文件夹", "打不开：%s" % e, parent=win)
 
-        rowdb = tk.Frame(inner, bg=CLR_CARD)
-        rowdb.pack(anchor="w", pady=(6, 0))
-        ttk.Button(rowdb, text="打开数据文件夹", width=14,
+        ttk.Button(ctl, text="打开数据文件夹",
                    command=lambda: _open_dir(self.data_dir)).pack(side="left")
-        ttk.Button(rowdb, text="打开备份文件夹", style="Ghost.TButton", width=14,
+        ttk.Button(ctl, text="打开备份文件夹", style="Ghost.TButton",
                    command=lambda: _open_dir(os.path.join(self.data_dir,
                                                           "backups"))
-                   ).pack(side="left", padx=(8, 0))
+                   ).pack(side="left", padx=(int(8 * s), 0))
+        hline(inner)
         hint(inner, "移动或拷贝整套数据到别的电脑：把数据文件夹整个复制过去即可。")
 
         # ================================================== 文件格式与兼容性
-        pf = _page("format", "文件格式与兼容性")
+        pf = _page("format", "文件格式与兼容性", "CSV 编码与导出格式")
         inner = card(pf, "文件格式与兼容性", icon="⧉")
-        rowc = tk.Frame(inner, bg=CLR_CARD)
-        rowc.pack(anchor="w")
-        tk.Label(rowc, text="CSV 导出编码", bg=CLR_CARD, fg=CLR_TEXT,
-                 font=(fam, 10)).pack(side="left", padx=(0, 8))
+        ctl = srow(inner, "CSV 导出编码")
         enc_names = [("utf-8-sig", "Excel 兼容（推荐）"),
                      ("gbk", "GBK（旧版简体中文 Excel）"),
                      ("utf-8", "UTF-8（通用）")]
@@ -5551,7 +5645,7 @@ class App(object):
             value=enc_map.get(str(self.settings.get("csv_encoding")
                                   or "utf-8-sig"), enc_map["utf-8-sig"]))
         cb = guard_combobox(ttk.Combobox(
-            rowc, textvariable=var_enc, state="readonly",
+            ctl, textvariable=var_enc, state="readonly",
             width=26, font=(fam, 9),
             values=[v for _k, v in enc_names]))
 
@@ -5562,16 +5656,14 @@ class App(object):
 
         cb.bind("<<ComboboxSelected>>", on_enc)
         cb.pack(side="left")
+        hline(inner)
         hint(inner, "影响操作日志、销售利润表的 CSV 导出；XLSX 导出不受影响。"
                     "用 Excel 打开乱码时选「Excel 兼容」。")
 
         inner = card(pf, "默认导出格式",
                      "「导出库存」和「出售 / 出库记录」默认用这种格式，"
                      "统计报表与采购记录仍是 XLSX", icon="⇩")
-        row_f = tk.Frame(inner, bg=CLR_CARD)
-        row_f.pack(anchor="w")
-        tk.Label(row_f, text="默认格式", bg=CLR_CARD, fg=CLR_TEXT,
-                 font=(fam, 10)).pack(side="left", padx=(0, 8))
+        ctl = srow(inner, "默认格式")
         fmt_names = ["Excel 工作簿（.xlsx）", "CSV 表格（.csv）"]
         var_fmt = tk.StringVar(value=fmt_names[1] if self._export_fmt() == "csv"
                                else fmt_names[0])
@@ -5581,17 +5673,18 @@ class App(object):
                 "csv" if str(var_fmt.get()).startswith("CSV") else "xlsx")
             self._save_settings()
 
-        cb_f = guard_combobox(ttk.Combobox(row_f, textvariable=var_fmt,
+        cb_f = guard_combobox(ttk.Combobox(ctl, textvariable=var_fmt,
                                            state="readonly",
                                            width=24, font=(fam, 9),
                                            values=fmt_names))
         cb_f.bind("<<ComboboxSelected>>", on_fmt)
         cb_f.pack(side="left")
+        hline(inner)
         hint(inner, "XLSX 带样式和汇总表；CSV 用 Excel / WPS 都能直接打开，"
                     "适合给别的软件导入。")
 
         # ================================================== 系统与后台
-        pf = _page("system", "系统与后台")
+        pf = _page("system", "系统与后台", "开机启动、托盘、回收站与端口")
         inner = card(pf, "开机与托盘", "托盘功能只在本机生效，可随时关掉", icon="⚡")
         from . import autostart as _autostart
         var_boot = tk.BooleanVar(value=False)
@@ -5615,11 +5708,11 @@ class App(object):
                 var_boot.set(bool(got))
 
         var_boot.trace_add("write", save_boot)
-        tk.Checkbutton(inner, text="开机时自动启动（登录 Windows 后自动打开仓管家）",
-                       variable=var_boot, bg=CLR_CARD, fg=CLR_TEXT,
+        ctl = srow(inner, "开机时自动启动", "登录 Windows 后自动打开仓管家")
+        tk.Checkbutton(ctl, variable=var_boot, bg=CLR_CARD, fg=CLR_TEXT,
                        selectcolor=CLR_INPUT, activebackground=CLR_CARD,
-                       font=(fam, 10)).pack(anchor="w")
-
+                       highlightthickness=0, font=(fam, 9)).pack(side="left")
+        hline(inner)
         var_tray_min = tk.BooleanVar(
             value=bool(self.settings.get("min_to_tray", False)))
 
@@ -5629,11 +5722,11 @@ class App(object):
             self._ensure_tray()
 
         var_tray_min.trace_add("write", save_tray_min)
-        tk.Checkbutton(inner, text="最小化时隐藏到托盘（不在任务栏占位置）",
-                       variable=var_tray_min, bg=CLR_CARD, fg=CLR_TEXT,
+        ctl = srow(inner, "最小化时隐藏到托盘", "不在任务栏占位置")
+        tk.Checkbutton(ctl, variable=var_tray_min, bg=CLR_CARD, fg=CLR_TEXT,
                        selectcolor=CLR_INPUT, activebackground=CLR_CARD,
-                       font=(fam, 10)).pack(anchor="w")
-
+                       highlightthickness=0, font=(fam, 9)).pack(side="left")
+        hline(inner)
         var_tray_close = tk.BooleanVar(
             value=bool(self.settings.get("close_to_tray", False)))
 
@@ -5643,18 +5736,16 @@ class App(object):
             self._ensure_tray()
 
         var_tray_close.trace_add("write", save_tray_close)
-        tk.Checkbutton(inner, text="点关闭按钮时最小化到托盘（共享服务继续运行）",
-                       variable=var_tray_close, bg=CLR_CARD, fg=CLR_TEXT,
+        ctl = srow(inner, "点关闭按钮时最小化到托盘", "共享服务继续运行")
+        tk.Checkbutton(ctl, variable=var_tray_close, bg=CLR_CARD, fg=CLR_TEXT,
                        selectcolor=CLR_INPUT, activebackground=CLR_CARD,
-                       font=(fam, 10)).pack(anchor="w")
+                       highlightthickness=0, font=(fam, 9)).pack(side="left")
+        hline(inner)
         hint(inner, "开启后右下角托盘会出现图标：左键单击显示窗口，右键可打开设置或真正退出。"
                     "局域网共享、手机访问在托盘状态下照常工作。")
 
         inner = card(pf, "回收站", "删除的记录先进回收站，超过保留天数的会在启动时自动彻底删除", icon="♻")
-        row_r = tk.Frame(inner, bg=CLR_CARD)
-        row_r.pack(anchor="w")
-        tk.Label(row_r, text="保留时间", bg=CLR_CARD, fg=CLR_TEXT,
-                 font=(fam, 10)).pack(side="left", padx=(0, 8))
+        ctl = srow(inner, "保留时间")
         day_names = [("永久保留", 0), ("30 天", 30), ("60 天", 60),
                      ("90 天", 90), ("180 天", 180)]
         day_to_name = {d: n for n, d in day_names}
@@ -5676,7 +5767,7 @@ class App(object):
                                        if n else "暂无需要清理的旧记录。"),
                                     parent=win)
 
-        cb_d = guard_combobox(ttk.Combobox(row_r, textvariable=var_days,
+        cb_d = guard_combobox(ttk.Combobox(ctl, textvariable=var_days,
                                            state="readonly",
                                            width=14, font=(fam, 9),
                                            values=[n for n, _d in day_names]))
@@ -5692,19 +5783,18 @@ class App(object):
             messagebox.showinfo("回收站", "已清理 %d 条超过保留时间的记录。" % n
                                 if n else "没有超过保留时间的记录。", parent=win)
 
-        ttk.Button(row_r, text="立即清理", style="Ghost.TButton",
-                   command=clean_now).pack(side="left", padx=(10, 0))
+        ttk.Button(ctl, text="立即清理", style="Ghost.TButton",
+                   command=clean_now).pack(side="left", padx=(int(10 * s), 0))
+        hline(inner)
         hint(inner, "回收站里的记录在保留期内随时可以恢复；改成「永久保留」则永不自动删除。")
 
-        inner = card(pf, "局域网端口",                     "共享服务用的端口；被别的软件占用导致开不了共享时改这里", icon="⚙")
-        row_pt = tk.Frame(inner, bg=CLR_CARD)
-        row_pt.pack(fill="x")
-        tk.Label(row_pt, text="端口", bg=CLR_CARD, fg=CLR_TEXT,
-                 font=(fam, 10)).pack(side="left", padx=(0, 8))
+        inner = card(pf, "局域网端口",
+                     "共享服务用的端口；被别的软件占用导致开不了共享时改这里", icon="⚙")
+        ctl = srow(inner, "端口", "默认 %d，范围 1024–65535" % DEFAULT_PORT)
         var_port = tk.StringVar(value=str(self.lan_cfg.get("port") or DEFAULT_PORT))
-        tk.Entry(row_pt, textvariable=var_port, width=8, font=(fam, 10),
+        tk.Entry(ctl, textvariable=var_port, width=8, font=(fam, 10),
                  bg=CLR_INPUT, fg=CLR_TEXT, relief="solid", bd=1,
-                 highlightthickness=0).pack(side="left", ipady=3)
+                 highlightthickness=0).pack(side="left", ipady=int(3 * s))
 
         def save_port():
             try:
@@ -5727,11 +5817,11 @@ class App(object):
                          % (p, "（正在共享，重新开启共享后生效）"
                             if self.lan_server else ""))
 
-        ttk.Button(row_pt, text="保存", width=6,
-                   command=save_port).pack(side="left", padx=(8, 0))
-        hint(inner, "默认 %d。改完如果共享正在运行，需要先停止再开启共享才生效；"
-                    "连接主机那一端要填同样的端口。"
-                    % DEFAULT_PORT)
+        ttk.Button(ctl, text="保存",
+                   command=save_port).pack(side="left", padx=(int(8 * s), 0))
+        hline(inner)
+        hint(inner, "改完如果共享正在运行，需要先停止再开启共享才生效；"
+                    "连接主机那一端要填同样的端口。")
 
         # ================================================== 局域网共享
         # 原独立「局域网共享」窗口整体并入（主机 / 连接主机 / 手机访问三卡片，
@@ -5743,48 +5833,47 @@ class App(object):
         self.lan_dlg = lan_panel
 
         # ================================================== 关于与维护
-        pf = _page("about", "关于与维护")
-        inner = card(pf, "关于", "所有数据都保存在本机，不上传任何服务器", icon="ⓘ")
-        rowv = tk.Frame(inner, bg=CLR_CARD)
-        rowv.pack(fill="x")
-        tk.Label(rowv, text=APP_SHORT, bg=CLR_CARD, fg=CLR_TEXT,
-                 font=(fam, 15, "bold")).pack(side="left")
-        tk.Label(rowv, text="v%s" % APP_VERSION, bg=CLR_CARD, fg=CLR_ACCENT,
-                 font=(fam, 10, "bold")).pack(side="left", padx=(8, 0),
-                                              pady=(5, 0))
-        tk.Label(inner, text="当前仓库：%s    （%s）"
-                 % (self.cur_wh()["name"],
-                    os.path.basename(self.db_path) or "远程主机"),
-                 bg=CLR_CARD, fg=CLR_TEXT, font=(fam, 9)).pack(anchor="w",
-                                                               pady=(6, 0))
-        tk.Label(inner, text="数据文件夹：%s" % self.data_dir, bg=CLR_CARD,
-                 fg=CLR_MUTED, font=(fam, 8)).pack(anchor="w")
+        pf = _page("about", "关于与维护", "版本、存储占用与数据体检")
+        inner = card(pf, "关于", "所有数据都保存在本机，不上传任何服务器",
+                     icon="ⓘ", tag="v%s" % APP_VERSION)
+        ctl = srow(inner, "当前仓库", "%s · %s"
+                   % (self.cur_wh()["name"],
+                      os.path.basename(self.db_path) or "远程主机"))
+        tk.Label(ctl, text=self.data_dir, bg=CLR_CARD, fg=CLR_MUTED,
+                 font=(fam, 9)).pack(side="left")
+        hline(inner)
         hint(inner, "整个数据文件夹复制到别的电脑，就是一套完整的数据（含照片与备份）。")
 
         inner = card(pf, "版本更新",
                      "启动约 9 秒后会自动检查一次，发现新版会弹窗询问；"
                      "这里可随时手动检查", icon="⇧")
-        rowu = tk.Frame(inner, bg=CLR_CARD)
-        rowu.pack(fill="x")
-        ttk.Button(rowu, text="检查更新", width=9,
+        ctl = srow(inner, "当前版本", "v%s" % APP_VERSION)
+        ttk.Button(ctl, text="检查更新", style="Accent.TButton",
                    command=self.check_update_manual).pack(side="left")
-        tk.Label(rowu, text="当前 v%s" % APP_VERSION, bg=CLR_CARD,
-                 fg=CLR_MUTED, font=(fam, 9)).pack(side="left", padx=(10, 0))
+        hline(inner)
         hint(inner, "更新包来自 GitHub，下载完成后自动替换重启，无需手动安装。")
 
         inner = card(pf, "存储占用", "只统计不清理，数字随正常使用增长", icon="▣")
         store_vars = {}
+        statf = tk.Frame(inner, bg=CLR_CARD)
+        statf.pack(fill="x", pady=(int(4 * s), int(4 * s)))
 
         def _kv(label, key, bold=False):
-            r = tk.Frame(inner, bg=CLR_CARD)
-            r.pack(fill="x", pady=1)
-            tk.Label(r, text=label, bg=CLR_CARD, fg=CLR_MUTED, font=(fam, 9),
-                     width=9, anchor="w").pack(side="left")
+            idx = len(store_vars)
+            box = tk.Frame(statf, bg=CLR_BG, highlightbackground=CLR_BORDER_LT,
+                           highlightthickness=1)
+            box.grid(row=0, column=idx, sticky="nsew",
+                     padx=(0 if idx == 0 else int(8 * s), 0))
+            statf.columnconfigure(idx, weight=1)
+            tk.Label(box, text=label, bg=CLR_BG, fg=CLR_MUTED,
+                     font=(fam, 8)).pack(anchor="w", padx=int(10 * s),
+                                         pady=(int(9 * s), 0))
             v = tk.StringVar(value="…")
-            tk.Label(r, textvariable=v, bg=CLR_CARD,
+            tk.Label(box, textvariable=v, bg=CLR_BG,
                      fg=CLR_ACCENT if bold else CLR_TEXT,
-                     font=(fam, 9, "bold" if bold else "normal"),
-                     anchor="w").pack(side="left", fill="x", expand=True)
+                     font=(fam, 11, "bold"),
+                     anchor="w").pack(anchor="w", padx=int(10 * s),
+                                      pady=(int(4 * s), int(9 * s)))
             store_vars[key] = v
 
         _kv("数据库", "db")
@@ -5818,29 +5907,23 @@ class App(object):
             def done(res, err):
                 try:
                     if err or not res:
-                        store_vars["db"].set("统计失败：%s" % (err or "未知原因"))
+                        store_vars["db"].set("统计失败")
                         return
                     c = res["cnt"]
                     bn, bs = res["bk"]
                     store_vars["db"].set(fmt_bytes(res["db"]))
-                    store_vars["cnt"].set(
-                        "库存 %d（售完 %d · 回收站 %d）　出售 %d · 采购 %d · 客户 %d"
-                        % (c["items"], c["sold"], c["trash"], c["sales"],
-                           c["purchases"], c["customers"]))
-                    store_vars["photo"].set("%d 张，%s"
-                                            % (res["pn"], fmt_bytes(res["ps"])))
-                    store_vars["backup"].set("%d 份，%s" % (bn, fmt_bytes(bs)))
+                    store_vars["cnt"].set("{:,}".format(c["items"]))
+                    store_vars["photo"].set("%d 张" % res["pn"])
+                    store_vars["backup"].set("%d 份" % bn)
                     store_vars["all"].set(fmt_bytes(res["db"] + res["ps"] + bs))
                 finally:
                     self._end_busy()
 
             self._run_bg(work, done, "正在统计占用…")
 
-        rowr = tk.Frame(inner, bg=CLR_CARD)
-        rowr.pack(anchor="w", pady=(6, 0))
-        ttk.Button(rowr, text="重新统计", style="Ghost.TButton", width=8,
-                   command=refresh_store).pack(side="left")
-        hint(inner, "手机端上传的照片算在「照片」里；备份是各仓库共用的一份备份目录。")
+        ttk.Button(inner, text="重新统计", style="Ghost.TButton",
+                   command=refresh_store).pack(anchor="e",
+                                               pady=(int(6 * s), int(2 * s)))
 
         # ---- 数据体检 ----
         inner = card(pf, "数据体检",
@@ -5850,7 +5933,6 @@ class App(object):
         lbl_health = tk.Label(inner, text="点「开始体检」查看当前数据的状况。",
                               bg=CLR_CARD, fg=CLR_MUTED, font=(fam, 8),
                               anchor="w", justify="left")
-        lbl_health.pack(fill="x", pady=(4, 0))
         health_cache = {"rows": []}
 
         def show_health_detail(r):
@@ -5885,33 +5967,34 @@ class App(object):
             for w in res_box.winfo_children():
                 w.destroy()
             bad = 0
-            for r in rows:
+            n = len(rows)
+            for i, r in enumerate(rows):
                 ok = r["count"] == 0
                 warn = (not ok) and r["level"] == "warn"
                 if warn:
                     bad += 1
                 line = tk.Frame(res_box, bg=CLR_CARD)
-                line.pack(fill="x", pady=1)
+                line.pack(fill="x")
                 tk.Label(line, text="✓" if ok else ("!" if warn else "·"),
                          bg=CLR_CARD,
-                         fg=CLR_OK if ok else (CLR_DANGER if warn else CLR_WARN),
-                         font=(fam, 10, "bold"), width=2).pack(side="left")
+                         fg=CLR_OK if ok else (CLR_WARN if warn else CLR_MUTED),
+                         font=(fam, 10, "bold"), width=2).pack(side="left",
+                                                               pady=int(7 * s))
                 tk.Label(line, text=r["title"], bg=CLR_CARD, fg=CLR_TEXT,
-                         font=(fam, 9), width=17, anchor="w").pack(side="left")
+                         font=(fam, 9)).pack(side="left", padx=(0, int(10 * s)))
                 tk.Label(line, text="正常" if ok else "%d 条" % r["count"],
-                         bg=CLR_CARD,
-                         fg=CLR_MUTED if ok else CLR_TEXT,
-                         font=(fam, 9), width=6,
-                         anchor="w").pack(side="left")
+                         bg=CLR_ACCENT_LT,
+                         fg=CLR_MUTED if ok else CLR_ACCENT,
+                         font=(fam, 8, "bold"),
+                         padx=int(7 * s), pady=int(2 * s)).pack(side="left")
                 if not ok:
                     ttk.Button(line, text="查看", style="Ghost.TButton",
-                               width=5,
                                command=lambda rr=r: show_health_detail(rr)
                                ).pack(side="right")
-                    sample = "、".join(str(x) for x in r["samples"][:3])
-                    tk.Label(line, text="例：%s" % sample[:34], bg=CLR_CARD,
-                             fg=CLR_MUTED, font=(fam, 8),
-                             anchor="w").pack(side="left")
+                if i < n - 1:
+                    tk.Frame(res_box, bg=CLR_BORDER_LT,
+                             height=1).pack(fill="x")
+            lbl_health.pack(fill="x", pady=(int(8 * s), 0))
             lbl_health.configure(
                 text=("共 %d 项检查，%d 项建议处理。" % (len(rows), bad)) if bad
                 else ("共 %d 项检查，全部正常。" % len(rows)))
@@ -6002,23 +6085,18 @@ class App(object):
             except Exception as e:
                 messagebox.showerror("导出失败", str(e), parent=win)
 
-        rowh = tk.Frame(inner, bg=CLR_CARD)
-        rowh.pack(anchor="w", pady=(8, 0))
-        ttk.Button(rowh, text="开始体检", style="Accent.TButton", width=8,
-                   command=run_health).pack(side="left")
-        ttk.Button(rowh, text="导出报告", width=8,
-                   command=export_health).pack(side="left", padx=(8, 0))
-        ttk.Button(rowh, text="清理多余照片", style="Ghost.TButton", width=12,
-                   command=clean_orphans).pack(side="left", padx=(8, 0))
+        rowh = brow(inner)
+        ttk.Button(rowh, text="开始体检", style="Accent.TButton",
+                   command=run_health).pack(side="right")
+        ttk.Button(rowh, text="导出报告",
+                   command=export_health).pack(side="right", padx=(0, int(8 * s)))
+        ttk.Button(rowh, text="清理多余照片", style="Ghost.TButton",
+                   command=clean_orphans).pack(side="right", padx=(0, int(8 * s)))
 
         # ---- 数据库维护 ----
-        inner = card(pf, "数据库维护", "偶尔做一次即可，压缩期间请勿关闭程序", icon="⌘")
-        rowm = tk.Frame(inner, bg=CLR_CARD)
-        rowm.pack(fill="x")
-        lbl_maint = tk.Label(inner, text="压缩只能回收「删除记录」留下的空洞，"
-                                         "不会动任何现有数据。",
-                             bg=CLR_CARD, fg=CLR_MUTED, font=(fam, 8),
-                             anchor="w")
+        inner = card(pf, "数据库维护", "偶尔做一次即可，压缩期间请勿关闭程序", icon="🗄")
+        lbl_maint = tk.Label(inner, text="", bg=CLR_CARD, fg=CLR_MUTED,
+                             font=(fam, 8), anchor="w")
 
         def do_vacuum():
             if not messagebox.askyesno(
@@ -6061,11 +6139,13 @@ class App(object):
                     "发现异常：\n\n%s\n\n建议先用「数据安全」里的备份复制一份，"
                     "再联系维护人员。" % "\n".join(msgs), parent=win)
 
-        ttk.Button(rowm, text="压缩数据库", width=11,
-                   command=do_vacuum).pack(side="left")
-        ttk.Button(rowm, text="检查数据库完整性", style="Ghost.TButton",
-                   width=15, command=do_check).pack(side="left", padx=(8, 0))
-        lbl_maint.pack(fill="x", pady=(6, 0))
+        ctl = srow(inner, "数据库文件",
+                   "压缩只能回收「删除记录」留下的空洞，不会动任何现有数据。")
+        ttk.Button(ctl, text="检查数据库完整性", style="Ghost.TButton",
+                   command=do_check).pack(side="left")
+        ttk.Button(ctl, text="压缩数据库",
+                   command=do_vacuum).pack(side="left", padx=(int(8 * s), 0))
+        hline(inner)
         hint(inner, "数据库使用 SQLite 单文件存储；照片与备份不进数据库，单独占用磁盘。")
 
         # 打开页面时自动统计一次占用（体检等用户主动点，避免每次开设置都扫库）
