@@ -347,9 +347,50 @@ def _apply_round_style(root, style, scale):
         style.element_create("RndCombo.arrow", "image", _arrow_img("normal"),
                              ("active", _arrow_img("active")),
                              ("pressed", _arrow_img("pressed")), sticky="")
-        swap_indicator("TCombobox", "RndCombo.arrow", suffix="Combobox.downarrow")
+        # 箭头挪进 field 右缘：clam 原布局把 Combobox.downarrow 放在
+        # field 外面（side=right 的独立元素），自带一块底色，看起来
+        # 像框外挂了个箭头。保持 field/textarea 元素不变（readonly
+        # 值变空白的坑只在换 field 元素时触发），只重排箭头位置。
+        style.layout("TCombobox", [
+            ("Combobox.field", {"sticky": "nswe", "children": [
+                ("Combobox.padding", {"sticky": "nswe", "children": [
+                    ("RndCombo.arrow", {"side": "right", "sticky": ""}),
+                    ("Combobox.textarea", {"sticky": "nswe"}),
+                ]}),
+            ]}),
+        ])
     except tk.TclError:
         pass
+
+    # ---- 键盘焦点虚线框去掉：点选后 Tk 会绕着文字画一圈虚线
+    # （*.focus 元素），设计稿没有这种虚线。把 focus 元素换成不
+    # 画东西的 padding 元素即可（children 结构原样保留）。
+    def drop_focus_ring(style_name, focus_name, padding_name):
+        try:
+            lay = style.layout(style_name)
+        except tk.TclError:
+            return
+
+        def fix(node):
+            if (isinstance(node, (list, tuple)) and len(node) == 2
+                    and isinstance(node[0], str)):
+                name, opts = node
+                if name == focus_name:
+                    name = padding_name
+                if isinstance(opts, dict) and opts.get("children"):
+                    opts = dict(opts)
+                    opts["children"] = [fix(c) for c in opts["children"]]
+                return (name, opts)
+            if isinstance(node, (list, tuple)):
+                return [fix(x) for x in node]
+            return node
+
+        style.layout(style_name, fix(lay))
+
+    for _sname in ("TRadiobutton", "Card.TRadiobutton"):
+        drop_focus_ring(_sname, "Radiobutton.focus", "Radiobutton.padding")
+    for _sname in ("TCheckbutton", "Card.TCheckbutton"):
+        drop_focus_ring(_sname, "Checkbutton.focus", "Checkbutton.padding")
 
 
 def apply_theme(root, scale=1.0):
