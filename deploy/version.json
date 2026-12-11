@@ -1,17 +1,17 @@
 {
-  "check": "2026-12-11T09:56:09",
+  "check": "2026-12-11T11:51:45",
   "repo": "lijz16732-lang/Warehouse",
+  "apk": {
+    "versionCode": 108,
+    "versionName": "1.49.34",
+    "url": "https://github.com/lijz16732-lang/Warehouse/releases/download/v1.48.12/cangguanjia-mobile-1.49.34.apk",
+    "md5": "84dd2f694ee8ba993c4ba463a122ab2d",
+    "notes": "记录与统计合并：底部导航改为 库存/记录/流程/我的；记录页内可切换流水与汇总；新增我的页（原从 + 菜单进入的设置）"
+  },
   "exe": {
     "version": "1.48.12",
     "url": "https://github.com/lijz16732-lang/Warehouse/releases/download/v1.48.12/WarehouseManager-1.48.12.exe",
     "md5": "a973062d12e4bab0209bd9b241363aaa",
-    "notes": "照片管理界面美化：圆角缩略图、选中角标、按钮分组；修复手机切换仓库后照片串库（按仓库隔离照片读取）；平台在线设备退出即时消失；后台停止手机端快速退出登录"
-  },
-  "apk": {
-    "versionCode": 107,
-    "versionName": "1.49.33",
-    "url": "https://github.com/lijz16732-lang/Warehouse/releases/download/v1.48.12/cangguanjia-mobile-1.49.33.apk",
-    "md5": "50ac36cd1d42390464e80a9c7667681a",
     "notes": "照片管理界面美化：圆角缩略图、选中角标、按钮分组；修复手机切换仓库后照片串库（按仓库隔离照片读取）；平台在线设备退出即时消失；后台停止手机端快速退出登录"
   }
 }
