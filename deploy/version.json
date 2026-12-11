@@ -1,17 +1,17 @@
 {
-  "check": "2026-12-02T14:52:39",
+  "check": "2026-12-11T09:25:37",
   "repo": "lijz16732-lang/Warehouse",
-  "apk": {
-    "versionCode": 97,
-    "versionName": "1.49.23",
-    "url": "https://github.com/lijz16732-lang/Warehouse/releases/download/v1.47.16/cangguanjia-mobile-1.49.23.apk",
-    "md5": "77f303971795debcd336f391c0f52d1a",
-    "notes": "手机屏幕自适应：小屏手机界面等比缩小，一屏显示更多内容；上一版：录入页拍照后可放大预览"
-  },
   "exe": {
-    "version": "1.47.16",
-    "url": "https://github.com/lijz16732-lang/Warehouse/releases/download/v1.47.16/WarehouseManager-1.47.16.exe",
-    "md5": "64e69aa134fef6dbd84e4dc2d16a4e55",
-    "notes": "设置页局域网共享按设计稿重排（圆角卡片+行式布局+圆角输入框）；修复悬停时单选/复选框变空白；修复鼠标停在表格上整页无法滚动"
+    "version": "1.48.11",
+    "url": "https://github.com/lijz16732-lang/Warehouse/releases/download/v1.48.11/WarehouseManager-1.48.11.exe",
+    "md5": "7e5cba90f0dfe906c73a00f73f80b7fe",
+    "notes": "账号体系升级：平台新建账号可选软件账号/平台账号；手机账号与电脑端同规则；支持超管重置密码；修复手机退出后在线状态残留、后台停止未及时退出登录"
+  },
+  "apk": {
+    "versionCode": 106,
+    "versionName": "1.49.32",
+    "url": "https://github.com/lijz16732-lang/Warehouse/releases/download/v1.48.11/cangguanjia-mobile-1.49.32.apk",
+    "md5": "ce5fb586ebb828c267b6a9cab97f14ad",
+    "notes": "账号体系升级：平台新建账号可选软件账号/平台账号；手机账号与电脑端同规则；支持超管重置密码；修复手机退出后在线状态残留、后台停止未及时退出登录"
   }
 }
