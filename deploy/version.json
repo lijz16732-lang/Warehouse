@@ -1,17 +1,17 @@
 {
-  "check": "2026-12-11T13:55:48",
+  "check": "2026-12-11T14:20:17",
   "repo": "lijz16732-lang/Warehouse",
   "exe": {
-    "version": "1.48.14",
-    "url": "https://github.com/lijz16732-lang/Warehouse/releases/download/v1.48.14/WarehouseManager-1.48.14.exe",
-    "md5": "d5805b55a42c5e5e3339482cba2a4118",
-    "notes": "手机统计可切换仓库查看（跨库只读、客户应收跟随）；电脑库存点行可直接出库/出售（销售/报废/损耗等 7 种类型、跨库只读）"
+    "version": "1.48.15",
+    "url": "https://github.com/lijz16732-lang/Warehouse/releases/download/v1.48.15/WarehouseManager-1.48.15.exe",
+    "md5": "d482a84ee485284ade057b9f19553a99",
+    "notes": "去除手机跨库只读限制：看哪个仓库就直接对哪个仓库出库/出售、结清应收、管理照片，无需先在电脑端切换仓库"
   },
   "apk": {
-    "versionCode": 110,
-    "versionName": "1.49.36",
-    "url": "https://github.com/lijz16732-lang/Warehouse/releases/download/v1.48.14/cangguanjia-mobile-1.49.36.apk",
-    "md5": "968657258b3d017bff565c2caf576e81",
-    "notes": "手机统计可切换仓库查看（跨库只读、客户应收跟随）；电脑库存点行可直接出库/出售（销售/报废/损耗等 7 种类型、跨库只读）"
+    "versionCode": 111,
+    "versionName": "1.49.37",
+    "url": "https://github.com/lijz16732-lang/Warehouse/releases/download/v1.48.15/cangguanjia-mobile-1.49.37.apk",
+    "md5": "bcc6dfc156cde3bc40857fe9425663c8",
+    "notes": "去除手机跨库只读限制：看哪个仓库就直接对哪个仓库出库/出售、结清应收、管理照片，无需先在电脑端切换仓库"
   }
 }
