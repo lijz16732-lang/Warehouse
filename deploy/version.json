@@ -1,17 +1,17 @@
 {
-  "check": "2026-12-11T17:39:03",
+  "check": "2026-12-12T09:42:37",
   "repo": "lijz16732-lang/Warehouse",
+  "apk": {
+    "versionCode": 115,
+    "versionName": "1.49.41",
+    "url": "https://github.com/lijz16732-lang/Warehouse/releases/download/v1.48.17/cangguanjia-mobile-1.49.41.apk",
+    "md5": "79dac4bd448aee041acaa26829e4a9d9",
+    "notes": "APP 安全加固：R8 代码混淆 + 启动签名校验防重打包 + 反调试(debuggable/调试器检测) + C 层 ptrace 自锁与 Frida 注入检测(每2秒巡检) + WebView 关闭远程调试 + so 不落盘并去除调试符号"
+  },
   "exe": {
     "version": "1.48.17",
     "url": "https://github.com/lijz16732-lang/Warehouse/releases/download/v1.48.17/WarehouseManager-1.48.17.exe",
     "md5": "b23855c21bb285268cf899e81e8a808e",
-    "notes": "账号角色叫法统一：超管 / 管理员 / 员工（原手机端「老板」改为「超管」，与平台网页一致）；手机端高危操作提示同步为“需要管理员或超管账号”"
-  },
-  "apk": {
-    "versionCode": 113,
-    "versionName": "1.49.39",
-    "url": "https://github.com/lijz16732-lang/Warehouse/releases/download/v1.48.17/cangguanjia-mobile-1.49.39.apk",
-    "md5": "4847e3797995cedf50171a9054915f41",
     "notes": "账号角色叫法统一：超管 / 管理员 / 员工（原手机端「老板」改为「超管」，与平台网页一致）；手机端高危操作提示同步为“需要管理员或超管账号”"
   }
 }
